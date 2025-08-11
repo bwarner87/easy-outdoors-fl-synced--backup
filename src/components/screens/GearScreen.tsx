@@ -1,0 +1,295 @@
+import { useState } from 'react'
+import { useKV } from '@github/spark/hooks'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Progress } from '@/components/ui/progress'
+import { 
+  Backpack, 
+  Plus, 
+  Check, 
+  Copy,
+  Trash,
+  Package
+} from '@phosphor-icons/react'
+
+interface GearItem {
+  id: string
+  name: string
+  category: string
+  packed: boolean
+  custom?: boolean
+}
+
+interface GearList {
+  id: string
+  name: string
+  activity: string
+  items: GearItem[]
+}
+
+export default function GearScreen() {
+  const [gearLists, setGearLists] = useKV('gearLists', [
+    {
+      id: '1',
+      name: 'Day Hike Essentials',
+      activity: 'hiking',
+      items: [
+        { id: '1', name: 'Water bottle', category: 'hydration', packed: true },
+        { id: '2', name: 'Trail snacks', category: 'food', packed: true },
+        { id: '3', name: 'First aid kit', category: 'safety', packed: false },
+        { id: '4', name: 'Sun hat', category: 'clothing', packed: false },
+        { id: '5', name: 'Sunscreen', category: 'safety', packed: true },
+      ]
+    }
+  ])
+  const [gearItems] = useKV('gearItems', [
+    { id: '1', name: 'Hiking boots', category: 'footwear' },
+    { id: '2', name: 'Daypack', category: 'bags' },
+    { id: '3', name: 'Camera', category: 'electronics' },
+  ])
+  const [activeTab, setActiveTab] = useState('lists')
+  const [selectedList, setSelectedList] = useState<string | null>(null)
+  const [newItemName, setNewItemName] = useState('')
+
+  const selectedGearList = gearLists.find(list => list.id === selectedList)
+  const packedItems = selectedGearList?.items.filter(item => item.packed).length || 0
+  const totalItems = selectedGearList?.items.length || 0
+  const packedPercentage = totalItems > 0 ? (packedItems / totalItems) * 100 : 0
+
+  const toggleItem = (listId: string, itemId: string) => {
+    setGearLists(prev => prev.map(list => 
+      list.id === listId 
+        ? {
+            ...list,
+            items: list.items.map(item => 
+              item.id === itemId ? { ...item, packed: !item.packed } : item
+            )
+          }
+        : list
+    ))
+  }
+
+  const addCustomItem = (listId: string) => {
+    if (!newItemName.trim()) return
+    
+    const newItem: GearItem = {
+      id: Date.now().toString(),
+      name: newItemName,
+      category: 'custom',
+      packed: false,
+      custom: true
+    }
+
+    setGearLists(prev => prev.map(list => 
+      list.id === listId 
+        ? { ...list, items: [...list.items, newItem] }
+        : list
+    ))
+    setNewItemName('')
+  }
+
+  if (selectedList && selectedGearList) {
+    return (
+      <div className="p-4">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-4">
+          <Button variant="ghost" size="icon" onClick={() => setSelectedList(null)}>
+            ←
+          </Button>
+          <div className="flex-1">
+            <h2 className="text-lg font-semibold">{selectedGearList.name}</h2>
+            <p className="text-sm text-muted-foreground capitalize">
+              {selectedGearList.activity} • {packedItems}/{totalItems} packed
+            </p>
+          </div>
+        </div>
+
+        {/* Progress */}
+        <Card className="mb-4">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium">Packing Progress</span>
+              <span className="text-sm text-muted-foreground">{Math.round(packedPercentage)}%</span>
+            </div>
+            <Progress value={packedPercentage} className="h-2" />
+          </CardContent>
+        </Card>
+
+        {/* Gear Items */}
+        <div className="space-y-2 mb-4">
+          {selectedGearList.items.map((item) => (
+            <Card key={item.id} className={`cursor-pointer transition-colors ${
+              item.packed ? 'bg-primary/5 border-primary/20' : ''
+            }`}>
+              <CardContent className="p-3">
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`h-6 w-6 rounded-full border ${
+                      item.packed 
+                        ? 'bg-primary border-primary text-primary-foreground' 
+                        : 'border-muted-foreground'
+                    }`}
+                    onClick={() => toggleItem(selectedList, item.id)}
+                  >
+                    {item.packed && <Check size={12} />}
+                  </Button>
+                  <div className="flex-1">
+                    <p className={`text-sm font-medium ${
+                      item.packed ? 'line-through text-muted-foreground' : ''
+                    }`}>
+                      {item.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground capitalize">
+                      {item.category}
+                    </p>
+                  </div>
+                  {item.custom && (
+                    <Badge variant="outline" className="text-xs">Custom</Badge>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Add Custom Item */}
+        <Card>
+          <CardContent className="p-3">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Add custom item..."
+                value={newItemName}
+                onChange={(e) => setNewItemName(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && addCustomItem(selectedList)}
+              />
+              <Button size="icon" onClick={() => addCustomItem(selectedList)}>
+                <Plus size={16} />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="p-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-2 mb-4">
+          <TabsTrigger value="lists">Pack Lists</TabsTrigger>
+          <TabsTrigger value="gear">My Gear</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="lists" className="space-y-4">
+          {/* Create New List */}
+          <Button className="w-full h-16 border-dashed border-2" variant="outline">
+            <Plus size={20} className="mr-2" />
+            Create New Pack List
+          </Button>
+
+          {/* Existing Lists */}
+          {gearLists.map((list) => {
+            const packed = list.items.filter(item => item.packed).length
+            const total = list.items.length
+            const percentage = total > 0 ? (packed / total) * 100 : 0
+
+            return (
+              <Card key={list.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent 
+                  className="p-4"
+                  onClick={() => setSelectedList(list.id)}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                      <Backpack size={24} className="text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold">{list.name}</h3>
+                      <p className="text-sm text-muted-foreground capitalize mb-2">
+                        {list.activity} • {packed}/{total} packed
+                      </p>
+                      <Progress value={percentage} className="h-1" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+
+          {/* Templates */}
+          <section>
+            <h3 className="font-semibold mb-3">Quick Start Templates</h3>
+            <div className="space-y-2">
+              {[
+                { name: 'Day Hike', activity: 'hiking', items: 8 },
+                { name: 'Paddle Trip', activity: 'paddling', items: 12 },
+                { name: 'Overnight Camp', activity: 'camping', items: 15 }
+              ].map((template) => (
+                <Card key={template.name} className="cursor-pointer hover:shadow-md transition-shadow">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium">{template.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {template.items} essential items
+                        </p>
+                      </div>
+                      <Button variant="outline" size="sm">
+                        <Copy size={16} className="mr-1" />
+                        Use
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        </TabsContent>
+
+        <TabsContent value="gear" className="space-y-4">
+          {/* Add New Gear */}
+          <Button className="w-full" variant="outline">
+            <Plus size={20} className="mr-2" />
+            Add Gear Item
+          </Button>
+
+          {/* Gear Categories */}
+          <div className="space-y-3">
+            {['clothing', 'footwear', 'bags', 'electronics', 'safety'].map((category) => {
+              const categoryItems = gearItems.filter(item => item.category === category)
+              
+              return (
+                <Card key={category}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm capitalize flex items-center gap-2">
+                      <Package size={16} />
+                      {category} ({categoryItems.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <div className="space-y-1">
+                      {categoryItems.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between p-2 rounded border">
+                          <span className="text-sm">{item.name}</span>
+                          <Button variant="ghost" size="sm">
+                            <Trash size={14} />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}

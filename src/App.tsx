@@ -1,5 +1,84 @@
-function App() {
-    return <div></div>
-}
+import { useState } from 'react'
+import { useKV } from '@github/spark/hooks'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { 
+  MapPin, 
+  Compass, 
+  Search, 
+  User, 
+  Backpack, 
+  Trophy,
+  Sun,
+  Navigation,
+  Heart,
+  Star,
+  Camera,
+  Filter
+} from '@phosphor-icons/react'
+import Navigation from '@/components/Navigation'
+import HomeScreen from '@/components/screens/HomeScreen'
+import SearchScreen from '@/components/screens/SearchScreen'
+import MapScreen from '@/components/screens/MapScreen'
+import ProfileScreen from '@/components/screens/ProfileScreen'
+import GearScreen from '@/components/screens/GearScreen'
+import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 
-export default App
+export default function App() {
+  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
+  const [user, setUser] = useKV('currentUser', null)
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'home':
+        return <HomeScreen />
+      case 'search':
+        return <SearchScreen />
+      case 'map':
+        return <MapScreen />
+      case 'gear':
+        return <GearScreen />
+      case 'accomplishments':
+        return <AccomplishmentsScreen />
+      case 'profile':
+        return <ProfileScreen />
+      default:
+        return <HomeScreen />
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-primary text-primary-foreground p-4 shadow-lg">
+        <div className="flex items-center justify-between max-w-md mx-auto">
+          <div className="flex items-center gap-2">
+            <Compass size={24} weight="bold" />
+            <h1 className="text-xl font-bold">Easy Outdoors FL</h1>
+          </div>
+          {user && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCurrentScreen('profile')}
+              className="text-primary-foreground hover:bg-primary/80"
+            >
+              <User size={20} />
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-md mx-auto">
+        {renderScreen()}
+      </main>
+
+      {/* Bottom Navigation */}
+      <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+    </div>
+  )
+}
