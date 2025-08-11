@@ -73,7 +73,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 max-w-md mx-auto w-full ${currentScreen === 'map' ? 'h-0' : ''}`}>
+      <main className={`flex-1 w-full ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto'}`}>
         {renderScreen()}
       </main>
 
