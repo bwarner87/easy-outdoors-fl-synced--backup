@@ -62,7 +62,7 @@ export default function SearchScreen() {
           </Button>
         </div>
 
-        {/* View Toggle */}
+        {/* View Toggle and Content */}
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="list" className="flex items-center gap-2">
@@ -94,89 +94,91 @@ export default function SearchScreen() {
       )}
 
       {/* Content */}
-      <div className="flex-1 overflow-auto">
-        <TabsContent value="list" className="m-0">
-          {searchQuery ? (
-            <div className="p-4">
-              {searchResults.length > 0 ? (
-                <>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Found {searchResults.length} results for "{searchQuery}"
-                  </p>
-                  <div className="space-y-3">
-                    {searchResults.map((place) => (
-                      <PlaceCard key={place.id} place={place} showDistance />
+      <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
+        <div className="flex-1 overflow-auto">
+          <TabsContent value="list" className="m-0">
+            {searchQuery ? (
+              <div className="p-4">
+                {searchResults.length > 0 ? (
+                  <>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Found {searchResults.length} results for "{searchQuery}"
+                    </p>
+                    <div className="space-y-3">
+                      {searchResults.map((place) => (
+                        <PlaceCard key={place.id} place={place} showDistance />
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-4" />
+                    <h3 className="font-semibold mb-2">No results found</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Try adjusting your search or filters
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="p-4">
+                {/* Recent Searches */}
+                <section className="mb-6">
+                  <h3 className="font-semibold mb-3">Recent Searches</h3>
+                  <div className="space-y-2">
+                    {recentSearches.map((search, index) => (
+                      <Button
+                        key={index}
+                        variant="ghost"
+                        className="w-full justify-start text-left h-auto p-3"
+                        onClick={() => handleSearch(search)}
+                      >
+                        <MagnifyingGlass size={16} className="mr-3 text-muted-foreground" />
+                        {search}
+                      </Button>
                     ))}
                   </div>
-                </>
-              ) : (
-                <div className="text-center py-8">
-                  <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-4" />
-                  <h3 className="font-semibold mb-2">No results found</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Try adjusting your search or filters
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="p-4">
-              {/* Recent Searches */}
-              <section className="mb-6">
-                <h3 className="font-semibold mb-3">Recent Searches</h3>
-                <div className="space-y-2">
-                  {recentSearches.map((search, index) => (
-                    <Button
-                      key={index}
-                      variant="ghost"
-                      className="w-full justify-start text-left h-auto p-3"
-                      onClick={() => handleSearch(search)}
-                    >
-                      <MagnifyingGlass size={16} className="mr-3 text-muted-foreground" />
-                      {search}
-                    </Button>
-                  ))}
-                </div>
-              </section>
+                </section>
 
-              {/* Popular Searches */}
-              <section>
-                <h3 className="font-semibold mb-3">Popular This Week</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    'Ichetucknee Springs',
-                    'Easy trails',
-                    'Swimming holes',
-                    'Dog parks',
-                    'Birding spots'
-                  ].map((tag) => (
-                    <Badge 
-                      key={tag} 
-                      variant="secondary" 
-                      className="cursor-pointer hover:bg-secondary/80"
-                      onClick={() => handleSearch(tag)}
-                    >
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
-        </TabsContent>
+                {/* Popular Searches */}
+                <section>
+                  <h3 className="font-semibold mb-3">Popular This Week</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      'Ichetucknee Springs',
+                      'Easy trails',
+                      'Swimming holes',
+                      'Dog parks',
+                      'Birding spots'
+                    ].map((tag) => (
+                      <Badge 
+                        key={tag} 
+                        variant="secondary" 
+                        className="cursor-pointer hover:bg-secondary/80"
+                        onClick={() => handleSearch(tag)}
+                      >
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+          </TabsContent>
 
-        <TabsContent value="map" className="m-0 h-full">
-          <div className="h-full bg-muted flex items-center justify-center">
-            <div className="text-center">
-              <MapPin size={48} className="mx-auto text-muted-foreground mb-4" />
-              <h3 className="font-semibold mb-2">Map View</h3>
-              <p className="text-sm text-muted-foreground">
-                Interactive map coming soon
-              </p>
+          <TabsContent value="map" className="m-0 h-full">
+            <div className="h-full bg-muted flex items-center justify-center">
+              <div className="text-center">
+                <MapPin size={48} className="mx-auto text-muted-foreground mb-4" />
+                <h3 className="font-semibold mb-2">Map View</h3>
+                <p className="text-sm text-muted-foreground">
+                  Interactive map coming soon
+                </p>
+              </div>
             </div>
-          </div>
-        </TabsContent>
-      </div>
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   )
 }
