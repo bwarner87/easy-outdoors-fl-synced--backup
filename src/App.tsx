@@ -51,9 +51,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-4 shadow-lg">
+      <header className="bg-primary text-primary-foreground p-4 shadow-lg flex-shrink-0">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
             <Compass size={24} weight="bold" />
@@ -73,7 +73,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-md mx-auto">
+      <main className={`flex-1 max-w-md mx-auto w-full ${currentScreen === 'map' ? 'h-0' : ''}`}>
         {renderScreen()}
       </main>
 
