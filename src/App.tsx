@@ -13,7 +13,7 @@ import {
   Backpack, 
   Trophy,
   Sun,
-  Navigation,
+  Navigation as NavigationIcon,
   Heart,
   Star,
   Camera,
