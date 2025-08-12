@@ -46,6 +46,16 @@
   overflow: hidden;
 }
 
+/* Horizontal scroll styling */
+.overflow-x-auto {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.25 0 0);

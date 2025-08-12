@@ -73,9 +73,11 @@ export default function HomeScreen() {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="space-y-3">
-          {recommendations.slice(0, 3).map((place) => (
-            <PlaceCard key={place.id} place={place} showReason />
+        <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
+          {recommendations.slice(0, 5).map((place) => (
+            <div key={place.id} className="flex-shrink-0 w-72">
+              <PlaceCard place={place} showReason />
+            </div>
           ))}
         </div>
       </section>
@@ -88,9 +90,11 @@ export default function HomeScreen() {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="space-y-3">
-          {nearbyPlaces.slice(0, 2).map((place) => (
-            <PlaceCard key={place.id} place={place} showDistance />
+        <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
+          {nearbyPlaces.slice(0, 5).map((place) => (
+            <div key={place.id} className="flex-shrink-0 w-72">
+              <PlaceCard place={place} showDistance />
+            </div>
           ))}
         </div>
       </section>
