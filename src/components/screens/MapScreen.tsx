@@ -27,9 +27,36 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
 })
 
+// Custom user location icon
+const userLocationIcon = new L.Icon({
+  iconUrl: 'data:image/svg+xml;base64,' + btoa(`
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="8" fill="#036939" stroke="white" stroke-width="2"/>
+      <circle cx="12" cy="12" r="3" fill="white"/>
+    </svg>
+  `),
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+  popupAnchor: [0, -12],
+})
+
+// Custom place marker icon
+const placeIcon = new L.Icon({
+  iconUrl: 'data:image/svg+xml;base64,' + btoa(`
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 2C10.477 2 6 6.477 6 12c0 7.5 10 16 10 16s10-8.5 10-16c0-5.523-4.477-10-10-10z" fill="#66C800" stroke="white" stroke-width="2"/>
+      <circle cx="16" cy="12" r="4" fill="white"/>
+    </svg>
+  `),
+  iconSize: [32, 32],
+  iconAnchor: [16, 30],
+  popupAnchor: [0, -30],
+})
+
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [showLayerControls, setShowLayerControls] = useState(false)
+  const [mapRef, setMapRef] = useState<any>(null)
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
 
   // Calculate distances from user location
@@ -41,6 +68,14 @@ export default function MapScreen() {
   const handleGetDirections = (place: Place) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
     window.open(url, '_blank')
+  }
+
+  const handleCenterOnLocation = () => {
+    if (userLocation && mapRef) {
+      mapRef.setView(userLocation, 12)
+    } else {
+      refreshLocation()
+    }
   }
 
   const nearestPlace = userLocation && placesWithDistance.length > 0 
@@ -62,6 +97,7 @@ export default function MapScreen() {
           zoom={10}
           style={{ height: '100%', width: '100%' }}
           className="z-0"
+          ref={setMapRef}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -70,7 +106,7 @@ export default function MapScreen() {
           
           {/* User location marker */}
           {userLocation && (
-            <Marker position={userLocation}>
+            <Marker position={userLocation} icon={userLocationIcon}>
               <Popup>Your Location</Popup>
             </Marker>
           )}
@@ -80,6 +116,7 @@ export default function MapScreen() {
             <Marker
               key={place.id}
               position={[place.lat, place.lon]}
+              icon={placeIcon}
               eventHandlers={{
                 click: () => setSelectedPlace(place)
               }}
@@ -112,7 +149,7 @@ export default function MapScreen() {
           size="icon" 
           variant="secondary" 
           className="shadow-lg"
-          onClick={refreshLocation}
+          onClick={handleCenterOnLocation}
           title="Center on my location"
         >
           <Crosshair size={20} />
