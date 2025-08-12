@@ -13,6 +13,7 @@ import {
   SlidersHorizontal
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
+import SearchMapView from '@/components/SearchMapView'
 import { searchPlaces } from '@/lib/data'
 
 export default function SearchScreen() {
@@ -167,14 +168,8 @@ export default function SearchScreen() {
           </TabsContent>
 
           <TabsContent value="map" className="m-0 h-full">
-            <div className="h-full bg-muted flex items-center justify-center">
-              <div className="text-center">
-                <MapPin size={48} className="mx-auto text-muted-foreground mb-4" />
-                <h3 className="font-semibold mb-2">Map View</h3>
-                <p className="text-sm text-muted-foreground">
-                  Interactive map coming soon
-                </p>
-              </div>
+            <div style={{ height: 'calc(100vh - 280px)' }}>
+              <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
             </div>
           </TabsContent>
         </div>
