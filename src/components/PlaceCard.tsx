@@ -36,9 +36,9 @@ export default function PlaceCard({
   onClick 
 }: PlaceCardProps) {
   return (
-    <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={onClick}>
-      <CardContent className="p-4">
-        <div className="flex gap-3">
+    <Card className="cursor-pointer hover:shadow-md transition-shadow h-full" onClick={onClick}>
+      <CardContent className="p-4 h-full flex flex-col">
+        <div className="flex gap-3 flex-1">
           {/* Place Image */}
           <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
             {place.image ? (
@@ -53,7 +53,7 @@ export default function PlaceCard({
           </div>
 
           {/* Place Info */}
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 flex flex-col">
             <div className="flex items-start justify-between gap-2 mb-1">
               <h4 className="font-semibold text-sm leading-tight truncate">{place.name}</h4>
               <Button variant="ghost" size="sm" className="h-6 w-6 p-0 flex-shrink-0">
@@ -98,13 +98,17 @@ export default function PlaceCard({
               )}
             </div>
 
-            {/* Recommendation Reason */}
-            {showReason && place.reason && (
-              <div className="flex items-start gap-1 p-2 bg-accent/10 rounded-md">
-                <Info size={12} className="text-accent mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-accent-foreground">{place.reason}</p>
-              </div>
-            )}
+            {/* Recommendation Reason - always reserve space */}
+            <div className="mt-auto">
+              {showReason && place.reason ? (
+                <div className="flex items-start gap-1 p-2 bg-accent/10 rounded-md">
+                  <Info size={12} className="text-accent mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-accent-foreground">{place.reason}</p>
+                </div>
+              ) : showReason ? (
+                <div className="h-8"></div>
+              ) : null}
+            </div>
           </div>
         </div>
       </CardContent>
