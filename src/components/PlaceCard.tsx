@@ -9,21 +9,10 @@ import {
   Heart,
   Info
 } from '@phosphor-icons/react'
+import { type Place } from '@/lib/data'
 
 interface PlaceCardProps {
-  place: {
-    id: string
-    name: string
-    type: string
-    description: string
-    difficulty: string
-    distance?: number
-    rating: number
-    activities: string[]
-    image?: string
-    reason?: string
-    isFavorite?: boolean
-  }
+  place: Place
   showReason?: boolean
   showDistance?: boolean
   onClick?: () => void

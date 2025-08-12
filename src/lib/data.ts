@@ -18,6 +18,7 @@ export interface Place {
   hours: string
   fees: string
   regulations: string[]
+  calculatedDistance?: number
 }
 
 export const samplePlaces: Place[] = [
@@ -133,7 +134,8 @@ export function getRecommendations(preferences: any): Place[] {
     )
     .map(place => ({
       ...place,
-      reason: generateReasonText(place, preferences)
+      reason: generateReasonText(place, preferences),
+      calculatedDistance: place.distance
     }))
     .sort((a, b) => b.rating - a.rating)
 }
@@ -141,6 +143,10 @@ export function getRecommendations(preferences: any): Place[] {
 export function getNearbyPlaces(): Place[] {
   return samplePlaces
     .filter(place => place.distance && place.distance <= 30)
+    .map(place => ({
+      ...place,
+      calculatedDistance: place.distance
+    }))
     .sort((a, b) => (a.distance || 0) - (b.distance || 0))
 }
 

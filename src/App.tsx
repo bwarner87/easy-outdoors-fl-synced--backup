@@ -26,15 +26,21 @@ import MapScreen from '@/components/screens/MapScreen'
 import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
+import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
+import { type Place } from '@/lib/data'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
+  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [user, setUser] = useKV('currentUser', null)
 
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
-        return <HomeScreen />
+        return <HomeScreen onPlaceSelect={(place) => {
+          setSelectedPlace(place)
+          setCurrentScreen('place-detail')
+        }} />
       case 'search':
         return <SearchScreen />
       case 'map':
@@ -45,8 +51,21 @@ export default function App() {
         return <AccomplishmentsScreen />
       case 'profile':
         return <ProfileScreen />
+      case 'place-detail':
+        return selectedPlace ? (
+          <PlaceDetailScreen 
+            place={selectedPlace} 
+            onBack={() => setCurrentScreen('home')} 
+          />
+        ) : <HomeScreen onPlaceSelect={(place) => {
+          setSelectedPlace(place)
+          setCurrentScreen('place-detail')
+        }} />
       default:
-        return <HomeScreen />
+        return <HomeScreen onPlaceSelect={(place) => {
+          setSelectedPlace(place)
+          setCurrentScreen('place-detail')
+        }} />
     }
   }
 
@@ -73,12 +92,14 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto'}`}>
+      <main className={`flex-1 w-full ${currentScreen === 'map' || currentScreen === 'place-detail' ? 'max-w-none p-0' : 'max-w-md mx-auto'}`}>
         {renderScreen()}
       </main>
 
       {/* Bottom Navigation */}
-      <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+      {currentScreen !== 'place-detail' && (
+        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+      )}
     </div>
   )
 }

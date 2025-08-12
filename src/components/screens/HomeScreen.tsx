@@ -12,9 +12,13 @@ import {
   ArrowRight
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
-import { getRecommendations, getNearbyPlaces } from '@/lib/data'
+import { getRecommendations, getNearbyPlaces, type Place } from '@/lib/data'
 
-export default function HomeScreen() {
+interface HomeScreenProps {
+  onPlaceSelect: (place: Place) => void
+}
+
+export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25,
@@ -76,7 +80,11 @@ export default function HomeScreen() {
         <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
           {recommendations.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
-              <PlaceCard place={place} showReason />
+              <PlaceCard 
+                place={place} 
+                showReason 
+                onClick={() => onPlaceSelect(place)}
+              />
             </div>
           ))}
         </div>
@@ -93,7 +101,11 @@ export default function HomeScreen() {
         <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
           {nearbyPlaces.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
-              <PlaceCard place={place} showDistance />
+              <PlaceCard 
+                place={place} 
+                showDistance 
+                onClick={() => onPlaceSelect(place)}
+              />
             </div>
           ))}
         </div>
