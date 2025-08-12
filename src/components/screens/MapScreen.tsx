@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -7,14 +7,12 @@ import {
   MapPin, 
   Navigation, 
   Crosshair,
-  Layers,
   Info,
   Star,
   Navigation as DirectionsIcon,
   X
 } from '@phosphor-icons/react'
 import { samplePlaces, type Place } from '@/lib/data'
-import { useKV } from '@github/spark/hooks'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 import L from 'leaflet'
@@ -55,7 +53,6 @@ const placeIcon = new L.Icon({
 
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
-  const [showLayerControls, setShowLayerControls] = useState(false)
   const [mapRef, setMapRef] = useState<any>(null)
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
 
@@ -97,7 +94,6 @@ export default function MapScreen() {
           zoom={10}
           style={{ height: '100%', width: '100%' }}
           className="z-0"
-          ref={setMapRef}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
