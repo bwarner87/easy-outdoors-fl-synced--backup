@@ -98,16 +98,16 @@ export default function PlaceCard({
               )}
             </div>
 
-            {/* Recommendation Reason - always reserve space */}
+            {/* Recommendation Reason - always reserve space for consistency */}
             <div className="mt-auto">
               {showReason && place.reason ? (
                 <div className="flex items-start gap-1 p-2 bg-accent/10 rounded-md">
                   <Info size={12} className="text-accent mt-0.5 flex-shrink-0" />
                   <p className="text-xs text-accent-foreground">{place.reason}</p>
                 </div>
-              ) : showReason ? (
+              ) : (
                 <div className="h-8"></div>
-              ) : null}
+              )}
             </div>
           </div>
         </div>
