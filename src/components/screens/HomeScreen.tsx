@@ -53,7 +53,6 @@ export default function HomeScreen() {
           </div>
         </CardContent>
       </Card>
-
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" className="h-20 flex flex-col gap-2">
@@ -62,10 +61,9 @@ export default function HomeScreen() {
         </Button>
         <Button variant="outline" className="h-20 flex flex-col gap-2">
           <Navigation size={24} />
-          <span className="text-sm">Nearby</span>
+          <span className="text-sm">For You</span>
         </Button>
       </div>
-
       {/* Personalized Recommendations */}
       <section>
         <div className="flex items-center justify-between mb-3">
@@ -81,7 +79,6 @@ export default function HomeScreen() {
           ))}
         </div>
       </section>
-
       {/* Nearby Highlights */}
       <section>
         <div className="flex items-center justify-between mb-3">
@@ -97,7 +94,6 @@ export default function HomeScreen() {
           ))}
         </div>
       </section>
-
       {/* Editorial Collections */}
       <section>
         <h3 className="text-lg font-semibold mb-3">Featured Collections</h3>
@@ -114,5 +110,5 @@ export default function HomeScreen() {
         </div>
       </section>
     </div>
-  )
+  );
 }
