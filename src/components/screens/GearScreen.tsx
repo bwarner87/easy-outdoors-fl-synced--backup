@@ -7,19 +7,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { 
   Backpack, 
   Plus, 
   Check, 
   Copy,
   Trash,
-  Package
+  Package,
+  X
 } from '@phosphor-icons/react'
 
 interface GearItem {
   id: string
   name: string
   category: string
+  notes?: string
   packed: boolean
   custom?: boolean
 }
@@ -46,7 +49,7 @@ export default function GearScreen() {
       ]
     }
   ])
-  const [gearItems] = useKV('gearItems', [
+  const [gearItems, setGearItems] = useKV('gearItems', [
     { id: '1', name: 'Hiking boots', category: 'footwear' },
     { id: '2', name: 'Daypack', category: 'bags' },
     { id: '3', name: 'Camera', category: 'electronics' },
@@ -54,6 +57,10 @@ export default function GearScreen() {
   const [activeTab, setActiveTab] = useState('lists')
   const [selectedList, setSelectedList] = useState<string | null>(null)
   const [newItemName, setNewItemName] = useState('')
+  const [showAddGearForm, setShowAddGearForm] = useState(false)
+  const [newGearName, setNewGearName] = useState('')
+  const [newGearCategory, setNewGearCategory] = useState('')
+  const [newGearNotes, setNewGearNotes] = useState('')
 
   const selectedGearList = gearLists.find(list => list.id === selectedList)
   const packedItems = selectedGearList?.items.filter(item => item.packed).length || 0
@@ -90,6 +97,27 @@ export default function GearScreen() {
         : list
     ))
     setNewItemName('')
+  }
+
+  const addGearItem = () => {
+    if (!newGearName.trim() || !newGearCategory) return
+    
+    const newItem = {
+      id: Date.now().toString(),
+      name: newGearName,
+      category: newGearCategory,
+      notes: newGearNotes
+    }
+
+    setGearItems(prev => [...prev, newItem])
+    setNewGearName('')
+    setNewGearCategory('')
+    setNewGearNotes('')
+    setShowAddGearForm(false)
+  }
+
+  const deleteGearItem = (itemId: string) => {
+    setGearItems(prev => prev.filter(item => item.id !== itemId))
   }
 
   if (selectedList && selectedGearList) {
@@ -253,16 +281,78 @@ export default function GearScreen() {
         </TabsContent>
 
         <TabsContent value="gear" className="space-y-4">
-          {/* Add New Gear */}
-          <Button className="w-full" variant="outline">
-            <Plus size={20} className="mr-2" />
-            Add Gear Item
-          </Button>
+          {/* Add New Gear Form */}
+          {showAddGearForm ? (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-lg">Add New Gear Item</CardTitle>
+                <Button variant="ghost" size="icon" onClick={() => setShowAddGearForm(false)}>
+                  <X size={20} />
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Item Name</label>
+                  <Input
+                    placeholder="Enter gear item name..."
+                    value={newGearName}
+                    onChange={(e) => setNewGearName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Category</label>
+                  <Select value={newGearCategory} onValueChange={setNewGearCategory}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="clothing">Clothing</SelectItem>
+                      <SelectItem value="footwear">Footwear</SelectItem>
+                      <SelectItem value="bags">Bags</SelectItem>
+                      <SelectItem value="electronics">Electronics</SelectItem>
+                      <SelectItem value="safety">Safety</SelectItem>
+                      <SelectItem value="hydration">Hydration</SelectItem>
+                      <SelectItem value="food">Food</SelectItem>
+                      <SelectItem value="tools">Tools</SelectItem>
+                      <SelectItem value="shelter">Shelter</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Notes (Optional)</label>
+                  <Textarea
+                    placeholder="Add any notes about this item..."
+                    value={newGearNotes}
+                    onChange={(e) => setNewGearNotes(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={addGearItem} className="flex-1">
+                    <Plus size={16} className="mr-2" />
+                    Add Item
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowAddGearForm(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            /* Add New Gear Button */
+            <Button className="w-full" variant="outline" onClick={() => setShowAddGearForm(true)}>
+              <Plus size={20} className="mr-2" />
+              Add Gear Item
+            </Button>
+          )}
 
           {/* Gear Categories */}
           <div className="space-y-3">
-            {['clothing', 'footwear', 'bags', 'electronics', 'safety'].map((category) => {
+            {['clothing', 'footwear', 'bags', 'electronics', 'safety', 'hydration', 'food', 'tools', 'shelter', 'other'].map((category) => {
               const categoryItems = gearItems.filter(item => item.category === category)
+              
+              if (categoryItems.length === 0) return null
               
               return (
                 <Card key={category}>
@@ -273,11 +363,21 @@ export default function GearScreen() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <div className="space-y-1">
+                    <div className="space-y-2">
                       {categoryItems.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between p-2 rounded border">
-                          <span className="text-sm">{item.name}</span>
-                          <Button variant="ghost" size="sm">
+                        <div key={item.id} className="flex items-start justify-between p-3 rounded border bg-card">
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{item.name}</p>
+                            {item.notes && (
+                              <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
+                            )}
+                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => deleteGearItem(item.id)}
+                            className="text-destructive hover:text-destructive"
+                          >
                             <Trash size={14} />
                           </Button>
                         </div>
@@ -288,6 +388,21 @@ export default function GearScreen() {
               )
             })}
           </div>
+
+          {/* Empty state */}
+          {gearItems.length === 0 && !showAddGearForm && (
+            <Card className="p-8 text-center">
+              <Package size={48} className="mx-auto text-muted-foreground mb-4" />
+              <h3 className="font-semibold mb-2">No gear items yet</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Start building your gear collection by adding your first item.
+              </p>
+              <Button onClick={() => setShowAddGearForm(true)}>
+                <Plus size={16} className="mr-2" />
+                Add Your First Item
+              </Button>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>
