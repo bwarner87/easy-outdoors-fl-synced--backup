@@ -348,41 +348,43 @@ export default function GearScreen() {
           )}
 
           {/* Gear List - Grouped by Category */}
-          <div className="space-y-1">
+          <div className="space-y-4">
             {['clothing', 'footwear', 'bags', 'electronics', 'safety', 'hydration', 'food', 'tools', 'shelter', 'other'].map((category) => {
               const categoryItems = gearItems.filter(item => item.category === category)
               
               if (categoryItems.length === 0) return null
               
               return (
-                <div key={category} className="space-y-2">
+                <div key={category} className="border border-border rounded-lg overflow-hidden">
                   {/* Category Header */}
-                  <div className="flex items-center gap-2 px-3 py-2 bg-muted/30 rounded-lg sticky top-0 z-10">
-                    <Package size={16} className="text-muted-foreground" />
-                    <h3 className="text-sm font-semibold capitalize text-muted-foreground">
+                  <div className="flex items-center gap-2 px-3 py-3 bg-muted border-b border-border">
+                    <Package size={16} className="text-foreground" />
+                    <h3 className="text-sm font-semibold capitalize text-foreground">
                       {category} ({categoryItems.length})
                     </h3>
                   </div>
                   
                   {/* Category Items */}
-                  {categoryItems.map((item) => (
-                    <div key={item.id} className="flex items-start justify-between p-3 rounded-lg border bg-card hover:bg-muted/20 transition-colors">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{item.name}</p>
-                        {item.notes && (
-                          <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
-                        )}
+                  <div className="divide-y divide-border">
+                    {categoryItems.map((item) => (
+                      <div key={item.id} className="flex items-start justify-between p-3 bg-card hover:bg-muted/20 transition-colors">
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{item.name}</p>
+                          {item.notes && (
+                            <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
+                          )}
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => deleteGearItem(item.id)}
+                          className="text-destructive hover:text-destructive ml-2"
+                        >
+                          <Trash size={14} />
+                        </Button>
                       </div>
-                      <Button 
-                        variant="ghost" 
-                        size="sm"
-                        onClick={() => deleteGearItem(item.id)}
-                        className="text-destructive hover:text-destructive ml-2"
-                      >
-                        <Trash size={14} />
-                      </Button>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )
             })}
