@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -15,45 +14,10 @@ import {
 import { samplePlaces, type Place } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
-import L from 'leaflet'
-
-// Fix for default markers in react-leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
-
-// Custom user location icon
-const userLocationIcon = new L.Icon({
-  iconUrl: 'data:image/svg+xml;base64,' + btoa(`
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="8" fill="#036939" stroke="white" stroke-width="2"/>
-      <circle cx="12" cy="12" r="3" fill="white"/>
-    </svg>
-  `),
-  iconSize: [24, 24],
-  iconAnchor: [12, 12],
-  popupAnchor: [0, -12],
-})
-
-// Custom place marker icon
-const placeIcon = new L.Icon({
-  iconUrl: 'data:image/svg+xml;base64,' + btoa(`
-    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M16 2C10.477 2 6 6.477 6 12c0 7.5 10 16 10 16s10-8.5 10-16c0-5.523-4.477-10-10-10z" fill="#66C800" stroke="white" stroke-width="2"/>
-      <circle cx="16" cy="12" r="4" fill="white"/>
-    </svg>
-  `),
-  iconSize: [32, 32],
-  iconAnchor: [16, 30],
-  popupAnchor: [0, -30],
-})
 
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
-  const [mapRef, setMapRef] = useState<any>(null)
+  const [mapView, setMapView] = useState<'map' | 'list'>('map')
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
 
   // Calculate distances from user location
@@ -68,8 +32,9 @@ export default function MapScreen() {
   }
 
   const handleCenterOnLocation = () => {
-    if (userLocation && mapRef) {
-      mapRef.setView(userLocation, 12)
+    if (userLocation) {
+      // For now, just refresh the location
+      refreshLocation()
     } else {
       refreshLocation()
     }
@@ -81,66 +46,69 @@ export default function MapScreen() {
       ) 
     : null
 
-  // Default map center (Gainesville, FL area)
-  const defaultCenter: [number, number] = [29.6516, -82.3248]
-  const mapCenter = userLocation || defaultCenter
+  // Sort places by distance if user location is available
+  const sortedPlaces = [...placesWithDistance].sort((a, b) => {
+    if (a.calculatedDistance && b.calculatedDistance) {
+      return a.calculatedDistance - b.calculatedDistance
+    }
+    return 0
+  })
 
   return (
     <div className="relative w-full" style={{ height: 'calc(100vh - 140px)' }}>
-      {/* Map Container */}
-      <div className="h-full w-full">
-        <MapContainer
-          center={mapCenter}
-          zoom={10}
-          style={{ height: '100%', width: '100%' }}
-          className="z-0"
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          
-          {/* User location marker */}
-          {userLocation && (
-            <Marker position={userLocation} icon={userLocationIcon}>
-              <Popup>Your Location</Popup>
-            </Marker>
-          )}
-          
-          {/* Place markers */}
-          {placesWithDistance.map((place) => (
-            <Marker
-              key={place.id}
-              position={[place.lat, place.lon]}
-              icon={placeIcon}
-              eventHandlers={{
-                click: () => setSelectedPlace(place)
-              }}
-            >
-              <Popup>
-                <div className="w-64">
-                  <h3 className="font-semibold mb-2">{place.name}</h3>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{place.type}</Badge>
-                    <span>⭐ {place.rating}</span>
-                  </div>
-                  <p className="text-sm mb-3">{place.description}</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleGetDirections(place)}
-                    className="w-full"
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
+      {/* Map Placeholder with Interactive Elements */}
+      <div className="h-full w-full bg-gradient-to-br from-green-50 to-blue-50 relative overflow-hidden">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }} />
+        </div>
+
+        {/* Simulated Map View */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative w-full max-w-4xl h-full">
+            {/* Place Pins */}
+            {sortedPlaces.slice(0, 8).map((place, index) => (
+              <Button
+                key={place.id}
+                variant="secondary"
+                size="sm"
+                className="absolute transform -translate-x-1/2 -translate-y-1/2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 z-10"
+                style={{
+                  left: `${20 + (index % 4) * 20}%`,
+                  top: `${25 + Math.floor(index / 4) * 30}%`,
+                }}
+                onClick={() => setSelectedPlace(place)}
+              >
+                <MapPin size={16} className="mr-1 text-primary" />
+                <span className="text-xs font-medium">{place.name.slice(0, 12)}...</span>
+              </Button>
+            ))}
+
+            {/* User Location */}
+            {userLocation && (
+              <div 
+                className="absolute transform -translate-x-1/2 -translate-y-1/2 z-20"
+                style={{ left: '50%', top: '50%' }}
+              >
+                <div className="w-6 h-6 bg-primary rounded-full border-4 border-white shadow-lg animate-pulse" />
+                <div className="absolute inset-0 w-6 h-6 bg-primary/30 rounded-full animate-ping" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Florida State Outline (simplified) */}
+        <div className="absolute bottom-8 right-8 w-24 h-16 opacity-20">
+          <svg viewBox="0 0 100 70" className="w-full h-full fill-primary">
+            <path d="M20,10 Q30,5 50,10 Q70,8 85,15 Q90,25 85,35 Q80,45 75,55 Q70,65 60,60 Q50,65 40,60 Q30,65 25,55 Q20,45 15,35 Q10,25 15,15 Q15,10 20,10 Z" />
+          </svg>
+        </div>
       </div>
 
       {/* Map Controls */}
-      <div className="absolute top-4 right-4 space-y-2 z-10">
+      <div className="absolute top-4 right-4 space-y-2 z-30">
         <Button 
           size="icon" 
           variant="secondary" 
@@ -150,10 +118,19 @@ export default function MapScreen() {
         >
           <Crosshair size={20} />
         </Button>
+        <Button
+          size="icon"
+          variant="secondary"
+          className="shadow-lg"
+          onClick={() => setMapView(mapView === 'map' ? 'list' : 'map')}
+          title="Toggle view"
+        >
+          <Navigation size={20} />
+        </Button>
       </div>
 
       {/* Quick Info */}
-      <div className="absolute top-4 left-4 z-10">
+      <div className="absolute top-4 left-4 z-30">
         <Card className="shadow-lg">
           <CardContent className="p-3">
             <div className="flex items-center gap-2 text-sm">
@@ -165,7 +142,7 @@ export default function MapScreen() {
       </div>
 
       {/* Stats Bar */}
-      <div className="absolute bottom-24 left-4 z-10">
+      <div className="absolute bottom-4 left-4 z-30">
         <Card className="shadow-lg">
           <CardContent className="p-3">
             <div className="flex items-center gap-4 text-sm">
@@ -188,9 +165,58 @@ export default function MapScreen() {
         </Card>
       </div>
 
+      {/* List View Overlay */}
+      {mapView === 'list' && (
+        <div className="absolute inset-0 bg-background/95 z-25 overflow-y-auto">
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold">Nearby Places</h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMapView('map')}
+              >
+                <X size={16} />
+              </Button>
+            </div>
+            
+            {sortedPlaces.map((place) => (
+              <Card key={place.id} className="cursor-pointer hover:bg-muted/50 transition-colors">
+                <CardContent 
+                  className="p-4"
+                  onClick={() => setSelectedPlace(place)}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="font-semibold mb-1">{place.name}</h3>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="secondary" className="text-xs">{place.type}</Badge>
+                        <div className="flex items-center gap-1">
+                          <Star size={14} className="text-yellow-500 fill-yellow-500" />
+                          <span className="text-sm">{place.rating}</span>
+                        </div>
+                        {place.calculatedDistance && (
+                          <span className="text-xs text-muted-foreground">
+                            {formatDistance(place.calculatedDistance)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {place.description}
+                      </p>
+                    </div>
+                    <MapPin size={16} className="text-primary ml-2 flex-shrink-0" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Selected Place Detail Modal */}
       {selectedPlace && (
-        <div className="absolute inset-0 bg-black/50 flex items-end z-20">
+        <div className="absolute inset-0 bg-black/50 flex items-end z-40">
           <Card className="w-full rounded-t-lg rounded-b-none max-h-[70vh] overflow-y-auto">
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-4">
