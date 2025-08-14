@@ -43,9 +43,6 @@ const userLocationIcon = L.divIcon({
   iconSize: [20, 20],
   iconAnchor: [10, 10]
 })
-  iconSize: [24, 24],
-  iconAnchor: [12, 12]
-})
 
 // Component to handle map events and center on user location
 function MapController({ userLocation, centerTrigger }: { userLocation: [number, number] | null, centerTrigger: number }) {
