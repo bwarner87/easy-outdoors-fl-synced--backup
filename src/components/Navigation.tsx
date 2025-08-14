@@ -4,8 +4,7 @@ import {
   MagnifyingGlass, 
   MapPin, 
   Backpack, 
-  Trophy, 
-  User 
+  Trophy
 } from '@phosphor-icons/react'
 
 interface NavigationProps {
@@ -19,8 +18,7 @@ export default function Navigation({ currentScreen, setCurrentScreen }: Navigati
     { id: 'search', icon: MagnifyingGlass, label: 'Search' },
     { id: 'map', icon: MapPin, label: 'Map' },
     { id: 'gear', icon: Backpack, label: 'Gear' },
-    { id: 'accomplishments', icon: Trophy, label: 'Badges' },
-    { id: 'profile', icon: User, label: 'Profile' }
+    { id: 'accomplishments', icon: Trophy, label: 'Badges' }
   ]
 
   return (
