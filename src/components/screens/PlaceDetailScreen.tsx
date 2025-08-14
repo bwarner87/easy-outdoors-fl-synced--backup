@@ -86,8 +86,9 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
           </div>
         </div>
       </div>
-        {/* Hero Image Placeholder */}
-        <Card className="overflow-hidden">
+
+      {/* Hero Image Placeholder */}
+      <Card className="overflow-hidden">
           <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
             <Camera size={48} className="text-muted-foreground" />
             <div className="absolute top-4 right-4">
