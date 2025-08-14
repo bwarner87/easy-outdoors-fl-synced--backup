@@ -102,7 +102,7 @@ export default function MapScreen() {
   })
 
   return (
-    <div className="relative w-full" style={{ height: 'calc(100vh - 140px)' }}>
+    <div className="relative w-full h-full">
       {/* Interactive Leaflet Map */}
       {mapError ? (
         <div className="h-full w-full bg-muted flex items-center justify-center">

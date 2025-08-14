@@ -70,9 +70,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-4 shadow-lg flex-shrink-0">
+      <header className="bg-primary text-primary-foreground p-4 shadow-lg flex-shrink-0 z-40">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
             <Compass size={24} weight="bold" />
@@ -92,13 +92,15 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full ${currentScreen === 'map' || currentScreen === 'place-detail' ? 'max-w-none p-0' : 'max-w-md mx-auto'}`}>
+      <main className={`flex-1 w-full overflow-y-auto ${currentScreen === 'map' || currentScreen === 'place-detail' ? 'max-w-none p-0' : 'max-w-md mx-auto'}`}>
         {renderScreen()}
       </main>
 
       {/* Bottom Navigation */}
       {currentScreen !== 'place-detail' && (
-        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+        <div className="flex-shrink-0">
+          <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+        </div>
       )}
     </div>
   )

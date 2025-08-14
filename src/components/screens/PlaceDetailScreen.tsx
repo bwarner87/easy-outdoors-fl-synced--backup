@@ -56,9 +56,9 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="h-full flex flex-col">
       {/* Header with back button */}
-      <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border z-10 p-4">
+      <div className="flex-shrink-0 bg-background/95 backdrop-blur-sm border-b border-border z-10 p-4">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onBack}>
             <ArrowLeft size={20} />
@@ -86,6 +86,9 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
           </div>
         </div>
       </div>
+
+      {/* Scrollable content */}
+      <div className="flex-1 overflow-y-auto">
 
       <div className="p-4 space-y-6">
         {/* Hero Image Placeholder */}

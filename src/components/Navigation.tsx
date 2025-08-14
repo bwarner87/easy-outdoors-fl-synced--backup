@@ -24,7 +24,7 @@ export default function Navigation({ currentScreen, setCurrentScreen }: Navigati
   ]
 
   return (
-    <nav className="bg-card border-t border-border p-2 relative z-30">
+    <nav className="bg-card border-t border-border p-2 w-full">
       <div className="flex justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon
