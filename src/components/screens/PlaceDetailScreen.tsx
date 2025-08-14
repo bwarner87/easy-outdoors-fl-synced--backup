@@ -89,144 +89,143 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
 
       {/* Hero Image Placeholder */}
       <Card className="overflow-hidden">
-          <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
-            <Camera size={48} className="text-muted-foreground" />
-            <div className="absolute top-4 right-4">
-              <Badge className="bg-black/50 text-white border-none">
-                {place.calculatedDistance ? formatDistance(place.calculatedDistance) : ''}
-              </Badge>
-            </div>
+        <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
+          <Camera size={48} className="text-muted-foreground" />
+          <div className="absolute top-4 right-4">
+            <Badge className="bg-black/50 text-white border-none">
+              {place.calculatedDistance ? formatDistance(place.calculatedDistance) : ''}
+            </Badge>
           </div>
-        </Card>
-
-        {/* Description */}
-        <Card>
-          <CardContent className="p-4">
-            <p className={`text-muted-foreground ${!isExpanded ? 'line-clamp-3' : ''}`}>
-              {place.description}
-            </p>
-            {place.description.length > 150 && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="mt-2 p-0 h-auto text-primary"
-                onClick={() => setIsExpanded(!isExpanded)}
-              >
-                {isExpanded ? 'Show less' : 'Read more'}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Quick Info */}
-        <div className="grid grid-cols-2 gap-3">
-          <Card>
-            <CardContent className="p-4 text-center">
-              <Clock size={24} className="mx-auto mb-2 text-primary" />
-              <p className="text-sm font-medium">Hours</p>
-              <p className="text-xs text-muted-foreground">{place.hours}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <DollarSign size={24} className="mx-auto mb-2 text-primary" />
-              <p className="text-sm font-medium">Entry Fee</p>
-              <p className="text-xs text-muted-foreground">{place.fees}</p>
-            </CardContent>
-          </Card>
         </div>
+      </Card>
 
-        {/* Activities */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Activities</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex flex-wrap gap-2">
-              {place.activities.map((activity) => (
-                <Badge key={activity} variant="outline">
-                  {activity}
-                </Badge>
-              ))}
-            </div>
-            <div className="mt-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">Difficulty:</span>
-                <Badge 
-                  variant={
-                    place.difficulty === 'easy' ? 'secondary' : 
-                    place.difficulty === 'moderate' ? 'default' : 
-                    'destructive'
-                  }
-                  className="capitalize"
-                >
-                  {place.difficulty}
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Amenities */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Amenities</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-2 gap-2">
-              {place.amenities.map((amenity) => (
-                <div key={amenity} className="flex items-center gap-2 text-sm">
-                  <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  <span className="capitalize">{amenity}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Regulations */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <AlertTriangle size={18} className="text-amber-500" />
-              Rules & Regulations
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="space-y-2">
-              {place.regulations.map((regulation, index) => (
-                <div key={index} className="flex items-start gap-2 text-sm">
-                  <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-                  <span>{regulation}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Action Buttons */}
-        <Card>
-          <CardContent className="p-4 space-y-3">
+      {/* Description */}
+      <Card>
+        <CardContent className="p-4">
+          <p className={`text-muted-foreground ${!isExpanded ? 'line-clamp-3' : ''}`}>
+            {place.description}
+          </p>
+          {place.description.length > 150 && (
             <Button 
-              className="w-full"
-              onClick={handleGetDirections}
+              variant="ghost" 
+              size="sm" 
+              className="mt-2 p-0 h-auto text-primary"
+              onClick={() => setIsExpanded(!isExpanded)}
             >
-              <DirectionsIcon size={18} className="mr-2" />
-              Get Directions
+              {isExpanded ? 'Show less' : 'Read more'}
             </Button>
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline">
-                <MapPin size={16} className="mr-2" />
-                View on Map
-              </Button>
-              <Button variant="outline">
-                <Camera size={16} className="mr-2" />
-                Add Photo
-              </Button>
-            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Quick Info */}
+      <div className="grid grid-cols-2 gap-3">
+        <Card>
+          <CardContent className="p-4 text-center">
+            <Clock size={24} className="mx-auto mb-2 text-primary" />
+            <p className="text-sm font-medium">Hours</p>
+            <p className="text-xs text-muted-foreground">{place.hours}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <DollarSign size={24} className="mx-auto mb-2 text-primary" />
+            <p className="text-sm font-medium">Entry Fee</p>
+            <p className="text-xs text-muted-foreground">{place.fees}</p>
           </CardContent>
         </Card>
       </div>
+
+      {/* Activities */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Activities</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="flex flex-wrap gap-2">
+            {place.activities.map((activity) => (
+              <Badge key={activity} variant="outline">
+                {activity}
+              </Badge>
+            ))}
+          </div>
+          <div className="mt-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">Difficulty:</span>
+              <Badge 
+                variant={
+                  place.difficulty === 'easy' ? 'secondary' : 
+                  place.difficulty === 'moderate' ? 'default' : 
+                  'destructive'
+                }
+                className="capitalize"
+              >
+                {place.difficulty}
+              </Badge>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Amenities */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Amenities</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-2 gap-2">
+            {place.amenities.map((amenity) => (
+              <div key={amenity} className="flex items-center gap-2 text-sm">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span className="capitalize">{amenity}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Regulations */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <AlertTriangle size={18} className="text-amber-500" />
+            Rules & Regulations
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="space-y-2">
+            {place.regulations.map((regulation, index) => (
+              <div key={index} className="flex items-start gap-2 text-sm">
+                <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                <span>{regulation}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Action Buttons */}
+      <Card>
+        <CardContent className="p-4 space-y-3">
+          <Button 
+            className="w-full"
+            onClick={handleGetDirections}
+          >
+            <DirectionsIcon size={18} className="mr-2" />
+            Get Directions
+          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline">
+              <MapPin size={16} className="mr-2" />
+              View on Map
+            </Button>
+            <Button variant="outline">
+              <Camera size={16} className="mr-2" />
+              Add Photo
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
