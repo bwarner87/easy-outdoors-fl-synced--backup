@@ -11,9 +11,10 @@ import {
   Info,
   Star,
   Navigation as DirectionsIcon,
-  X
+  X,
+  TreeEvergreen
 } from '@phosphor-icons/react'
-import { samplePlaces, type Place } from '@/lib/data'
+import { samplePlaces, getAllPOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 
@@ -34,6 +35,14 @@ const placeIcon = L.icon({
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
   shadowSize: [41, 41]
+})
+
+// Custom icon for POIs - smaller and different color
+const poiIcon = L.icon({
+  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iOCIgY3k9IjgiIHI9IjciIGZpbGw9IiM2NkM4MDAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iMyIgZmlsbD0id2hpdGUiLz4KPC9zdmc+',
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+  popupAnchor: [0, -8],
 })
 
 // Custom icon for user location - simplified  
@@ -59,10 +68,15 @@ function MapController({ userLocation, centerTrigger }: { userLocation: [number,
 
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
+  const [selectedPOI, setSelectedPOI] = useState<POI | null>(null)
   const [mapView, setMapView] = useState<'map' | 'list'>('map')
   const [centerTrigger, setCenterTrigger] = useState(0)
   const [mapError, setMapError] = useState<string | null>(null)
+  const [showPOIs, setShowPOIs] = useState(true)
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
+
+  // Get POIs data
+  const allPOIs = getAllPOIs()
 
   // Default center of Florida
   const floridaCenter: [number, number] = [27.6648, -81.5158]
@@ -74,8 +88,13 @@ export default function MapScreen() {
     calculatedDistance: calculateDistance(userLocation[0], userLocation[1], place.lat, place.lon)
   })) : samplePlaces
 
-  const handleGetDirections = (place: Place) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
+  const poisWithDistance = userLocation ? allPOIs.map(poi => ({
+    ...poi,
+    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
+  })) : allPOIs
+
+  const handleGetDirections = (item: Place | POI) => {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`
     window.open(url, '_blank')
   }
 
@@ -132,7 +151,7 @@ export default function MapScreen() {
           <MapController userLocation={userLocation} centerTrigger={centerTrigger} />
           
           {/* Place Markers */}
-          {samplePlaces.map((place) => (
+          {placesWithDistance.map((place) => (
             <Marker 
               key={place.id} 
               position={[place.lat, place.lon]}
@@ -161,6 +180,55 @@ export default function MapScreen() {
                       variant="outline"
                       className="text-xs px-2 py-1 h-auto"
                       onClick={() => handleGetDirections(place)}
+                    >
+                      <DirectionsIcon size={12} className="mr-1" />
+                      Directions
+                    </Button>
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {/* POI Markers */}
+          {showPOIs && poisWithDistance.map((poi) => (
+            <Marker 
+              key={poi.id} 
+              position={[poi.lat, poi.lon]}
+              icon={poiIcon}
+              eventHandlers={{
+                click: () => setSelectedPOI(poi)
+              }}
+            >
+              <Popup>
+                <div className="p-2 min-w-48">
+                  <h3 className="font-semibold text-sm mb-1">{poi.name}</h3>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {poi.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? (
+                        <Badge key={taxonomyId} variant="outline" className="text-xs">
+                          {taxonomy.name}
+                        </Badge>
+                      ) : null
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                    {poi.description}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      className="text-xs px-2 py-1 h-auto"
+                      onClick={() => setSelectedPOI(poi)}
+                    >
+                      View Details
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="text-xs px-2 py-1 h-auto"
+                      onClick={() => handleGetDirections(poi)}
                     >
                       <DirectionsIcon size={12} className="mr-1" />
                       Directions
@@ -200,6 +268,15 @@ export default function MapScreen() {
         </Button>
         <Button
           size="icon"
+          variant={showPOIs ? "default" : "secondary"}
+          className="shadow-lg"
+          onClick={() => setShowPOIs(!showPOIs)}
+          title="Toggle POIs"
+        >
+          <TreeEvergreen size={20} />
+        </Button>
+        <Button
+          size="icon"
           variant="secondary"
           className="shadow-lg"
           onClick={() => setMapView(mapView === 'map' ? 'list' : 'map')}
@@ -228,9 +305,16 @@ export default function MapScreen() {
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-1">
                 <MapPin size={16} className="text-primary" />
-                <span className="font-medium">{samplePlaces.length}</span>
+                <span className="font-medium">{placesWithDistance.length}</span>
                 <span className="text-muted-foreground">Places</span>
               </div>
+              {showPOIs && (
+                <div className="flex items-center gap-1">
+                  <TreeEvergreen size={16} className="text-secondary" />
+                  <span className="font-medium">{poisWithDistance.length}</span>
+                  <span className="text-muted-foreground">POIs</span>
+                </div>
+              )}
               {nearestPlace && (
                 <div className="flex items-center gap-1">
                   <Navigation size={16} className="text-accent" />
@@ -374,6 +458,89 @@ export default function MapScreen() {
                 <Button 
                   className="flex-1"
                   onClick={() => handleGetDirections(selectedPlace)}
+                >
+                  <DirectionsIcon size={16} className="mr-2" />
+                  Get Directions
+                </Button>
+                <Button variant="outline" className="flex-1">
+                  <Star size={16} className="mr-2" />
+                  Save
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Selected POI Detail Modal */}
+      {selectedPOI && (
+        <div className="absolute inset-0 bg-black/50 flex items-end z-40">
+          <Card className="w-full rounded-t-lg rounded-b-none max-h-[70vh] overflow-y-auto">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold mb-1">{selectedPOI.name}</h2>
+                  <div className="flex items-center gap-2 mb-2">
+                    {selectedPOI.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? (
+                        <Badge key={taxonomyId} variant="secondary">
+                          {taxonomy.name}
+                        </Badge>
+                      ) : null
+                    })}
+                    <div className="flex items-center gap-1">
+                      <Star size={16} className="text-yellow-500 fill-yellow-500" />
+                      <span className="font-medium">{selectedPOI.rating}</span>
+                    </div>
+                    {selectedPOI.calculatedDistance && (
+                      <span className="text-sm text-muted-foreground">
+                        {formatDistance(selectedPOI.calculatedDistance)} away
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <Button 
+                  size="icon" 
+                  variant="ghost"
+                  onClick={() => setSelectedPOI(null)}
+                >
+                  <X size={20} />
+                </Button>
+              </div>
+
+              <p className="text-muted-foreground mb-4">
+                {selectedPOI.description}
+              </p>
+
+              <div className="space-y-4 mb-6">
+                <div>
+                  <h4 className="font-semibold mb-2">Features</h4>
+                  <div className="space-y-2">
+                    {selectedPOI.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? (
+                        <div key={taxonomyId} className="border-l-2 border-primary/30 pl-3">
+                          <h5 className="font-medium text-sm">{taxonomy.name}</h5>
+                          <p className="text-xs text-muted-foreground">{taxonomy.description}</p>
+                        </div>
+                      ) : null
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-semibold mb-2">Coordinates</h4>
+                  <div className="text-sm">
+                    <span className="font-medium">Lat:</span> {selectedPOI.lat.toFixed(4)}, <span className="font-medium">Lon:</span> {selectedPOI.lon.toFixed(4)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Button 
+                  className="flex-1"
+                  onClick={() => handleGetDirections(selectedPOI)}
                 >
                   <DirectionsIcon size={16} className="mr-2" />
                   Get Directions

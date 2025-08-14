@@ -83,7 +83,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
               <PlaceCard 
                 place={place} 
                 showReason 
-                onClick={() => onPlaceSelect(place)}
+                onSelect={onPlaceSelect}
               />
             </div>
           ))}
@@ -104,7 +104,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
               <PlaceCard 
                 place={place} 
                 showDistance 
-                onClick={() => onPlaceSelect(place)}
+                onSelect={onPlaceSelect}
               />
             </div>
           ))}

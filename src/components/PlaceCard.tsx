@@ -16,16 +16,27 @@ interface PlaceCardProps {
   showReason?: boolean
   showDistance?: boolean
   onClick?: () => void
+  onSelect?: (place: Place) => void
 }
 
 export default function PlaceCard({ 
   place, 
   showReason = false, 
   showDistance = false,
-  onClick 
+  onClick,
+  onSelect
 }: PlaceCardProps) {
+  
+  const handleClick = () => {
+    if (onClick) {
+      onClick()
+    } else if (onSelect) {
+      onSelect(place)
+    }
+  }
+
   return (
-    <Card className="cursor-pointer hover:shadow-md transition-shadow h-full" onClick={onClick}>
+    <Card className="cursor-pointer hover:shadow-md transition-shadow h-full" onClick={handleClick}>
       <CardContent className="p-4 h-full flex flex-col">
         <div className="flex gap-3 flex-1">
           {/* Place Image */}

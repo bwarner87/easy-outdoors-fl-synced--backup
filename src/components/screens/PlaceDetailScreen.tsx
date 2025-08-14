@@ -12,18 +12,21 @@ import {
   Heart,
   Share,
   Camera,
-  AlertTriangle
+  AlertTriangle,
+  TreeEvergreen
 } from '@phosphor-icons/react'
-import { type Place } from '@/lib/data'
+import { type Place, type POI } from '@/lib/data'
 import { useKV } from '@github/spark/hooks'
 import { formatDistance } from '@/lib/utils'
+import POICard from '@/components/POICard'
 
 interface PlaceDetailScreenProps {
   place: Place
   onBack: () => void
+  onPOISelect?: (poi: POI) => void
 }
 
-export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenProps) {
+export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceDetailScreenProps) {
   const [favorites, setFavorites] = useKV('favoritePlaces', [])
   const [isExpanded, setIsExpanded] = useState(false)
   
@@ -166,6 +169,28 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
           </div>
         </CardContent>
       </Card>
+
+      {/* Points of Interest */}
+      {place.pois && place.pois.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <TreeEvergreen size={18} className="text-primary" />
+              Points of Interest ({place.pois.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0 space-y-3">
+            {place.pois.map((poi) => (
+              <POICard 
+                key={poi.id} 
+                poi={poi} 
+                onSelect={onPOISelect}
+                className="border-none shadow-none bg-muted/50"
+              />
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Amenities */}
       <Card>

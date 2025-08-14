@@ -27,22 +27,45 @@ import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
-import { type Place } from '@/lib/data'
+import POIDetailScreen from '@/components/screens/POIDetailScreen'
+import { type Place, type POI, getPlaceById } from '@/lib/data'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
+  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [user, setUser] = useKV('currentUser', null)
+
+  const handlePlaceSelect = (place: Place) => {
+    setSelectedPlace(place)
+    setCurrentScreen('place-detail')
+  }
+
+  const handlePOISelect = (poi: POI) => {
+    setSelectedPOI(poi)
+    setCurrentScreen('poi-detail')
+  }
+
+  const handleBackFromPOI = () => {
+    setSelectedPOI(null)
+    setCurrentScreen('home')
+  }
+
+  const handlePlaceSelectFromPOI = (placeId: string) => {
+    const place = getPlaceById(placeId)
+    if (place) {
+      setSelectedPlace(place)
+      setSelectedPOI(null)
+      setCurrentScreen('place-detail')
+    }
+  }
 
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
-        return <HomeScreen onPlaceSelect={(place) => {
-          setSelectedPlace(place)
-          setCurrentScreen('place-detail')
-        }} />
+        return <HomeScreen onPlaceSelect={handlePlaceSelect} />
       case 'search':
-        return <SearchScreen />
+        return <SearchScreen onPlaceSelect={handlePlaceSelect} onPOISelect={handlePOISelect} />
       case 'map':
         return <MapScreen />
       case 'gear':
@@ -56,16 +79,19 @@ export default function App() {
           <PlaceDetailScreen 
             place={selectedPlace} 
             onBack={() => setCurrentScreen('home')} 
+            onPOISelect={handlePOISelect}
           />
-        ) : <HomeScreen onPlaceSelect={(place) => {
-          setSelectedPlace(place)
-          setCurrentScreen('place-detail')
-        }} />
+        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} />
+      case 'poi-detail':
+        return selectedPOI ? (
+          <POIDetailScreen 
+            poi={selectedPOI} 
+            onBack={handleBackFromPOI}
+            onPlaceSelect={handlePlaceSelectFromPOI}
+          />
+        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} />
       default:
-        return <HomeScreen onPlaceSelect={(place) => {
-          setSelectedPlace(place)
-          setCurrentScreen('place-detail')
-        }} />
+        return <HomeScreen onPlaceSelect={handlePlaceSelect} />
     }
   }
 

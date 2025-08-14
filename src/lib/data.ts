@@ -1,5 +1,27 @@
 // Sample data for Easy Outdoors FL
 
+export interface Taxonomy {
+  id: string
+  name: string
+  description: string
+  image?: string
+  aliases: string[]
+}
+
+export interface POI {
+  id: string
+  name: string
+  description: string
+  lat: number
+  lon: number
+  image?: string
+  rating: number
+  taxonomies: string[] // Taxonomy IDs
+  placeId?: string // Optional - POI can exist without being in a place
+  isFavorite?: boolean
+  calculatedDistance?: number
+}
+
 export interface Place {
   id: string
   name: string
@@ -19,6 +41,7 @@ export interface Place {
   fees: string
   regulations: string[]
   calculatedDistance?: number
+  pois?: POI[] // POIs within this place
 }
 
 export const samplePlaces: Place[] = [
@@ -126,6 +149,191 @@ export const samplePlaces: Place[] = [
   }
 ]
 
+export const sampleTaxonomies: Taxonomy[] = [
+  {
+    id: 'waterfall',
+    name: 'Waterfall',
+    description: 'A waterfall is a point in a river or stream where water flows over a vertical drop or a series of steep drops.',
+    aliases: ['Falls', 'Cascade']
+  },
+  {
+    id: 'canyon',
+    name: 'Canyon',
+    description: 'A canyon, or gorge, is a deep cleft between escarpments or cliffs resulting from weathering and erosion.',
+    aliases: ['Gorge', 'Ravine']
+  },
+  {
+    id: 'spring',
+    name: 'Spring',
+    description: 'A natural formation where groundwater emerges from the earth, often creating a pool of clear water.',
+    aliases: ['Natural Spring', 'Artesian Spring']
+  },
+  {
+    id: 'cave',
+    name: 'Cave',
+    description: 'A natural underground space large enough for a human to enter, formed by weathering of rock.',
+    aliases: ['Cavern', 'Grotto']
+  },
+  {
+    id: 'wildlife_viewing',
+    name: 'Wildlife Viewing Area',
+    description: 'A designated area or structure specifically designed for observing wildlife in their natural habitat.',
+    aliases: ['Observation Point', 'Wildlife Blind']
+  },
+  {
+    id: 'historic_site',
+    name: 'Historic Site',
+    description: 'A location of historical significance, often featuring preserved structures or archaeological remains.',
+    aliases: ['Historical Landmark', 'Heritage Site']
+  },
+  {
+    id: 'boardwalk',
+    name: 'Boardwalk',
+    description: 'An elevated walkway, typically made of wood, designed to protect sensitive ecosystems while allowing access.',
+    aliases: ['Elevated Trail', 'Wooden Walkway']
+  },
+  {
+    id: 'overlook',
+    name: 'Scenic Overlook',
+    description: 'An elevated vantage point offering panoramic views of the surrounding landscape.',
+    aliases: ['Viewpoint', 'Vista', 'Lookout']
+  }
+]
+
+export const samplePOIs: POI[] = [
+  // POIs in Ichetucknee Springs
+  {
+    id: 'poi-1',
+    name: 'Ichetucknee Head Spring',
+    description: 'The main spring and source of the Ichetucknee River, featuring crystal-clear water at a constant 72°F.',
+    lat: 29.9840,
+    lon: -82.7680,
+    rating: 4.9,
+    taxonomies: ['spring'],
+    placeId: '1'
+  },
+  {
+    id: 'poi-2',
+    name: 'Blue Hole Spring',
+    description: 'A deep, circular spring pool popular for swimming and snorkeling with excellent visibility.',
+    lat: 29.9825,
+    lon: -82.7655,
+    rating: 4.7,
+    taxonomies: ['spring'],
+    placeId: '1'
+  },
+  
+  // POIs in Paynes Prairie
+  {
+    id: 'poi-3',
+    name: 'La Chua Trail Observation Platform',
+    description: 'Elevated platform offering spectacular views of wildlife including alligators, birds, and wild horses.',
+    lat: 29.5850,
+    lon: -82.3180,
+    rating: 4.8,
+    taxonomies: ['wildlife_viewing', 'boardwalk'],
+    placeId: '2'
+  },
+  {
+    id: 'poi-4',
+    name: 'Bolen Bluff Trail Overlook',
+    description: 'Scenic overlook providing panoramic views of the vast prairie savanna ecosystem.',
+    lat: 29.5820,
+    lon: -82.3150,
+    rating: 4.6,
+    taxonomies: ['overlook', 'wildlife_viewing'],
+    placeId: '2'
+  },
+  
+  // POIs in Devil's Den
+  {
+    id: 'poi-5',
+    name: 'Devil\'s Den Cave',
+    description: 'Underground spring cave with 54-foot deep crystal-clear water, perfect for snorkeling and diving.',
+    lat: 29.4833,
+    lon: -82.4667,
+    rating: 4.8,
+    taxonomies: ['cave', 'spring'],
+    placeId: '3'
+  },
+  
+  // POIs in Blue Spring
+  {
+    id: 'poi-6',
+    name: 'Blue Spring Run',
+    description: 'The main spring boil producing 104 million gallons of 72°F water daily, winter home to manatees.',
+    lat: 28.9170,
+    lon: -82.3335,
+    rating: 4.9,
+    taxonomies: ['spring', 'wildlife_viewing'],
+    placeId: '4'
+  },
+  {
+    id: 'poi-7',
+    name: 'Manatee Viewing Boardwalk',
+    description: 'Dedicated boardwalk for observing manatees during winter months with educational signage.',
+    lat: 28.9165,
+    lon: -82.3330,
+    rating: 4.8,
+    taxonomies: ['boardwalk', 'wildlife_viewing'],
+    placeId: '4'
+  },
+  
+  // POIs in Rainbow Springs
+  {
+    id: 'poi-8',
+    name: 'Rainbow Springs Headwater',
+    description: 'The main spring producing crystal-clear water with beautiful rainbow-colored reflections.',
+    lat: 29.1005,
+    lon: -82.4340,
+    rating: 4.7,
+    taxonomies: ['spring'],
+    placeId: '5'
+  },
+  
+  // POIs in Ginnie Springs
+  {
+    id: 'poi-9',
+    name: 'Ginnie Spring',
+    description: 'The main spring with a large basin perfect for swimming and the entrance to an extensive cave system.',
+    lat: 29.8335,
+    lon: -82.7005,
+    rating: 4.6,
+    taxonomies: ['spring', 'cave'],
+    placeId: '6'
+  },
+  {
+    id: 'poi-10',
+    name: 'Devil\'s Eye Spring',
+    description: 'A smaller, deeper spring known for its cave diving opportunities and crystal-clear water.',
+    lat: 29.8330,
+    lon: -82.7000,
+    rating: 4.5,
+    taxonomies: ['spring', 'cave'],
+    placeId: '6'
+  },
+  
+  // Standalone POIs (not in any place)
+  {
+    id: 'poi-11',
+    name: 'Econfina Creek Waterfall',
+    description: 'A hidden 20-foot waterfall accessible by short hike, offering a refreshing swimming hole.',
+    lat: 30.2500,
+    lon: -85.9500,
+    rating: 4.3,
+    taxonomies: ['waterfall']
+  },
+  {
+    id: 'poi-12',
+    name: 'Falling Waters Falls',
+    description: 'Florida\'s tallest waterfall at 73 feet, dropping into a cylindrical sinkhole.',
+    lat: 30.7167,
+    lon: -85.9833,
+    rating: 4.4,
+    taxonomies: ['waterfall', 'cave']
+  }
+]
+
 export function getRecommendations(preferences: any): Place[] {
   return samplePlaces
     .filter(place => 
@@ -135,7 +343,8 @@ export function getRecommendations(preferences: any): Place[] {
     .map(place => ({
       ...place,
       reason: generateReasonText(place, preferences),
-      calculatedDistance: place.distance
+      calculatedDistance: place.distance,
+      pois: getPOIsForPlace(place.id)
     }))
     .sort((a, b) => b.rating - a.rating)
 }
@@ -145,7 +354,8 @@ export function getNearbyPlaces(): Place[] {
     .filter(place => place.distance && place.distance <= 30)
     .map(place => ({
       ...place,
-      calculatedDistance: place.distance
+      calculatedDistance: place.distance,
+      pois: getPOIsForPlace(place.id)
     }))
     .sort((a, b) => (a.distance || 0) - (b.distance || 0))
 }
@@ -157,6 +367,67 @@ export function searchPlaces(query: string): Place[] {
     place.description.toLowerCase().includes(lowercaseQuery) ||
     place.activities.some(activity => activity.toLowerCase().includes(lowercaseQuery)) ||
     place.type.toLowerCase().includes(lowercaseQuery)
+  ).map(place => ({
+    ...place,
+    pois: getPOIsForPlace(place.id)
+  }))
+}
+
+export function searchPOIs(query: string): POI[] {
+  const lowercaseQuery = query.toLowerCase()
+  return samplePOIs.filter(poi => 
+    poi.name.toLowerCase().includes(lowercaseQuery) ||
+    poi.description.toLowerCase().includes(lowercaseQuery) ||
+    poi.taxonomies.some(taxonomyId => {
+      const taxonomy = sampleTaxonomies.find(t => t.id === taxonomyId)
+      return taxonomy && (
+        taxonomy.name.toLowerCase().includes(lowercaseQuery) ||
+        taxonomy.aliases.some(alias => alias.toLowerCase().includes(lowercaseQuery))
+      )
+    })
+  )
+}
+
+export function searchAll(query: string): { places: Place[], pois: POI[] } {
+  return {
+    places: searchPlaces(query),
+    pois: searchPOIs(query)
+  }
+}
+
+export function getPOIsForPlace(placeId: string): POI[] {
+  return samplePOIs.filter(poi => poi.placeId === placeId)
+}
+
+export function getPOIById(poiId: string): POI | undefined {
+  return samplePOIs.find(poi => poi.id === poiId)
+}
+
+export function getPlaceById(placeId: string): Place | undefined {
+  const place = samplePlaces.find(p => p.id === placeId)
+  if (place) {
+    return {
+      ...place,
+      pois: getPOIsForPlace(place.id)
+    }
+  }
+  return undefined
+}
+
+export function getTaxonomyById(taxonomyId: string): Taxonomy | undefined {
+  return sampleTaxonomies.find(taxonomy => taxonomy.id === taxonomyId)
+}
+
+export function getAllPOIs(): POI[] {
+  return samplePOIs
+}
+
+export function getNearbyPOIs(): POI[] {
+  // For demo purposes, return POIs that aren't in places or are in nearby places
+  return samplePOIs.filter(poi => 
+    !poi.placeId || samplePlaces.some(place => 
+      place.id === poi.placeId && place.distance && place.distance <= 30
+    )
   )
 }
 
