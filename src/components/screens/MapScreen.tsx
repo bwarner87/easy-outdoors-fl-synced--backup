@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import L from 'leaflet'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -15,10 +17,59 @@ import { samplePlaces, type Place } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 
+// Fix Leaflet default marker icons
+delete (L.Icon.Default.prototype as any)._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+})
+
+// Custom icon for places - simplified
+const placeIcon = L.icon({
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41]
+})
+
+// Custom icon for user location - simplified  
+const userLocationIcon = L.divIcon({
+  html: '<div style="width: 20px; height: 20px; background: #036939; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
+  className: 'user-location-marker',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10]
+})
+  iconSize: [24, 24],
+  iconAnchor: [12, 12]
+})
+
+// Component to handle map events and center on user location
+function MapController({ userLocation, centerTrigger }: { userLocation: [number, number] | null, centerTrigger: number }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (userLocation && centerTrigger > 0) {
+      map.setView(userLocation, 12)
+    }
+  }, [map, userLocation, centerTrigger])
+
+  return null
+}
+
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [mapView, setMapView] = useState<'map' | 'list'>('map')
+  const [centerTrigger, setCenterTrigger] = useState(0)
+  const [mapError, setMapError] = useState<string | null>(null)
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
+
+  // Default center of Florida
+  const floridaCenter: [number, number] = [27.6648, -81.5158]
+  const mapCenter = userLocation || floridaCenter
 
   // Calculate distances from user location
   const placesWithDistance = userLocation ? samplePlaces.map(place => ({
@@ -33,8 +84,7 @@ export default function MapScreen() {
 
   const handleCenterOnLocation = () => {
     if (userLocation) {
-      // For now, just refresh the location
-      refreshLocation()
+      setCenterTrigger(prev => prev + 1)
     } else {
       refreshLocation()
     }
@@ -56,56 +106,89 @@ export default function MapScreen() {
 
   return (
     <div className="relative w-full" style={{ height: 'calc(100vh - 140px)' }}>
-      {/* Map Placeholder with Interactive Elements */}
-      <div className="h-full w-full bg-gradient-to-br from-green-50 to-blue-50 relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }} />
-        </div>
-
-        {/* Simulated Map View */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative w-full max-w-4xl h-full">
-            {/* Place Pins */}
-            {sortedPlaces.slice(0, 8).map((place, index) => (
-              <Button
-                key={place.id}
-                variant="secondary"
-                size="sm"
-                className="absolute transform -translate-x-1/2 -translate-y-1/2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 z-10"
-                style={{
-                  left: `${20 + (index % 4) * 20}%`,
-                  top: `${25 + Math.floor(index / 4) * 30}%`,
-                }}
-                onClick={() => setSelectedPlace(place)}
-              >
-                <MapPin size={16} className="mr-1 text-primary" />
-                <span className="text-xs font-medium">{place.name.slice(0, 12)}...</span>
-              </Button>
-            ))}
-
-            {/* User Location */}
-            {userLocation && (
-              <div 
-                className="absolute transform -translate-x-1/2 -translate-y-1/2 z-20"
-                style={{ left: '50%', top: '50%' }}
-              >
-                <div className="w-6 h-6 bg-primary rounded-full border-4 border-white shadow-lg animate-pulse" />
-                <div className="absolute inset-0 w-6 h-6 bg-primary/30 rounded-full animate-ping" />
-              </div>
-            )}
+      {/* Interactive Leaflet Map */}
+      {mapError ? (
+        <div className="h-full w-full bg-muted flex items-center justify-center">
+          <div className="text-center p-4">
+            <h3 className="text-lg font-semibold mb-2">Map Loading Error</h3>
+            <p className="text-muted-foreground mb-4">{mapError}</p>
+            <Button onClick={() => setMapError(null)}>
+              Retry
+            </Button>
           </div>
         </div>
-
-        {/* Florida State Outline (simplified) */}
-        <div className="absolute bottom-8 right-8 w-24 h-16 opacity-20">
-          <svg viewBox="0 0 100 70" className="w-full h-full fill-primary">
-            <path d="M20,10 Q30,5 50,10 Q70,8 85,15 Q90,25 85,35 Q80,45 75,55 Q70,65 60,60 Q50,65 40,60 Q30,65 25,55 Q20,45 15,35 Q10,25 15,15 Q15,10 20,10 Z" />
-          </svg>
-        </div>
-      </div>
+      ) : (
+        <MapContainer
+          key="florida-map"
+          center={mapCenter}
+          zoom={userLocation ? 12 : 8}
+          style={{ height: '100%', width: '100%' }}
+          className="z-10"
+          whenReady={() => console.log('Map is ready')}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            errorTileUrl="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iI2Y5ZmFmYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0YTNiOCI+TWFwIFRpbGU8L3RleHQ+PC9zdmc+"
+          />
+          
+          <MapController userLocation={userLocation} centerTrigger={centerTrigger} />
+          
+          {/* Place Markers */}
+          {samplePlaces.map((place) => (
+            <Marker 
+              key={place.id} 
+              position={[place.lat, place.lon]}
+              icon={placeIcon}
+              eventHandlers={{
+                click: () => setSelectedPlace(place)
+              }}
+            >
+              <Popup>
+                <div className="p-2 min-w-48">
+                  <h3 className="font-semibold text-sm mb-1">{place.name}</h3>
+                  <Badge variant="secondary" className="text-xs mb-2">{place.type}</Badge>
+                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                    {place.description}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      className="text-xs px-2 py-1 h-auto"
+                      onClick={() => setSelectedPlace(place)}
+                    >
+                      View Details
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="text-xs px-2 py-1 h-auto"
+                      onClick={() => handleGetDirections(place)}
+                    >
+                      <DirectionsIcon size={12} className="mr-1" />
+                      Directions
+                    </Button>
+                  </div>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+          
+          {/* User Location Marker */}
+          {userLocation && (
+            <Marker 
+              position={userLocation}
+              icon={userLocationIcon}
+            >
+              <Popup>
+                <div className="text-center p-2">
+                  <div className="text-sm font-medium">Your Location</div>
+                </div>
+              </Popup>
+            </Marker>
+          )}
+        </MapContainer>
+      )}
 
       {/* Map Controls */}
       <div className="absolute top-4 right-4 space-y-2 z-30">
