@@ -97,11 +97,9 @@ export default function App() {
       </main>
 
       {/* Bottom Navigation */}
-      {currentScreen !== 'place-detail' && (
-        <div className="flex-shrink-0">
-          <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
-        </div>
-      )}
+      <div className="flex-shrink-0">
+        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+      </div>
     </div>
   )
 }

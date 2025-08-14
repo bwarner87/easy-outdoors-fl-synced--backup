@@ -56,9 +56,9 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
   }
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="p-4 space-y-6">
       {/* Header with back button */}
-      <div className="flex-shrink-0 bg-background/95 backdrop-blur-sm border-b border-border z-10 p-4">
+      <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={onBack}>
             <ArrowLeft size={20} />
@@ -86,11 +86,6 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
           </div>
         </div>
       </div>
-
-      {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto">
-
-      <div className="p-4 space-y-6">
         {/* Hero Image Placeholder */}
         <Card className="overflow-hidden">
           <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
@@ -209,25 +204,27 @@ export default function PlaceDetailScreen({ place, onBack }: PlaceDetailScreenPr
         </Card>
 
         {/* Action Buttons */}
-        <div className="sticky bottom-4 bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4 space-y-3">
-          <Button 
-            className="w-full"
-            onClick={handleGetDirections}
-          >
-            <DirectionsIcon size={18} className="mr-2" />
-            Get Directions
-          </Button>
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline">
-              <MapPin size={16} className="mr-2" />
-              View on Map
+        <Card>
+          <CardContent className="p-4 space-y-3">
+            <Button 
+              className="w-full"
+              onClick={handleGetDirections}
+            >
+              <DirectionsIcon size={18} className="mr-2" />
+              Get Directions
             </Button>
-            <Button variant="outline">
-              <Camera size={16} className="mr-2" />
-              Add Photo
-            </Button>
-          </div>
-        </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Button variant="outline">
+                <MapPin size={16} className="mr-2" />
+                View on Map
+              </Button>
+              <Button variant="outline">
+                <Camera size={16} className="mr-2" />
+                Add Photo
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
