@@ -11,7 +11,7 @@ import {
   Navigation as DirectionsIcon,
   X
 } from '@phosphor-icons/react'
-import { samplePlaces, type Place } from '@/lib/data'
+import { samplePlaces, samplePOIs, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 import L from 'leaflet'
@@ -25,36 +25,45 @@ L.Icon.Default.mergeOptions({
 })
 
 interface SearchMapViewProps {
-  searchResults: Place[]
+  searchResults: { places: Place[], pois: POI[] }
   searchQuery: string
 }
 
 export default function SearchMapView({ searchResults, searchQuery }: SearchMapViewProps) {
-  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
+  const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
   const { location: userLocation, refreshLocation } = useGeolocation()
 
-  // Use search results if available, otherwise show all places
-  const placesToShow = searchResults.length > 0 ? searchResults : samplePlaces
+  // Combine places and POIs for display
+  const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
+  const placesToShow = hasResults ? searchResults.places : samplePlaces
+  const poisToShow = hasResults ? searchResults.pois : samplePOIs
 
-  // Calculate distances from user location
+  // Calculate distances from user location for places
   const placesWithDistance = userLocation ? placesToShow.map(place => ({
     ...place,
     calculatedDistance: calculateDistance(userLocation[0], userLocation[1], place.lat, place.lon)
   })) : placesToShow
 
-  const handleGetDirections = (place: Place) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`
+  // Calculate distances from user location for POIs
+  const poisWithDistance = userLocation ? poisToShow.map(poi => ({
+    ...poi,
+    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
+  })) : poisToShow
+
+  const handleGetDirections = (item: Place | POI) => {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`
     window.open(url, '_blank')
   }
 
   // Default map center (Gainesville, FL area)
   const defaultCenter: [number, number] = [29.6516, -82.3248]
   
-  // Calculate center based on places to show
+  // Calculate center based on items to show
   let mapCenter = defaultCenter
-  if (placesToShow.length > 0) {
-    const avgLat = placesToShow.reduce((sum, place) => sum + place.lat, 0) / placesToShow.length
-    const avgLon = placesToShow.reduce((sum, place) => sum + place.lon, 0) / placesToShow.length
+  const allItems = [...placesToShow, ...poisToShow]
+  if (allItems.length > 0) {
+    const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
+    const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
     mapCenter = [avgLat, avgLon]
   }
   
@@ -88,10 +97,10 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           {/* Place markers */}
           {placesWithDistance.map((place) => (
             <Marker
-              key={place.id}
+              key={`place-${place.id}`}
               position={[place.lat, place.lon]}
               eventHandlers={{
-                click: () => setSelectedPlace(place)
+                click: () => setSelectedItem(place)
               }}
             >
               <Popup>
@@ -105,6 +114,35 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                   <Button 
                     size="sm" 
                     onClick={() => handleGetDirections(place)}
+                    className="w-full"
+                  >
+                    Get Directions
+                  </Button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {/* POI markers */}
+          {poisWithDistance.map((poi) => (
+            <Marker
+              key={`poi-${poi.id}`}
+              position={[poi.lat, poi.lon]}
+              eventHandlers={{
+                click: () => setSelectedItem(poi)
+              }}
+            >
+              <Popup>
+                <div className="w-64">
+                  <h3 className="font-semibold mb-2">{poi.name}</h3>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge variant="outline">POI</Badge>
+                    <span>⭐ {poi.rating}</span>
+                  </div>
+                  <p className="text-sm mb-3">{poi.description}</p>
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleGetDirections(poi)}
                     className="w-full"
                   >
                     Get Directions
