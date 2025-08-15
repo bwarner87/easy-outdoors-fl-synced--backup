@@ -33,6 +33,11 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
   const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
   const { location: userLocation, refreshLocation } = useGeolocation()
 
+  // Type guard to check if selected item is a Place
+  const isPlace = (item: Place | POI): item is Place => {
+    return 'activities' in item && 'hours' in item && 'fees' in item
+  }
+
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
   const placesToShow = hasResults ? searchResults.places : samplePlaces
@@ -184,23 +189,25 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         </Card>
       </div>
 
-      {/* Selected Place Detail Modal */}
-      {selectedPlace && (
+      {/* Selected Item Detail Modal */}
+      {selectedItem && (
         <div className="absolute inset-0 bg-black/50 flex items-end z-20">
           <Card className="w-full rounded-t-lg rounded-b-none max-h-[70vh] overflow-y-auto">
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h2 className="text-xl font-bold mb-1">{selectedPlace.name}</h2>
+                  <h2 className="text-xl font-bold mb-1">{selectedItem.name}</h2>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{selectedPlace.type}</Badge>
+                    <Badge variant="secondary">
+                      {isPlace(selectedItem) ? selectedItem.type : 'POI'}
+                    </Badge>
                     <div className="flex items-center gap-1">
                       <Star size={16} className="text-yellow-500 fill-yellow-500" />
-                      <span className="font-medium">{selectedPlace.rating}</span>
+                      <span className="font-medium">{selectedItem.rating}</span>
                     </div>
-                    {selectedPlace.calculatedDistance && (
+                    {selectedItem.calculatedDistance && (
                       <span className="text-sm text-muted-foreground">
-                        {formatDistance(selectedPlace.calculatedDistance)} away
+                        {formatDistance(selectedItem.calculatedDistance)} away
                       </span>
                     )}
                   </div>
@@ -208,62 +215,64 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                 <Button 
                   size="icon" 
                   variant="ghost"
-                  onClick={() => setSelectedPlace(null)}
+                  onClick={() => setSelectedItem(null)}
                 >
                   <X size={20} />
                 </Button>
               </div>
 
               <p className="text-muted-foreground mb-4">
-                {selectedPlace.description}
+                {selectedItem.description}
               </p>
 
-              <div className="space-y-4 mb-6">
-                <div>
-                  <h4 className="font-semibold mb-2">Activities</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPlace.activities.map((activity) => (
-                      <Badge key={activity} variant="outline">
-                        {activity}
-                      </Badge>
-                    ))}
+              {isPlace(selectedItem) && (
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <h4 className="font-semibold mb-2">Activities</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedItem.activities.map((activity) => (
+                        <Badge key={activity} variant="outline">
+                          {activity}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <h4 className="font-semibold mb-2">Details</h4>
-                  <div className="space-y-2 text-sm">
-                    <div>
-                      <span className="font-medium">Hours:</span> {selectedPlace.hours}
-                    </div>
-                    <div>
-                      <span className="font-medium">Fees:</span> {selectedPlace.fees}
-                    </div>
-                    <div>
-                      <span className="font-medium">Difficulty:</span> 
-                      <Badge variant="outline" className="ml-2 capitalize">
-                        {selectedPlace.difficulty}
-                      </Badge>
+                  <div>
+                    <h4 className="font-semibold mb-2">Details</h4>
+                    <div className="space-y-2 text-sm">
+                      <div>
+                        <span className="font-medium">Hours:</span> {selectedItem.hours}
+                      </div>
+                      <div>
+                        <span className="font-medium">Fees:</span> {selectedItem.fees}
+                      </div>
+                      <div>
+                        <span className="font-medium">Difficulty:</span> 
+                        <Badge variant="outline" className="ml-2 capitalize">
+                          {selectedItem.difficulty}
+                        </Badge>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div>
-                  <h4 className="font-semibold mb-2">Amenities</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPlace.amenities.map((amenity) => (
-                      <Badge key={amenity} variant="secondary" className="text-xs">
-                        {amenity}
-                      </Badge>
-                    ))}
+                  <div>
+                    <h4 className="font-semibold mb-2">Amenities</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedItem.amenities.map((amenity) => (
+                        <Badge key={amenity} variant="secondary" className="text-xs">
+                          {amenity}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex gap-3">
                 <Button 
                   className="flex-1"
-                  onClick={() => handleGetDirections(selectedPlace)}
+                  onClick={() => handleGetDirections(selectedItem)}
                 >
                   <DirectionsIcon size={16} className="mr-2" />
                   Get Directions
