@@ -58,9 +58,12 @@ export default function GearScreen() {
   const [selectedList, setSelectedList] = useState<string | null>(null)
   const [newItemName, setNewItemName] = useState('')
   const [showAddGearForm, setShowAddGearForm] = useState(false)
+  const [showCreateListForm, setShowCreateListForm] = useState(false)
   const [newGearName, setNewGearName] = useState('')
   const [newGearCategory, setNewGearCategory] = useState('')
   const [newGearNotes, setNewGearNotes] = useState('')
+  const [newListName, setNewListName] = useState('')
+  const [newListActivity, setNewListActivity] = useState('')
 
   const selectedGearList = gearLists.find(list => list.id === selectedList)
   const packedItems = selectedGearList?.items.filter(item => item.packed).length || 0
@@ -118,6 +121,63 @@ export default function GearScreen() {
 
   const deleteGearItem = (itemId: string) => {
     setGearItems(prev => prev.filter(item => item.id !== itemId))
+  }
+
+  const createNewList = () => {
+    if (!newListName.trim() || !newListActivity) return
+    
+    const newList: GearList = {
+      id: Date.now().toString(),
+      name: newListName,
+      activity: newListActivity,
+      items: []
+    }
+
+    setGearLists(prev => [...prev, newList])
+    setNewListName('')
+    setNewListActivity('')
+    setShowCreateListForm(false)
+  }
+
+  const createFromTemplate = (template: { name: string; activity: string; items: string[] }) => {
+    const templateItems: GearItem[] = template.items.map((itemName, index) => ({
+      id: `${Date.now()}-${index}`,
+      name: itemName,
+      category: getCategoryForItem(itemName),
+      packed: false
+    }))
+
+    const newList: GearList = {
+      id: Date.now().toString(),
+      name: template.name,
+      activity: template.activity,
+      items: templateItems
+    }
+
+    setGearLists(prev => [...prev, newList])
+  }
+
+  const getCategoryForItem = (itemName: string): string => {
+    const itemMap: Record<string, string> = {
+      'Water bottle': 'hydration',
+      'Trail snacks': 'food',
+      'First aid kit': 'safety',
+      'Sun hat': 'clothing',
+      'Sunscreen': 'safety',
+      'Hiking boots': 'footwear',
+      'Map & compass': 'tools',
+      'Headlamp': 'electronics',
+      'Paddle': 'tools',
+      'PFD/Life jacket': 'safety',
+      'Dry bag': 'bags',
+      'Cooler': 'food',
+      'Tent': 'shelter',
+      'Sleeping bag': 'shelter',
+      'Camp stove': 'tools',
+      'Cookware': 'tools',
+      'Lantern': 'electronics'
+    }
+    return itemMap[itemName] || 'other'
   }
 
   if (selectedList && selectedGearList) {
@@ -215,11 +275,60 @@ export default function GearScreen() {
         </TabsList>
 
         <TabsContent value="lists" className="space-y-4">
-          {/* Create New List */}
-          <Button className="w-full h-16 border-dashed border-2" variant="outline">
-            <Plus size={20} className="mr-2" />
-            Create New Pack List
-          </Button>
+          {/* Create New List Form */}
+          {showCreateListForm ? (
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-lg">Create New Pack List</CardTitle>
+                <Button variant="ghost" size="icon" onClick={() => setShowCreateListForm(false)}>
+                  <X size={20} />
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">List Name</label>
+                  <Input
+                    placeholder="Enter pack list name..."
+                    value={newListName}
+                    onChange={(e) => setNewListName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Activity Type</label>
+                  <Select value={newListActivity} onValueChange={setNewListActivity}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select activity type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="hiking">Hiking</SelectItem>
+                      <SelectItem value="paddling">Paddling</SelectItem>
+                      <SelectItem value="camping">Camping</SelectItem>
+                      <SelectItem value="biking">Biking</SelectItem>
+                      <SelectItem value="photography">Photography</SelectItem>
+                      <SelectItem value="fishing">Fishing</SelectItem>
+                      <SelectItem value="birdwatching">Bird Watching</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={createNewList} className="flex-1">
+                    <Plus size={16} className="mr-2" />
+                    Create List
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowCreateListForm(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            /* Create New List Button */
+            <Button className="w-full h-16 border-dashed border-2" variant="outline" onClick={() => setShowCreateListForm(true)}>
+              <Plus size={20} className="mr-2" />
+              Create New Pack List
+            </Button>
+          )}
 
           {/* Existing Lists */}
           {gearLists.map((list) => {
@@ -255,9 +364,21 @@ export default function GearScreen() {
             <h3 className="font-semibold mb-3">Quick Start Templates</h3>
             <div className="space-y-2">
               {[
-                { name: 'Day Hike', activity: 'hiking', items: 8 },
-                { name: 'Paddle Trip', activity: 'paddling', items: 12 },
-                { name: 'Overnight Camp', activity: 'camping', items: 15 }
+                { 
+                  name: 'Day Hike', 
+                  activity: 'hiking', 
+                  items: ['Water bottle', 'Trail snacks', 'First aid kit', 'Sun hat', 'Sunscreen', 'Map & compass', 'Headlamp', 'Hiking boots'] 
+                },
+                { 
+                  name: 'Paddle Trip', 
+                  activity: 'paddling', 
+                  items: ['Water bottle', 'Snacks', 'Paddle', 'PFD/Life jacket', 'Dry bag', 'Sunscreen', 'Sun hat', 'First aid kit', 'Map', 'Cooler', 'Towel', 'Change of clothes'] 
+                },
+                { 
+                  name: 'Overnight Camp', 
+                  activity: 'camping', 
+                  items: ['Tent', 'Sleeping bag', 'Camp stove', 'Cookware', 'Water bottle', 'Food', 'First aid kit', 'Headlamp', 'Lantern', 'Matches', 'Map & compass', 'Sunscreen', 'Insect repellent', 'Toiletries', 'Trash bags'] 
+                }
               ].map((template) => (
                 <Card key={template.name} className="cursor-pointer hover:shadow-md transition-shadow">
                   <CardContent className="p-3">
@@ -265,10 +386,10 @@ export default function GearScreen() {
                       <div>
                         <p className="font-medium">{template.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {template.items} essential items
+                          {template.items.length} essential items
                         </p>
                       </div>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => createFromTemplate(template)}>
                         <Copy size={16} className="mr-1" />
                         Use
                       </Button>
