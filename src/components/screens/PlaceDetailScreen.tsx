@@ -152,21 +152,6 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
               </Badge>
             ))}
           </div>
-          <div className="mt-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">Difficulty:</span>
-              <Badge 
-                variant={
-                  place.difficulty === 'easy' ? 'secondary' : 
-                  place.difficulty === 'moderate' ? 'default' : 
-                  'destructive'
-                }
-                className="capitalize"
-              >
-                {place.difficulty}
-              </Badge>
-            </div>
-          </div>
         </CardContent>
       </Card>
 

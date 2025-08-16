@@ -78,10 +78,6 @@ export default function PlaceCard({
                   <span className="text-xs">{place.distance} mi</span>
                 </div>
               )}
-
-              <Badge variant="outline" className="text-xs py-0 px-1">
-                {place.difficulty}
-              </Badge>
             </div>
 
             {/* Activities */}

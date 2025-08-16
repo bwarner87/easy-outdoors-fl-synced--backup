@@ -21,8 +21,7 @@ interface HomeScreenProps {
 export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
-    distance: 25,
-    difficulty: 'easy'
+    distance: 25
   })
   const [recommendations, setRecommendations] = useState([])
   const [nearbyPlaces, setNearbyPlaces] = useState([])

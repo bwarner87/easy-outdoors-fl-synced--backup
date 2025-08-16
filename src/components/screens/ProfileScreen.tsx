@@ -30,7 +30,6 @@ export default function ProfileScreen() {
   const [preferences, setPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography', 'birding'],
     distance: 25,
-    difficulty: 'easy',
     accessibility: false,
     pets: 1,
     kids: 0
@@ -222,22 +221,6 @@ export default function ProfileScreen() {
                   value={preferences.distance}
                   onChange={(e) => updatePreference('distance', parseInt(e.target.value))}
                 />
-              </div>
-
-              <div>
-                <Label htmlFor="difficulty">Preferred Difficulty</Label>
-                <div className="flex gap-2 mt-2">
-                  {['easy', 'moderate', 'difficult'].map((level) => (
-                    <Badge
-                      key={level}
-                      variant={preferences.difficulty === level ? "default" : "outline"}
-                      className="cursor-pointer capitalize"
-                      onClick={() => updatePreference('difficulty', level)}
-                    >
-                      {level}
-                    </Badge>
-                  ))}
-                </div>
               </div>
 
               <div className="flex items-center justify-between">

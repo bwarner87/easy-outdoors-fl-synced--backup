@@ -247,12 +247,6 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                       <div>
                         <span className="font-medium">Fees:</span> {selectedItem.fees}
                       </div>
-                      <div>
-                        <span className="font-medium">Difficulty:</span> 
-                        <Badge variant="outline" className="ml-2 capitalize">
-                          {selectedItem.difficulty}
-                        </Badge>
-                      </div>
                     </div>
                   </div>
 

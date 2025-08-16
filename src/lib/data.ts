@@ -27,7 +27,6 @@ export interface Place {
   name: string
   type: string
   description: string
-  difficulty: 'easy' | 'moderate' | 'difficult'
   distance?: number
   rating: number
   activities: string[]
@@ -50,7 +49,6 @@ export const samplePlaces: Place[] = [
     name: 'Ichetucknee Springs State Park',
     type: 'spring',
     description: 'Crystal clear spring with tubing and swimming opportunities in pristine natural setting.',
-    difficulty: 'easy',
     distance: 12,
     rating: 4.8,
     activities: ['swimming', 'tubing', 'photography', 'hiking'],
@@ -67,7 +65,6 @@ export const samplePlaces: Place[] = [
     name: 'Paynes Prairie Preserve State Park',
     type: 'preserve',
     description: 'Vast savanna with incredible wildlife viewing including wild horses, bison, and over 270 bird species.',
-    difficulty: 'easy',
     distance: 8,
     rating: 4.6,
     activities: ['birding', 'hiking', 'photography', 'wildlife viewing'],
@@ -84,7 +81,6 @@ export const samplePlaces: Place[] = [
     name: 'Devil\'s Den',
     type: 'cave',
     description: 'Underground spring inside a dry cave, perfect for snorkeling and cave diving in crystal clear water.',
-    difficulty: 'moderate',
     distance: 45,
     rating: 4.7,
     activities: ['snorkeling', 'diving', 'photography', 'cave exploration'],
@@ -101,7 +97,6 @@ export const samplePlaces: Place[] = [
     name: 'Blue Spring State Park',
     type: 'spring',
     description: 'Famous manatee sanctuary with boardwalk viewing and crystal spring swimming area.',
-    difficulty: 'easy',
     distance: 35,
     rating: 4.9,
     activities: ['manatee viewing', 'swimming', 'hiking', 'photography'],
@@ -118,7 +113,6 @@ export const samplePlaces: Place[] = [
     name: 'Rainbow Springs State Park',
     type: 'spring',
     description: 'One of Florida\'s largest springs with swimming, kayaking, and beautiful rainbow-colored reflections.',
-    difficulty: 'easy',
     distance: 25,
     rating: 4.7,
     activities: ['swimming', 'kayaking', 'tubing', 'hiking'],
@@ -135,7 +129,6 @@ export const samplePlaces: Place[] = [
     name: 'Ginnie Springs',
     type: 'spring',
     description: 'Popular spring complex with multiple springs, excellent for swimming, snorkeling, and cave diving.',
-    difficulty: 'easy',
     distance: 18,
     rating: 4.5,
     activities: ['swimming', 'snorkeling', 'diving', 'camping'],
@@ -438,10 +431,6 @@ function generateReasonText(place: Place, preferences: any): string {
   
   if (matchingActivities.length > 0) {
     return `Perfect for your love of ${matchingActivities.join(' and ')}`
-  }
-  
-  if (place.difficulty === preferences.difficulty) {
-    return `Matches your preferred ${preferences.difficulty} difficulty level`
   }
   
   if (place.distance && place.distance <= preferences.distance) {

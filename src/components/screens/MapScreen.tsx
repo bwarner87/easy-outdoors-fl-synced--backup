@@ -433,12 +433,6 @@ export default function MapScreen() {
                     <div>
                       <span className="font-medium">Fees:</span> {selectedPlace.fees}
                     </div>
-                    <div>
-                      <span className="font-medium">Difficulty:</span> 
-                      <Badge variant="outline" className="ml-2 capitalize">
-                        {selectedPlace.difficulty}
-                      </Badge>
-                    </div>
                   </div>
                 </div>
 

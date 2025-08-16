@@ -92,9 +92,9 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect }: SearchScree
         <div className="p-4 bg-muted border-b border-border">
           <div className="grid grid-cols-2 gap-2 mb-3">
             <Button variant="outline" size="sm">Distance</Button>
-            <Button variant="outline" size="sm">Difficulty</Button>
             <Button variant="outline" size="sm">Activities</Button>
             <Button variant="outline" size="sm">Features</Button>
+            <Button variant="outline" size="sm">Accessibility</Button>
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" size="sm">Clear All</Button>
