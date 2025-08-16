@@ -415,6 +415,13 @@ export function getAllTaxonomies(): Taxonomy[] {
   return sampleTaxonomies
 }
 
+export function getTaxonomiesWithCounts(): (Taxonomy & { count: number })[] {
+  return sampleTaxonomies.map(taxonomy => ({
+    ...taxonomy,
+    count: samplePOIs.filter(poi => poi.taxonomies.includes(taxonomy.id)).length
+  }))
+}
+
 export function getPOIsByTaxonomy(taxonomyId: string): POI[] {
   return samplePOIs.filter(poi => poi.taxonomies.includes(taxonomyId))
 }

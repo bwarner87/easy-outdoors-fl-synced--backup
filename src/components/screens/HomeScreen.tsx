@@ -13,7 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
-import { getRecommendations, getNearbyPlaces, getAllTaxonomies, type Place, type Taxonomy } from '@/lib/data'
+import { getRecommendations, getNearbyPlaces, getTaxonomiesWithCounts, type Place, type Taxonomy } from '@/lib/data'
 
 interface HomeScreenProps {
   onPlaceSelect: (place: Place) => void
@@ -37,7 +37,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScre
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
     setNearbyPlaces(getNearbyPlaces())
-    setTaxonomies(getAllTaxonomies())
+    setTaxonomies(getTaxonomiesWithCounts())
   }, [userPreferences])
 
   return (
