@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -15,14 +15,15 @@ import {
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
-import { searchAll, type Place, type POI } from '@/lib/data'
+import { searchAll, getPOIsByTaxonomy, getTaxonomyById, type Place, type POI, type Taxonomy } from '@/lib/data'
 
 interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
+  taxonomyFilter?: string // Added for taxonomy-based search
 }
 
-export default function SearchScreen({ onPlaceSelect, onPOISelect }: SearchScreenProps) {
+export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilter }: SearchScreenProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<{ places: Place[], pois: POI[] }>({ places: [], pois: [] })
   const [recentSearches] = useKV('recentSearches', [
@@ -33,9 +34,25 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect }: SearchScree
   ])
   const [showFilters, setShowFilters] = useState(false)
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
+  const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
+
+  // Handle taxonomy filtering on mount or when taxonomyFilter changes
+  useEffect(() => {
+    if (taxonomyFilter) {
+      const taxonomy = getTaxonomyById(taxonomyFilter)
+      if (taxonomy) {
+        setActiveTaxonomy(taxonomy)
+        const poisByTaxonomy = getPOIsByTaxonomy(taxonomyFilter)
+        setSearchResults({ places: [], pois: poisByTaxonomy })
+        setSearchQuery(`${taxonomy.name} features`)
+      }
+    }
+  }, [taxonomyFilter])
 
   const handleSearch = (query: string) => {
     setSearchQuery(query)
+    // Clear taxonomy filter when doing a regular search
+    setActiveTaxonomy(null)
     if (query.trim()) {
       const results = searchAll(query)
       setSearchResults(results)
@@ -107,12 +124,16 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect }: SearchScree
       <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
         <div className="flex-1 overflow-auto">
           <TabsContent value="list" className="m-0">
-            {searchQuery ? (
+            {searchQuery || activeTaxonomy ? (
               <div className="p-4">
                 {totalResults > 0 ? (
                   <>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Found {totalResults} results for "{searchQuery}"
+                      {activeTaxonomy ? (
+                        <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
+                      ) : (
+                        <>Found {totalResults} results for "{searchQuery}"</>
+                      )}
                     </p>
                     
                     {/* Places Results */}
@@ -157,7 +178,11 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect }: SearchScree
                     <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-4" />
                     <h3 className="font-semibold mb-2">No results found</h3>
                     <p className="text-sm text-muted-foreground">
-                      Try adjusting your search or filters
+                      {activeTaxonomy ? (
+                        <>No {activeTaxonomy.name.toLowerCase()} features found</>
+                      ) : (
+                        <>Try adjusting your search or filters</>
+                      )}
                     </p>
                   </div>
                 )}

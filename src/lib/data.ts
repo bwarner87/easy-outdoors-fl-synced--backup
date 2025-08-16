@@ -411,6 +411,14 @@ export function getTaxonomyById(taxonomyId: string): Taxonomy | undefined {
   return sampleTaxonomies.find(taxonomy => taxonomy.id === taxonomyId)
 }
 
+export function getAllTaxonomies(): Taxonomy[] {
+  return sampleTaxonomies
+}
+
+export function getPOIsByTaxonomy(taxonomyId: string): POI[] {
+  return samplePOIs.filter(poi => poi.taxonomies.includes(taxonomyId))
+}
+
 export function getAllPOIs(): POI[] {
   return samplePOIs
 }

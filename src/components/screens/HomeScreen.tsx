@@ -12,19 +12,22 @@ import {
   ArrowRight
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
-import { getRecommendations, getNearbyPlaces, type Place } from '@/lib/data'
+import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
+import { getRecommendations, getNearbyPlaces, getAllTaxonomies, type Place, type Taxonomy } from '@/lib/data'
 
 interface HomeScreenProps {
   onPlaceSelect: (place: Place) => void
+  onTaxonomySelect?: (taxonomy: Taxonomy) => void
 }
 
-export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
   })
   const [recommendations, setRecommendations] = useState([])
   const [nearbyPlaces, setNearbyPlaces] = useState([])
+  const [taxonomies, setTaxonomies] = useState([])
   const [weather] = useKV('currentWeather', {
     temp: 78,
     condition: 'Sunny',
@@ -34,6 +37,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
     setNearbyPlaces(getNearbyPlaces())
+    setTaxonomies(getAllTaxonomies())
   }, [userPreferences])
 
   return (
@@ -76,7 +80,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-3 overflow-x-auto pb-2 pr-4">
           {recommendations.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
               <PlaceCard 
@@ -88,6 +92,23 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
           ))}
         </div>
       </section>
+
+      {/* Natural Feature Types */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold">Natural Feature Types</h3>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2 pr-4">
+          {taxonomies.map((taxonomy) => (
+            <TaxonomyAvatarCard
+              key={taxonomy.id}
+              taxonomy={taxonomy}
+              onSelect={onTaxonomySelect || (() => {})}
+            />
+          ))}
+        </div>
+      </section>
+
       {/* Nearby Highlights */}
       <section>
         <div className="flex items-center justify-between mb-3">
@@ -97,7 +118,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-3 overflow-x-auto pb-2 pr-4">
           {nearbyPlaces.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
               <PlaceCard 

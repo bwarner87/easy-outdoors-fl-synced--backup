@@ -180,8 +180,8 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
               <MapPin size={16} className="text-primary" />
               <span>
                 {searchQuery 
-                  ? `${searchResults.length} results for "${searchQuery}"` 
-                  : `${placesToShow.length} places`
+                  ? `${searchResults.places.length + searchResults.pois.length} results for "${searchQuery}"` 
+                  : `${placesToShow.length + poisToShow.length} locations`
                 }
               </span>
             </div>

@@ -10,9 +10,10 @@ import {
 interface NavigationProps {
   currentScreen: string
   setCurrentScreen: (screen: string) => void
+  onNavigate?: (screen: string) => void
 }
 
-export default function Navigation({ currentScreen, setCurrentScreen }: NavigationProps) {
+export default function Navigation({ currentScreen, setCurrentScreen, onNavigate }: NavigationProps) {
   const navItems = [
     { id: 'home', icon: House, label: 'Home' },
     { id: 'search', icon: MagnifyingGlass, label: 'Search' },
@@ -20,6 +21,11 @@ export default function Navigation({ currentScreen, setCurrentScreen }: Navigati
     { id: 'gear', icon: Backpack, label: 'Gear' },
     { id: 'accomplishments', icon: Trophy, label: 'Badges' }
   ]
+
+  const handleNavigate = (screen: string) => {
+    setCurrentScreen(screen)
+    onNavigate?.(screen)
+  }
 
   return (
     <nav className="bg-card border-t border-border p-2 w-full">
@@ -33,7 +39,7 @@ export default function Navigation({ currentScreen, setCurrentScreen }: Navigati
               key={item.id}
               variant={isActive ? "default" : "ghost"}
               size="sm"
-              onClick={() => setCurrentScreen(item.id)}
+              onClick={() => handleNavigate(item.id)}
               className={`flex flex-col items-center gap-1 h-auto py-2 px-3 ${
                 isActive 
                   ? 'bg-primary text-primary-foreground' 

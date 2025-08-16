@@ -28,13 +28,19 @@ import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
-import { type Place, type POI, getPlaceById } from '@/lib/data'
+import { type Place, type POI, type Taxonomy, getPlaceById } from '@/lib/data'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
+  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [user, setUser] = useKV('currentUser', null)
+
+  const handleTaxonomySelect = (taxonomy: Taxonomy) => {
+    setSelectedTaxonomy(taxonomy.id)
+    setCurrentScreen('search')
+  }
 
   const handlePlaceSelect = (place: Place) => {
     setSelectedPlace(place)
@@ -51,6 +57,13 @@ export default function App() {
     setCurrentScreen('home')
   }
 
+  const handleNavigation = (screen: string) => {
+    // Reset taxonomy filter when navigating to search from nav bar
+    if (screen === 'search') {
+      setSelectedTaxonomy(null)
+    }
+  }
+
   const handlePlaceSelectFromPOI = (placeId: string) => {
     const place = getPlaceById(placeId)
     if (place) {
@@ -63,9 +76,13 @@ export default function App() {
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
-        return <HomeScreen onPlaceSelect={handlePlaceSelect} />
+        return <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
       case 'search':
-        return <SearchScreen onPlaceSelect={handlePlaceSelect} onPOISelect={handlePOISelect} />
+        return <SearchScreen 
+          onPlaceSelect={handlePlaceSelect} 
+          onPOISelect={handlePOISelect} 
+          taxonomyFilter={selectedTaxonomy}
+        />
       case 'map':
         return <MapScreen />
       case 'gear':
@@ -81,7 +98,7 @@ export default function App() {
             onBack={() => setCurrentScreen('home')} 
             onPOISelect={handlePOISelect}
           />
-        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} />
+        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
       case 'poi-detail':
         return selectedPOI ? (
           <POIDetailScreen 
@@ -89,9 +106,9 @@ export default function App() {
             onBack={handleBackFromPOI}
             onPlaceSelect={handlePlaceSelectFromPOI}
           />
-        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} />
+        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
       default:
-        return <HomeScreen onPlaceSelect={handlePlaceSelect} />
+        return <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
     }
   }
 
@@ -124,7 +141,7 @@ export default function App() {
 
       {/* Bottom Navigation */}
       <div className="flex-shrink-0">
-        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} onNavigate={handleNavigation} />
       </div>
     </div>
   )
