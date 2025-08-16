@@ -8,6 +8,13 @@ export interface Taxonomy {
   aliases: string[]
 }
 
+export interface Designation {
+  id: string
+  name: string
+  description: string
+  image?: string
+}
+
 export interface POI {
   id: string
   name: string
@@ -41,6 +48,7 @@ export interface Place {
   regulations: string[]
   calculatedDistance?: number
   pois?: POI[] // POIs within this place
+  designations?: string[] // Designation IDs
 }
 
 export const samplePlaces: Place[] = [
@@ -58,7 +66,8 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - 8:00 PM',
     fees: '$6 per vehicle',
     regulations: ['No glass containers', 'No pets in springs', 'Stay on marked trails'],
-    reason: 'Perfect for your love of swimming and photography'
+    reason: 'Perfect for your love of swimming and photography',
+    designations: ['state_park']
   },
   {
     id: '2',
@@ -74,7 +83,8 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - sunset',
     fees: '$4 per vehicle',
     regulations: ['Stay on designated trails', 'No feeding wildlife', 'Leashed pets only'],
-    reason: 'Excellent birding matches your interests'
+    reason: 'Excellent birding matches your interests',
+    designations: ['state_park', 'national_wildlife_refuge']
   },
   {
     id: '3',
@@ -90,7 +100,8 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - 5:00 PM',
     fees: '$15-30 depending on activity',
     regulations: ['Certification required for scuba', 'No children under 6', 'Safety briefing required'],
-    reason: 'Unique photography opportunities underground'
+    reason: 'Unique photography opportunities underground',
+    designations: ['historic_landmark']
   },
   {
     id: '4',
@@ -106,7 +117,8 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - sunset',
     fees: '$6 per vehicle',
     regulations: ['No swimming during manatee season', 'Quiet observation required', 'No flash photography of manatees'],
-    reason: 'Amazing wildlife photography with manatees'
+    reason: 'Amazing wildlife photography with manatees',
+    designations: ['state_park', 'national_wildlife_refuge']
   },
   {
     id: '5',
@@ -122,7 +134,8 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - sunset',
     fees: '$6 per vehicle',
     regulations: ['No glass in swimming area', 'Leashed pets only', 'No diving'],
-    reason: 'Perfect for easy hiking and water activities'
+    reason: 'Perfect for easy hiking and water activities',
+    designations: ['state_park']
   },
   {
     id: '6',
@@ -138,7 +151,51 @@ export const samplePlaces: Place[] = [
     hours: '8:00 AM - 8:00 PM',
     fees: '$15-25 per person',
     regulations: ['ID required', 'No alcohol', 'Proper dive certification required'],
-    reason: 'Great for underwater photography'
+    reason: 'Great for underwater photography',
+    designations: ['wilderness_area']
+  }
+]
+
+export const sampleDesignations: Designation[] = [
+  {
+    id: 'state_park',
+    name: 'State Park',
+    description: 'Protected areas designated by individual states for preservation, recreation, and education.'
+  },
+  {
+    id: 'national_park',
+    name: 'National Park',
+    description: 'Areas of exceptional natural beauty and significance protected by the federal government.'
+  },
+  {
+    id: 'national_forest',
+    name: 'National Forest',
+    description: 'Public lands managed by the U.S. Forest Service for multiple uses including recreation and conservation.'
+  },
+  {
+    id: 'world_heritage',
+    name: 'UNESCO World Heritage Site',
+    description: 'Sites recognized by UNESCO for their outstanding universal value to humanity.'
+  },
+  {
+    id: 'dark_sky',
+    name: 'Dark Sky Place',
+    description: 'Areas with exceptional quality of starry nights and a nocturnal environment protected for scientific study.'
+  },
+  {
+    id: 'national_wildlife_refuge',
+    name: 'National Wildlife Refuge',
+    description: 'Protected areas administered by the U.S. Fish and Wildlife Service for wildlife conservation.'
+  },
+  {
+    id: 'wilderness_area',
+    name: 'Wilderness Area',
+    description: 'Pristine areas where natural processes operate freely and human impact is minimal.'
+  },
+  {
+    id: 'historic_landmark',
+    name: 'National Historic Landmark',
+    description: 'Sites designated for their exceptional value in representing American history.'
   }
 ]
 
@@ -453,6 +510,29 @@ function generateReasonText(place: Place, preferences: any): string {
   }
   
   return 'Highly rated destination in your area'
+}
+
+export function getAllDesignations(): Designation[] {
+  return sampleDesignations
+}
+
+export function getDesignationsWithCounts(): (Designation & { count: number })[] {
+  return sampleDesignations.map(designation => ({
+    ...designation,
+    count: samplePlaces.filter(place => place.designations?.includes(designation.id)).length
+  }))
+}
+
+export function getDesignationById(designationId: string): Designation | undefined {
+  return sampleDesignations.find(designation => designation.id === designationId)
+}
+
+export function getPlacesByDesignation(designationId: string): Place[] {
+  return samplePlaces.filter(place => place.designations?.includes(designationId))
+    .map(place => ({
+      ...place,
+      pois: getPOIsForPlace(place.id)
+    }))
 }
 
 // Weather data simulation

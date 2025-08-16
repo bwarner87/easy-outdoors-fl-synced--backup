@@ -28,17 +28,25 @@ import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
-import { type Place, type POI, type Taxonomy, getPlaceById } from '@/lib/data'
+import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } from '@/lib/data'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
+  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
   const [user, setUser] = useKV('currentUser', null)
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)
+    setSelectedDesignation(null) // Clear designation filter
+    setCurrentScreen('search')
+  }
+
+  const handleDesignationSelect = (designation: Designation) => {
+    setSelectedDesignation(designation.id)
+    setSelectedTaxonomy(null) // Clear taxonomy filter
     setCurrentScreen('search')
   }
 
@@ -58,9 +66,10 @@ export default function App() {
   }
 
   const handleNavigation = (screen: string) => {
-    // Reset taxonomy filter when navigating to search from nav bar
+    // Reset filters when navigating to search from nav bar
     if (screen === 'search') {
       setSelectedTaxonomy(null)
+      setSelectedDesignation(null)
     }
   }
 
@@ -76,12 +85,17 @@ export default function App() {
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
-        return <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
+        return <HomeScreen 
+          onPlaceSelect={handlePlaceSelect} 
+          onTaxonomySelect={handleTaxonomySelect}
+          onDesignationSelect={handleDesignationSelect}
+        />
       case 'search':
         return <SearchScreen 
           onPlaceSelect={handlePlaceSelect} 
           onPOISelect={handlePOISelect} 
           taxonomyFilter={selectedTaxonomy}
+          designationFilter={selectedDesignation}
         />
       case 'map':
         return <MapScreen />
@@ -98,7 +112,11 @@ export default function App() {
             onBack={() => setCurrentScreen('home')} 
             onPOISelect={handlePOISelect}
           />
-        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
+        ) : <HomeScreen 
+          onPlaceSelect={handlePlaceSelect} 
+          onTaxonomySelect={handleTaxonomySelect}
+          onDesignationSelect={handleDesignationSelect}
+        />
       case 'poi-detail':
         return selectedPOI ? (
           <POIDetailScreen 
@@ -106,9 +124,17 @@ export default function App() {
             onBack={handleBackFromPOI}
             onPlaceSelect={handlePlaceSelectFromPOI}
           />
-        ) : <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
+        ) : <HomeScreen 
+          onPlaceSelect={handlePlaceSelect} 
+          onTaxonomySelect={handleTaxonomySelect}
+          onDesignationSelect={handleDesignationSelect}
+        />
       default:
-        return <HomeScreen onPlaceSelect={handlePlaceSelect} onTaxonomySelect={handleTaxonomySelect} />
+        return <HomeScreen 
+          onPlaceSelect={handlePlaceSelect} 
+          onTaxonomySelect={handleTaxonomySelect}
+          onDesignationSelect={handleDesignationSelect}
+        />
     }
   }
 

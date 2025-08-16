@@ -15,15 +15,16 @@ import {
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
-import { searchAll, getPOIsByTaxonomy, getTaxonomyById, type Place, type POI, type Taxonomy } from '@/lib/data'
+import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
 interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
   taxonomyFilter?: string // Added for taxonomy-based search
+  designationFilter?: string // Added for designation-based search
 }
 
-export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilter }: SearchScreenProps) {
+export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilter, designationFilter }: SearchScreenProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<{ places: Place[], pois: POI[] }>({ places: [], pois: [] })
   const [recentSearches] = useKV('recentSearches', [
@@ -35,6 +36,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   const [showFilters, setShowFilters] = useState(false)
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
+  const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
@@ -42,17 +44,37 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
       const taxonomy = getTaxonomyById(taxonomyFilter)
       if (taxonomy) {
         setActiveTaxonomy(taxonomy)
+        setActiveDesignation(null) // Clear designation filter
         const poisByTaxonomy = getPOIsByTaxonomy(taxonomyFilter)
         setSearchResults({ places: [], pois: poisByTaxonomy })
         setSearchQuery(`${taxonomy.name} features`)
       }
+    } else {
+      setActiveTaxonomy(null)
     }
   }, [taxonomyFilter])
 
+  // Handle designation filtering on mount or when designationFilter changes
+  useEffect(() => {
+    if (designationFilter) {
+      const designation = getDesignationById(designationFilter)
+      if (designation) {
+        setActiveDesignation(designation)
+        setActiveTaxonomy(null) // Clear taxonomy filter
+        const placesByDesignation = getPlacesByDesignation(designationFilter)
+        setSearchResults({ places: placesByDesignation, pois: [] })
+        setSearchQuery(`${designation.name} places`)
+      }
+    } else {
+      setActiveDesignation(null)
+    }
+  }, [designationFilter])
+
   const handleSearch = (query: string) => {
     setSearchQuery(query)
-    // Clear taxonomy filter when doing a regular search
+    // Clear filters when doing a regular search
     setActiveTaxonomy(null)
+    setActiveDesignation(null)
     if (query.trim()) {
       const results = searchAll(query)
       setSearchResults(results)
@@ -124,13 +146,15 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
       <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
         <div className="flex-1 overflow-auto">
           <TabsContent value="list" className="m-0">
-            {searchQuery || activeTaxonomy ? (
+            {searchQuery || activeTaxonomy || activeDesignation ? (
               <div className="p-4">
                 {totalResults > 0 ? (
                   <>
                     <p className="text-sm text-muted-foreground mb-4">
                       {activeTaxonomy ? (
                         <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
+                      ) : activeDesignation ? (
+                        <>Found {totalResults} {activeDesignation.name.toLowerCase()} places</>
                       ) : (
                         <>Found {totalResults} results for "{searchQuery}"</>
                       )}
@@ -180,6 +204,8 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
                     <p className="text-sm text-muted-foreground">
                       {activeTaxonomy ? (
                         <>No {activeTaxonomy.name.toLowerCase()} features found</>
+                      ) : activeDesignation ? (
+                        <>No {activeDesignation.name.toLowerCase()} places found</>
                       ) : (
                         <>Try adjusting your search or filters</>
                       )}

@@ -13,14 +13,16 @@ import {
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
-import { getRecommendations, getNearbyPlaces, getTaxonomiesWithCounts, type Place, type Taxonomy } from '@/lib/data'
+import DesignationAvatarCard from '@/components/DesignationAvatarCard'
+import { getRecommendations, getNearbyPlaces, getTaxonomiesWithCounts, getDesignationsWithCounts, type Place, type Taxonomy, type Designation } from '@/lib/data'
 
 interface HomeScreenProps {
   onPlaceSelect: (place: Place) => void
   onTaxonomySelect?: (taxonomy: Taxonomy) => void
+  onDesignationSelect?: (designation: Designation) => void
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -28,6 +30,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScre
   const [recommendations, setRecommendations] = useState([])
   const [nearbyPlaces, setNearbyPlaces] = useState([])
   const [taxonomies, setTaxonomies] = useState([])
+  const [designations, setDesignations] = useState([])
   const [weather] = useKV('currentWeather', {
     temp: 78,
     condition: 'Sunny',
@@ -38,6 +41,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScre
     setRecommendations(getRecommendations(userPreferences))
     setNearbyPlaces(getNearbyPlaces())
     setTaxonomies(getTaxonomiesWithCounts())
+    setDesignations(getDesignationsWithCounts())
   }, [userPreferences])
 
   return (
@@ -127,6 +131,22 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect }: HomeScre
                 onSelect={onPlaceSelect}
               />
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Special Designated Places */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold">Special Designated Places</h3>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2 pr-4">
+          {designations.map((designation) => (
+            <DesignationAvatarCard
+              key={designation.id}
+              designation={designation}
+              onSelect={onDesignationSelect || (() => {})}
+            />
           ))}
         </div>
       </section>
