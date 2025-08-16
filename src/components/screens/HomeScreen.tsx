@@ -76,7 +76,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {recommendations.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
               <PlaceCard 
@@ -97,7 +97,7 @@ export default function HomeScreen({ onPlaceSelect }: HomeScreenProps) {
             <ArrowRight size={16} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 -mr-4 pr-4">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {nearbyPlaces.slice(0, 5).map((place) => (
             <div key={place.id} className="flex-shrink-0 w-72">
               <PlaceCard 
