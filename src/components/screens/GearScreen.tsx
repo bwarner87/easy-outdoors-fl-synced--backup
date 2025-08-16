@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { 
   Backpack, 
   Plus, 
@@ -32,6 +33,7 @@ interface GearList {
   name: string
   activity: string
   items: GearItem[]
+  isTemplate?: boolean
 }
 
 export default function GearScreen() {
@@ -40,6 +42,7 @@ export default function GearScreen() {
       id: '1',
       name: 'Day Hike Essentials',
       activity: 'hiking',
+      isTemplate: true,
       items: [
         { id: '1', name: 'Water bottle', category: 'hydration', packed: true },
         { id: '2', name: 'Trail snacks', category: 'food', packed: true },
@@ -123,6 +126,14 @@ export default function GearScreen() {
     setGearItems(prev => prev.filter(item => item.id !== itemId))
   }
 
+  const deletePackList = (listId: string) => {
+    setGearLists(prev => prev.filter(list => list.id !== listId))
+  }
+
+  const confirmDeletePackList = (listId: string) => {
+    deletePackList(listId)
+  }
+
   const createNewList = () => {
     if (!newListName.trim() || !newListActivity) return
     
@@ -130,7 +141,8 @@ export default function GearScreen() {
       id: Date.now().toString(),
       name: newListName,
       activity: newListActivity,
-      items: []
+      items: [],
+      isTemplate: false
     }
 
     setGearLists(prev => [...prev, newList])
@@ -151,7 +163,8 @@ export default function GearScreen() {
       id: Date.now().toString(),
       name: template.name,
       activity: template.activity,
-      items: templateItems
+      items: templateItems,
+      isTemplate: false
     }
 
     setGearLists(prev => [...prev, newList])
@@ -189,11 +202,49 @@ export default function GearScreen() {
             ←
           </Button>
           <div className="flex-1">
-            <h2 className="text-lg font-semibold">{selectedGearList.name}</h2>
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className="text-lg font-semibold">{selectedGearList.name}</h2>
+              {selectedGearList.isTemplate && (
+                <Badge variant="secondary" className="text-xs">Template</Badge>
+              )}
+            </div>
             <p className="text-sm text-muted-foreground capitalize">
               {selectedGearList.activity} • {packedItems}/{totalItems} packed
             </p>
           </div>
+          {!selectedGearList.isTemplate && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <Trash size={16} />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete "{selectedGearList.name}"? This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      confirmDeletePackList(selectedList)
+                      setSelectedList(null)
+                    }}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
 
         {/* Progress */}
@@ -337,22 +388,61 @@ export default function GearScreen() {
             const percentage = total > 0 ? (packed / total) * 100 : 0
 
             return (
-              <Card key={list.id} className="cursor-pointer hover:shadow-md transition-shadow">
-                <CardContent 
-                  className="p-4"
-                  onClick={() => setSelectedList(list.id)}
-                >
+              <Card key={list.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <div 
+                      className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center cursor-pointer"
+                      onClick={() => setSelectedList(list.id)}
+                    >
                       <Backpack size={24} className="text-primary" />
                     </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{list.name}</h3>
+                    <div 
+                      className="flex-1 cursor-pointer"
+                      onClick={() => setSelectedList(list.id)}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold">{list.name}</h3>
+                        {list.isTemplate && (
+                          <Badge variant="secondary" className="text-xs">Template</Badge>
+                        )}
+                      </div>
                       <p className="text-sm text-muted-foreground capitalize mb-2">
                         {list.activity} • {packed}/{total} packed
                       </p>
                       <Progress value={percentage} className="h-1" />
                     </div>
+                    {!list.isTemplate && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash size={16} />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to delete "{list.name}"? This action cannot be undone.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => confirmDeletePackList(list.id)}
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
                   </div>
                 </CardContent>
               </Card>
