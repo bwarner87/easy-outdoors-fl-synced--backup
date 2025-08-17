@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Map, NavigationControl, GeolocateControl, ScaleControl, Popup } from 'react-map-gl'
+import { Map, NavigationControl, GeolocateControl, ScaleControl, Popup } from 'react-map-gl/maplibre'
 import maplibregl from 'maplibre-gl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'

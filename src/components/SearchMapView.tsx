@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Source, Layer, useMap } from 'react-map-gl'
-import type { CircleLayer, SymbolLayer, FillLayer, LineLayer, MapLayerMouseEvent } from 'react-map-gl'
+import { Source, Layer, useMap } from 'react-map-gl/maplibre'
+import type { CircleLayer, SymbolLayer, FillLayer, LineLayer, MapLayerMouseEvent } from 'react-map-gl/maplibre'
 import { MapPin, TreeEvergreen } from '@phosphor-icons/react'
 import type { Place, POI } from '@/lib/data'
 import type { PoiFeature, BoundaryFeature } from '@/types/map'
