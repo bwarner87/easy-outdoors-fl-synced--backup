@@ -37,7 +37,7 @@ export default function App() {
   const [selectedPOI, setSelectedPOI] = useState<POI | null>(null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useState<string | null>(null)
   const [selectedDesignation, setSelectedDesignation] = useState<string | null>(null)
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState<any>(null)
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)

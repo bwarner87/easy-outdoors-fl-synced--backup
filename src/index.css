@@ -1,8 +1,13 @@
-@import 'maplibre-gl/dist/maplibre-gl.css';
+@import 'tailwindcss';
+@import "tw-animate-css";
 
 @layer base {
-  /* Font family override */
   * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
     font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
   
@@ -12,6 +17,60 @@
     overflow: hidden;
   }
 }
+
+:root {
+  --background: oklch(98.7% 0.0065 106.42);
+  --foreground: oklch(20.5% 0.0019 85.83);
+  --card: oklch(98.7% 0.0065 106.42);
+  --card-foreground: oklch(20.5% 0.0019 85.83);
+  --popover: oklch(98.7% 0.0065 106.42);
+  --popover-foreground: oklch(20.5% 0.0019 85.83);
+  --primary: oklch(47.2% 0.113 142.5);
+  --primary-foreground: oklch(98.7% 0.0065 106.42);
+  --secondary: oklch(93.7% 0.0065 106.42);
+  --secondary-foreground: oklch(20.5% 0.0019 85.83);
+  --muted: oklch(93.7% 0.0065 106.42);
+  --muted-foreground: oklch(45.5% 0.0019 85.83);
+  --accent: oklch(93.7% 0.0065 106.42);
+  --accent-foreground: oklch(20.5% 0.0019 85.83);
+  --destructive: oklch(58.54% 0.2274 29.23);
+  --destructive-foreground: oklch(98.7% 0.0065 106.42);
+  --border: oklch(89.5% 0.0065 106.42);
+  --input: oklch(89.5% 0.0065 106.42);
+  --ring: oklch(47.2% 0.113 142.5);
+  --radius: 0.75rem;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-full: 9999px;
+}
+
+/* Import maplibre styles */
+@import 'maplibre-gl/dist/maplibre-gl.css';
 
 /* MapLibre GL styles */
 .maplibregl-popup-content {
