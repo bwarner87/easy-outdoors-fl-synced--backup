@@ -161,7 +161,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full overflow-y-auto ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto p-2'}`}>
+      <main className={`flex-1 w-full overflow-y-auto ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto p-2'} min-h-0`}>
         {renderScreen()}
       </main>
 
