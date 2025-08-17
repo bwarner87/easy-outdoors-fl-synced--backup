@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
-import type { MapRef } from 'react-map-gl'
+import maplibregl from 'maplibre-gl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -20,92 +19,12 @@ interface SearchMapViewProps {
   searchQuery: string
 }
 
-// User location marker component
-function UserLocationMarker({ latitude, longitude }: { latitude: number, longitude: number }) {
-  return (
-    <div 
-      style={{
-        width: '20px',
-        height: '20px',
-        background: '#036939',
-        border: '3px solid white',
-        borderRadius: '50%',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
-        transform: 'translate(-50%, -50%)'
-      }}
-    />
-  )
-}
-
-// Place marker component  
-function PlaceMarker() {
-  return (
-    <div 
-      className="map-marker"
-      style={{
-        width: '25px',
-        height: '41px',
-        background: '#3374FF',
-        borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
-        border: '2px solid white',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
-        transform: 'translate(-50%, -100%)',
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative'
-      }}
-    >
-      <div style={{
-        width: '8px',
-        height: '8px',
-        background: 'white',
-        borderRadius: '50%',
-        marginTop: '-8px'
-      }} />
-    </div>
-  )
-}
-
-// POI marker component
-function POIMarker() {
-  return (
-    <div 
-      className="map-marker"
-      style={{
-        width: '16px',
-        height: '16px',
-        background: '#66C800',
-        border: '2px solid white',
-        borderRadius: '50%',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
-        transform: 'translate(-50%, -50%)',
-        cursor: 'pointer'
-      }}
-    >
-      <div style={{
-        width: '6px',
-        height: '6px',
-        background: 'white',
-        borderRadius: '50%',
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)'
-      }} />
-    </div>
-  )
-}
-
 export default function SearchMapView({ searchResults, searchQuery }: SearchMapViewProps) {
-  const mapRef = useRef<MapRef>(null)
+  const mapContainer = useRef<HTMLDivElement>(null)
+  const map = useRef<maplibregl.Map | null>(null)
+  const popup = useRef<maplibregl.Popup | null>(null)
   const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
-  const [viewState, setViewState] = useState({
-    longitude: -82.3248,
-    latitude: 29.6516,
-    zoom: 9
-  })
+  const [mapLoaded, setMapLoaded] = useState(false)
   
   const { location: userLocation, refreshLocation } = useGeolocation()
 
@@ -136,44 +55,237 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     window.open(url, '_blank')
   }
 
+  // Function to show item popup
+  const showItemPopup = useCallback((item: Place | POI) => {
+    if (!map.current) return
+
+    // Close existing popup
+    if (popup.current) {
+      popup.current.remove()
+    }
+
+    const itemType = isPlace(item) ? item.type : 'POI'
+    const taxonomyBadges = !isPlace(item) ? item.taxonomies.map(taxonomyId => {
+      const taxonomy = getTaxonomyById(taxonomyId)
+      return taxonomy ? `<span class="inline-flex items-center rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-600">${taxonomy.name}</span>` : ''
+    }).join(' ') : ''
+
+    const popupContent = document.createElement('div')
+    popupContent.className = 'p-3 min-w-64'
+    popupContent.innerHTML = `
+      <h3 class="font-semibold mb-2">${item.name}</h3>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">${itemType}</span>
+        <div class="flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" viewBox="0 0 256 256">
+            <path d="M234.5,114.38l-45.1,39.36,13.51,58.6a16,16,0,0,1-23.84,17.34l-51.11-31-51,31a16,16,0,0,1-23.84-17.34L66.61,153.8,21.5,114.38a16,16,0,0,1,9.11-28.06l59.46-5.15,23.21-55.36a15.95,15.95,0,0,1,29.44,0L166,81.17l59.44,5.15A16,16,0,0,1,234.5,114.38Z"></path>
+          </svg>
+          <span class="text-sm">${item.rating}</span>
+        </div>
+      </div>
+      ${!isPlace(item) ? `<div class="flex flex-wrap gap-1 mb-2">${taxonomyBadges}</div>` : ''}
+      <p class="text-sm mb-3 line-clamp-2">${item.description}</p>
+      <button class="directions-btn w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-8 px-2 text-xs">
+        Get Directions
+      </button>
+    `
+
+    // Add event listeners
+    const directionsBtn = popupContent.querySelector('.directions-btn')
+    if (directionsBtn) {
+      directionsBtn.addEventListener('click', () => handleGetDirections(item))
+    }
+
+    popup.current = new maplibregl.Popup({ closeOnClick: true })
+      .setLngLat([item.lon, item.lat])
+      .setDOMContent(popupContent)
+      .addTo(map.current)
+
+    setSelectedItem(item)
+  }, [])
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return
+
+    try {
+      map.current = new maplibregl.Map({
+        container: mapContainer.current,
+        style: 'https://demotiles.maplibre.org/style.json',
+        center: [-82.3248, 29.6516],
+        zoom: 9,
+        attributionControl: false
+      })
+
+      map.current.addControl(new maplibregl.NavigationControl(), 'bottom-right')
+
+      map.current.on('load', () => {
+        setMapLoaded(true)
+      })
+
+      map.current.on('error', (error) => {
+        console.error('Search map error:', error)
+      })
+
+      map.current.on('click', () => {
+        if (popup.current) {
+          popup.current.remove()
+          popup.current = null
+        }
+        setSelectedItem(null)
+      })
+
+    } catch (error) {
+      console.error('Search map initialization error:', error)
+    }
+
+    return () => {
+      if (popup.current) {
+        popup.current.remove()
+        popup.current = null
+      }
+      if (map.current) {
+        map.current.remove()
+        map.current = null
+      }
+    }
+  }, [])
+
+  // Add markers when map is loaded
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return
+
+    // Clear existing markers
+    const existingMarkers = document.querySelectorAll('.maplibregl-marker')
+    existingMarkers.forEach(marker => marker.remove())
+
+    // Add user location marker
+    if (userLocation) {
+      const userMarkerEl = document.createElement('div')
+      userMarkerEl.innerHTML = `
+        <div style="
+          width: 20px;
+          height: 20px;
+          background: #036939;
+          border: 3px solid white;
+          border-radius: 50%;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          animation: pulse 2s infinite;
+        "></div>
+      `
+
+      new maplibregl.Marker(userMarkerEl)
+        .setLngLat([userLocation[1], userLocation[0]])
+        .addTo(map.current)
+    }
+
+    // Add place markers
+    placesWithDistance.forEach((place) => {
+      const markerEl = document.createElement('div')
+      markerEl.className = 'map-marker'
+      markerEl.innerHTML = `
+        <div style="
+          width: 25px;
+          height: 41px;
+          background: #3374FF;
+          border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+          border: 2px solid white;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+        ">
+          <div style="
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            margin-top: -8px;
+          "></div>
+        </div>
+      `
+
+      markerEl.addEventListener('click', (e) => {
+        e.stopPropagation()
+        showItemPopup(place)
+      })
+
+      new maplibregl.Marker(markerEl)
+        .setLngLat([place.lon, place.lat])
+        .addTo(map.current!)
+    })
+
+    // Add POI markers
+    poisWithDistance.forEach((poi) => {
+      const markerEl = document.createElement('div')
+      markerEl.className = 'map-marker'
+      markerEl.innerHTML = `
+        <div style="
+          width: 16px;
+          height: 16px;
+          background: #66C800;
+          border: 2px solid white;
+          border-radius: 50%;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          cursor: pointer;
+          position: relative;
+        ">
+          <div style="
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+          "></div>
+        </div>
+      `
+
+      markerEl.addEventListener('click', (e) => {
+        e.stopPropagation()
+        showItemPopup(poi)
+      })
+
+      new maplibregl.Marker(markerEl)
+        .setLngLat([poi.lon, poi.lat])
+        .addTo(map.current!)
+    })
+  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup])
+
   // Calculate center based on items to show
   useEffect(() => {
+    if (!map.current || !mapLoaded) return
+
     const allItems = [...placesToShow, ...poisToShow]
     if (allItems.length > 0) {
       const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
       const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
       
-      setViewState(prev => ({
-        ...prev,
-        longitude: avgLon,
-        latitude: avgLat,
+      map.current.flyTo({
+        center: [avgLon, avgLat],
         zoom: userLocation ? 11 : 9
-      }))
+      })
     }
     
     // Use user location if available
     if (userLocation) {
-      setViewState(prev => ({
-        ...prev,
-        longitude: userLocation[1],
-        latitude: userLocation[0],
+      map.current.flyTo({
+        center: [userLocation[1], userLocation[0]],
         zoom: 11
-      }))
+      })
     }
-  }, [placesToShow, poisToShow, userLocation])
-
-  const onMapLoad = useCallback(() => {
-    console.log('Search map is ready')
-  }, [])
+  }, [placesToShow, poisToShow, userLocation, mapLoaded])
 
   const handleCenterOnLocation = () => {
-    if (userLocation) {
-      setViewState(prev => ({
-        ...prev,
-        longitude: userLocation[1],
-        latitude: userLocation[0],
+    if (userLocation && map.current) {
+      map.current.flyTo({
+        center: [userLocation[1], userLocation[0]],
         zoom: 12
-      }))
+      })
     } else {
       refreshLocation()
     }
@@ -183,112 +295,10 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     <div className="relative w-full h-full">
       {/* Map Container */}
       <div className="h-full w-full">
-        <Map
-          {...viewState}
-          onMove={evt => setViewState(evt.viewState)}
-          onLoad={onMapLoad}
-          onError={(error) => {
-            console.error('Search map error:', error)
-          }}
-          onClick={() => {
-            // Close popups when clicking on map
-            setSelectedItem(null)
-          }}
-          ref={mapRef}
+        <div 
+          ref={mapContainer} 
           style={{ width: '100%', height: '100%' }}
-          mapStyle="https://demotiles.maplibre.org/style.json"
-          attributionControl={false}
-          cooperativeGestures={false}
-        >
-          {/* Navigation Controls */}
-          <NavigationControl position="bottom-right" style={{ marginBottom: '20px', marginRight: '10px' }} />
-          
-          {/* User location marker */}
-          {userLocation && (
-            <Marker
-              longitude={userLocation[1]}
-              latitude={userLocation[0]}
-            >
-              <UserLocationMarker latitude={userLocation[0]} longitude={userLocation[1]} />
-            </Marker>
-          )}
-          
-          {/* Place markers */}
-          {placesWithDistance.map((place) => (
-            <Marker
-              key={`place-${place.id}`}
-              longitude={place.lon}
-              latitude={place.lat}
-              onClick={(e) => {
-                e.originalEvent.stopPropagation()
-                setSelectedItem(place)
-              }}
-            >
-              <PlaceMarker />
-            </Marker>
-          ))}
-
-          {/* POI markers */}
-          {poisWithDistance.map((poi) => (
-            <Marker
-              key={`poi-${poi.id}`}
-              longitude={poi.lon}
-              latitude={poi.lat}
-              onClick={(e) => {
-                e.originalEvent.stopPropagation()
-                setSelectedItem(poi)
-              }}
-            >
-              <POIMarker />
-            </Marker>
-          ))}
-
-          {/* Selected Item Popup */}
-          {selectedItem && (
-            <Popup
-              longitude={selectedItem.lon}
-              latitude={selectedItem.lat}
-              onClose={() => setSelectedItem(null)}
-              closeButton={true}
-              closeOnClick={false}
-              maxWidth="320px"
-            >
-              <div className="p-3 min-w-64">
-                <h3 className="font-semibold mb-2">{selectedItem.name}</h3>
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge variant="secondary">
-                    {isPlace(selectedItem) ? selectedItem.type : 'POI'}
-                  </Badge>
-                  <div className="flex items-center gap-1">
-                    <Star size={14} className="text-yellow-500 fill-yellow-500" />
-                    <span className="text-sm">{selectedItem.rating}</span>
-                  </div>
-                </div>
-                {!isPlace(selectedItem) && (
-                  <div className="flex flex-wrap gap-1 mb-2">
-                    {selectedItem.taxonomies.map(taxonomyId => {
-                      const taxonomy = getTaxonomyById(taxonomyId)
-                      return taxonomy ? (
-                        <Badge key={taxonomyId} variant="outline" className="text-xs">
-                          {taxonomy.name}
-                        </Badge>
-                      ) : null
-                    })}
-                  </div>
-                )}
-                <p className="text-sm mb-3 line-clamp-2">{selectedItem.description}</p>
-                <Button 
-                  size="sm" 
-                  onClick={() => handleGetDirections(selectedItem)}
-                  className="w-full"
-                >
-                  <DirectionsIcon size={14} className="mr-1" />
-                  Get Directions
-                </Button>
-              </div>
-            </Popup>
-          )}
-        </Map>
+        />
       </div>
 
       {/* Map Controls */}
