@@ -88,8 +88,8 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   return (
     <div className="flex flex-col h-full">
       {/* Search Header */}
-      <div className="p-4 bg-card border-b border-border">
-        <div className="flex gap-2 mb-3">
+      <div className="p-3 bg-card border-b border-border">
+        <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
             <MagnifyingGlass 
               size={20} 
@@ -147,10 +147,10 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
         <div className="flex-1 overflow-auto">
           <TabsContent value="list" className="m-0">
             {searchQuery || activeTaxonomy || activeDesignation ? (
-              <div className="p-4">
+              <div className="p-3">
                 {totalResults > 0 ? (
                   <>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <p className="text-sm text-muted-foreground mb-3">
                       {activeTaxonomy ? (
                         <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
                       ) : activeDesignation ? (
@@ -162,8 +162,8 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
                     
                     {/* Places Results */}
                     {searchResults.places.length > 0 && (
-                      <div className="mb-6">
-                        <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+                      <div className="mb-4">
+                        <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
                           Places ({searchResults.places.length})
                         </h3>
                         <div className="space-y-3">
@@ -182,7 +182,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
                     {/* POIs Results */}
                     {searchResults.pois.length > 0 && (
                       <div>
-                        <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+                        <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
                           Points of Interest ({searchResults.pois.length})
                         </h3>
                         <div className="space-y-3">
@@ -214,10 +214,10 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
                 )}
               </div>
             ) : (
-              <div className="p-4">
+              <div className="p-3">
                 {/* Recent Searches */}
-                <section className="mb-6">
-                  <h3 className="font-semibold mb-3">Recent Searches</h3>
+                <section className="mb-4">
+                  <h3 className="font-semibold mb-2">Recent Searches</h3>
                   <div className="space-y-2">
                     {recentSearches.map((search, index) => (
                       <Button

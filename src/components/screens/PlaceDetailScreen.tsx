@@ -59,7 +59,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
   }
 
   return (
-    <div className="p-4 space-y-6 pb-20">
+    <div className="p-3 space-y-4 pb-20">
       {/* Header with back button */}
       <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
         <div className="flex items-center gap-3">

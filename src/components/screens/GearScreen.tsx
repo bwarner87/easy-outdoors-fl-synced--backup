@@ -195,7 +195,7 @@ export default function GearScreen() {
 
   if (selectedList && selectedGearList) {
     return (
-      <div className="p-4">
+      <div className="p-3">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           <Button variant="ghost" size="icon" onClick={() => setSelectedList(null)}>
@@ -318,14 +318,14 @@ export default function GearScreen() {
   }
 
   return (
-    <div className="p-4">
+    <div className="p-3">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2 mb-4">
+        <TabsList className="grid w-full grid-cols-2 mb-3">
           <TabsTrigger value="lists">Pack Lists</TabsTrigger>
           <TabsTrigger value="gear">My Gear</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="lists" className="space-y-4">
+        <TabsContent value="lists" className="space-y-3">
           {/* Create New List Form */}
           {showCreateListForm ? (
             <Card>
@@ -451,7 +451,7 @@ export default function GearScreen() {
 
           {/* Templates */}
           <section>
-            <h3 className="font-semibold mb-3">Quick Start Templates</h3>
+            <h3 className="font-semibold mb-2">Quick Start Templates</h3>
             <div className="space-y-2">
               {[
                 { 
@@ -491,7 +491,7 @@ export default function GearScreen() {
           </section>
         </TabsContent>
 
-        <TabsContent value="gear" className="space-y-4">
+        <TabsContent value="gear" className="space-y-3">
           {/* Add New Gear Form */}
           {showAddGearForm ? (
             <Card>
@@ -501,7 +501,7 @@ export default function GearScreen() {
                   <X size={20} />
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3">
                 <div>
                   <label className="text-sm font-medium mb-2 block">Item Name</label>
                   <Input
@@ -559,7 +559,7 @@ export default function GearScreen() {
           )}
 
           {/* Gear List - Grouped by Category */}
-          <div className="space-y-4">
+          <div className="space-y-3">
             {['clothing', 'footwear', 'bags', 'electronics', 'safety', 'hydration', 'food', 'tools', 'shelter', 'other'].map((category) => {
               const categoryItems = gearItems.filter(item => item.category === category)
               

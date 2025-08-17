@@ -45,7 +45,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   }, [userPreferences])
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-3 space-y-4">
       {/* Welcome Banner */}
       <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground">
         <CardContent className="p-6">
@@ -77,7 +77,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       </div>
       {/* Personalized Recommendations */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-semibold">For You</h3>
           <Button variant="ghost" size="sm">
             View All
@@ -99,7 +99,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
       {/* Natural Feature Types */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-semibold">Natural Feature Types</h3>
         </div>
         <div className="flex gap-3 overflow-x-auto pb-2 pr-4">
@@ -115,7 +115,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
       {/* Nearby Highlights */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-semibold">Nearby Highlights</h3>
           <Button variant="ghost" size="sm">
             View All
@@ -137,7 +137,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
       {/* Special Designated Places */}
       <section>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="text-lg font-semibold">Special Designated Places</h3>
         </div>
         <div className="flex gap-3 overflow-x-auto pb-2 pr-4">

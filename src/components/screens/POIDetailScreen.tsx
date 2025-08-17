@@ -44,7 +44,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
-      <div className="flex-shrink-0 bg-card p-4 border-b">
+      <div className="flex-shrink-0 bg-card p-3 border-b">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
@@ -73,7 +73,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {/* Main Info Card */}
         <Card>
           <CardContent className="p-6">

@@ -71,15 +71,15 @@ export default function ProfileScreen() {
   }
 
   return (
-    <div className="p-4">
+    <div className="p-3">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3 mb-4">
+        <TabsList className="grid w-full grid-cols-3 mb-3">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="preferences">Preferences</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="space-y-4">
+        <TabsContent value="profile" className="space-y-3">
           {/* Profile Header */}
           <Card>
             <CardContent className="p-6 text-center">
@@ -185,13 +185,13 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="preferences" className="space-y-4">
+        <TabsContent value="preferences" className="space-y-3">
           {/* Activity Preferences */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Activity Preferences</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
               <div>
                 <Label>Preferred Activities</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -258,7 +258,7 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="settings" className="space-y-4">
+        <TabsContent value="settings" className="space-y-3">
           {/* Privacy Settings */}
           <Card>
             <CardHeader>

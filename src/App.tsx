@@ -141,7 +141,7 @@ export default function App() {
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-4 shadow-lg flex-shrink-0 z-40">
+      <header className="bg-primary text-primary-foreground p-3 shadow-lg flex-shrink-0 z-40">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
             <Compass size={24} weight="bold" />

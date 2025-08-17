@@ -108,9 +108,9 @@ export default function AccomplishmentsScreen() {
   const earnedBadges = badges.filter(b => b.earned)
 
   return (
-    <div className="p-4">
+    <div className="p-3">
       {/* Header Stats */}
-      <Card className="mb-4 bg-gradient-to-r from-accent/20 to-primary/20">
+      <Card className="mb-3 bg-gradient-to-r from-accent/20 to-primary/20">
         <CardContent className="p-4">
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
@@ -135,7 +135,7 @@ export default function AccomplishmentsScreen() {
           <TabsTrigger value="badges">Badges</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="timeline" className="space-y-4">
+        <TabsContent value="timeline" className="space-y-3">
           {/* Log New Activity */}
           <Button 
             className="w-full h-16"
@@ -202,7 +202,7 @@ export default function AccomplishmentsScreen() {
           </div>
         </TabsContent>
 
-        <TabsContent value="badges" className="space-y-4">
+        <TabsContent value="badges" className="space-y-3">
           {/* Progress Overview */}
           <Card>
             <CardHeader>
