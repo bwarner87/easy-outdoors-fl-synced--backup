@@ -1,0 +1,125 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_001",
+        "name": "Silver Springs",
+        "category": "spring",
+        "description": "A large artesian spring with crystal clear water and glass-bottom boat tours.",
+        "rating": 4.5,
+        "taxonomies": ["tax_spring"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-82.0605, 29.2164]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_002",
+        "name": "Blue Springs",
+        "category": "spring",
+        "description": "A pristine spring perfect for swimming and snorkeling with manatees in winter.",
+        "rating": 4.7,
+        "taxonomies": ["tax_spring"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-81.3429, 28.9475]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_003",
+        "name": "Paynes Creek Falls",
+        "category": "waterfall",
+        "description": "A beautiful seasonal waterfall cascading over limestone rocks.",
+        "rating": 4.2,
+        "taxonomies": ["tax_waterfall"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-81.8756, 27.3842]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_004",
+        "name": "Devil's Den Cave",
+        "category": "cave",
+        "description": "An underground spring in a prehistoric cavern with crystal clear water for diving.",
+        "rating": 4.6,
+        "taxonomies": ["tax_cave", "tax_spring"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-82.6054, 29.3092]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_005",
+        "name": "Bok Tower Gardens Carillon",
+        "category": "tower",
+        "description": "Historic singing tower with beautiful gardens and panoramic views.",
+        "rating": 4.4,
+        "taxonomies": ["tax_tower"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-81.5851, 27.9297]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_006",
+        "name": "Rainbow River Springs",
+        "category": "spring",
+        "description": "One of Florida's most pristine spring-fed rivers with excellent snorkeling.",
+        "rating": 4.8,
+        "taxonomies": ["tax_spring"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-82.4348, 29.1044]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_007",
+        "name": "Ginnie Springs",
+        "category": "spring",
+        "description": "Famous spring system popular for tubing, swimming, and cave diving.",
+        "rating": 4.6,
+        "taxonomies": ["tax_spring", "tax_cave"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-82.6829, 29.8342]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_008",
+        "name": "Weeki Wachee Springs",
+        "category": "spring",
+        "description": "Historic spring famous for its mermaid shows and crystal clear water.",
+        "rating": 4.3,
+        "taxonomies": ["tax_spring"]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-82.5723, 28.5151]
+      }
+    }
+  ]
+}

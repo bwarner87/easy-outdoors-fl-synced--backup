@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
-import L from 'leaflet'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { Map, NavigationControl, GeolocateControl, ScaleControl, Popup } from 'react-map-gl'
+import maplibregl from 'maplibre-gl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -14,73 +14,57 @@ import {
   X,
   TreeEvergreen
 } from '@phosphor-icons/react'
+import LayerToggle from '@/components/LayerToggle'
+import SearchMapView from '@/components/SearchMapView'
 import { samplePlaces, getAllPOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 
-// Fix Leaflet default marker icons
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
+// Environment variables with safe defaults
+const BASEMAP_STYLE_URL = import.meta.env.VITE_BASEMAP_STYLE_URL || 'https://demotiles.maplibre.org/style.json'
+const SATELLITE_URL = import.meta.env.VITE_SATELLITE_URL || 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 
-// Custom icon for places - simplified
-const placeIcon = L.icon({
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-})
-
-// Custom icon for POIs - smaller and different color
-const poiIcon = L.icon({
-  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iOCIgY3k9IjgiIHI9IjciIGZpbGw9IiM2NkM4MDAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iMyIgZmlsbD0id2hpdGUiLz4KPC9zdmc+',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
-  popupAnchor: [0, -8],
-})
-
-// Custom icon for user location - simplified  
-const userLocationIcon = L.divIcon({
-  html: '<div style="width: 20px; height: 20px; background: #036939; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
-  className: 'user-location-marker',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10]
-})
-
-// Component to handle map events and center on user location
-function MapController({ userLocation, centerTrigger }: { userLocation: [number, number] | null, centerTrigger: number }) {
-  const map = useMap()
-
-  useEffect(() => {
-    if (userLocation && centerTrigger > 0) {
-      map.setView(userLocation, 12)
+// Simple satellite style for raster tiles
+const createSatelliteStyle = (tileUrl: string) => ({
+  version: 8,
+  sources: {
+    'satellite-source': {
+      type: 'raster',
+      tiles: [tileUrl],
+      tileSize: 256,
+      attribution: '&copy; Esri'
     }
-  }, [map, userLocation, centerTrigger])
-
-  return null
-}
+  },
+  layers: [
+    {
+      id: 'satellite-layer',
+      type: 'raster',
+      source: 'satellite-source',
+      minzoom: 0,
+      maxzoom: 22
+    }
+  ]
+})
 
 export default function MapScreen() {
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
   const [selectedPOI, setSelectedPOI] = useState<POI | null>(null)
   const [mapView, setMapView] = useState<'map' | 'list'>('map')
-  const [centerTrigger, setCenterTrigger] = useState(0)
   const [mapError, setMapError] = useState<string | null>(null)
   const [showPOIs, setShowPOIs] = useState(true)
+  const [currentLayer, setCurrentLayer] = useState<'streets' | 'satellite'>('streets')
+  const [viewState, setViewState] = useState({
+    longitude: -81.5158,
+    latitude: 27.6648,
+    zoom: 8
+  })
+  const [selectedPopup, setSelectedPopup] = useState<{type: 'place' | 'poi', data: Place | POI, coordinates: [number, number]} | null>(null)
+  
+  const mapRef = useRef<any>(null)
   const { location: userLocation, error: locationError, refreshLocation } = useGeolocation()
 
   // Get POIs data
   const allPOIs = getAllPOIs()
-
-  // Default center of Florida
-  const floridaCenter: [number, number] = [27.6648, -81.5158]
-  const mapCenter = userLocation || floridaCenter
 
   // Calculate distances from user location
   const placesWithDistance = userLocation ? samplePlaces.map(place => ({
@@ -98,13 +82,30 @@ export default function MapScreen() {
     window.open(url, '_blank')
   }
 
-  const handleCenterOnLocation = () => {
-    if (userLocation) {
-      setCenterTrigger(prev => prev + 1)
+  const handleCenterOnLocation = useCallback(() => {
+    if (userLocation && mapRef.current) {
+      setViewState(prev => ({
+        ...prev,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 12
+      }))
     } else {
       refreshLocation()
     }
-  }
+  }, [userLocation, refreshLocation])
+
+  // Update view state when user location is first obtained
+  useEffect(() => {
+    if (userLocation) {
+      setViewState(prev => ({
+        ...prev,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 12
+      }))
+    }
+  }, [userLocation])
 
   const nearestPlace = userLocation && placesWithDistance.length > 0 
     ? placesWithDistance.reduce((nearest, place) => 
@@ -120,9 +121,14 @@ export default function MapScreen() {
     return 0
   })
 
+  // Get map style based on current layer
+  const mapStyle = currentLayer === 'streets' 
+    ? BASEMAP_STYLE_URL 
+    : createSatelliteStyle(SATELLITE_URL)
+
   return (
     <div className="relative w-full h-full">
-      {/* Interactive Leaflet Map */}
+      {/* MapLibre GL Map */}
       {mapError ? (
         <div className="h-full w-full bg-muted flex items-center justify-center">
           <div className="text-center p-4">
@@ -134,77 +140,95 @@ export default function MapScreen() {
           </div>
         </div>
       ) : (
-        <MapContainer
-          key="florida-map"
-          center={mapCenter}
-          zoom={userLocation ? 12 : 8}
-          style={{ height: '100%', width: '100%' }}
-          className="z-10"
-          whenReady={() => console.log('Map is ready')}
+        <Map
+          ref={mapRef}
+          {...viewState}
+          onMove={evt => setViewState(evt.viewState)}
+          mapStyle={mapStyle}
+          mapLib={maplibregl}
+          style={{ width: '100%', height: '100%' }}
+          onError={(e) => {
+            console.error('Map error:', e)
+            setMapError('Failed to load map. Please try again.')
+          }}
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            errorTileUrl="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iI2Y5ZmFmYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0YTNiOCI+TWFwIFRpbGU8L3RleHQ+PC9zdmc+"
+          {/* Built-in controls */}
+          <NavigationControl position="top-right" />
+          <GeolocateControl 
+            position="top-right"
+            positionOptions={{ enableHighAccuracy: true }}
+            trackUserLocation={true}
           />
-          
-          <MapController userLocation={userLocation} centerTrigger={centerTrigger} />
-          
-          {/* Place Markers */}
-          {placesWithDistance.map((place) => (
-            <Marker 
-              key={place.id} 
-              position={[place.lat, place.lon]}
-              icon={placeIcon}
-              eventHandlers={{
-                click: () => setSelectedPlace(place)
-              }}
-            >
-              <Popup>
-                <div className="p-2 min-w-48">
-                  <h3 className="font-semibold text-sm mb-1">{place.name}</h3>
-                  <Badge variant="secondary" className="text-xs mb-2">{place.type}</Badge>
-                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-                    {place.description}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button 
-                      size="sm" 
-                      className="text-xs px-2 py-1 h-auto"
-                      onClick={() => setSelectedPlace(place)}
-                    >
-                      View Details
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      className="text-xs px-2 py-1 h-auto"
-                      onClick={() => handleGetDirections(place)}
-                    >
-                      <DirectionsIcon size={12} className="mr-1" />
-                      Directions
-                    </Button>
-                  </div>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          <ScaleControl position="bottom-left" />
 
-          {/* POI Markers */}
-          {showPOIs && poisWithDistance.map((poi) => (
-            <Marker 
-              key={poi.id} 
-              position={[poi.lat, poi.lon]}
-              icon={poiIcon}
-              eventHandlers={{
-                click: () => setSelectedPOI(poi)
+          {/* SearchMapView handles POIs and places */}
+          <SearchMapView
+            places={placesWithDistance}
+            pois={poisWithDistance}
+            showPOIs={showPOIs}
+            userLocation={userLocation}
+            onPoiSelected={(poi) => {
+              setSelectedPOI(poi)
+              setSelectedPopup({
+                type: 'poi',
+                data: poi,
+                coordinates: [poi.lon, poi.lat]
+              })
+            }}
+            onPlaceSelected={(place) => {
+              setSelectedPlace(place)
+              setSelectedPopup({
+                type: 'place',
+                data: place,
+                coordinates: [place.lon, place.lat]
+              })
+            }}
+            onViewportChanged={setViewState}
+          />
+
+          {/* Popup for selected items */}
+          {selectedPopup && (
+            <Popup
+              longitude={selectedPopup.coordinates[0]}
+              latitude={selectedPopup.coordinates[1]}
+              onClose={() => {
+                setSelectedPopup(null)
+                setSelectedPlace(null)
+                setSelectedPOI(null)
               }}
+              closeButton={false}
+              anchor="bottom"
             >
-              <Popup>
-                <div className="p-2 min-w-48">
-                  <h3 className="font-semibold text-sm mb-1">{poi.name}</h3>
+              <div className="p-3 min-w-48 max-w-64">
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="font-semibold text-sm">{selectedPopup.data.name}</h3>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="p-1 h-auto ml-2"
+                    onClick={() => {
+                      setSelectedPopup(null)
+                      setSelectedPlace(null)
+                      setSelectedPOI(null)
+                    }}
+                  >
+                    <X size={12} />
+                  </Button>
+                </div>
+                
+                {selectedPopup.type === 'place' ? (
+                  <>
+                    <Badge variant="secondary" className="text-xs mb-2">
+                      {(selectedPopup.data as Place).type}
+                    </Badge>
+                    <div className="flex items-center gap-1 mb-2">
+                      <Star size={12} className="text-yellow-500 fill-yellow-500" />
+                      <span className="text-xs">{selectedPopup.data.rating}</span>
+                    </div>
+                  </>
+                ) : (
                   <div className="flex flex-wrap gap-1 mb-2">
-                    {poi.taxonomies.map(taxonomyId => {
+                    {(selectedPopup.data as POI).taxonomies.map(taxonomyId => {
                       const taxonomy = getTaxonomyById(taxonomyId)
                       return taxonomy ? (
                         <Badge key={taxonomyId} variant="outline" className="text-xs">
@@ -213,47 +237,50 @@ export default function MapScreen() {
                       ) : null
                     })}
                   </div>
-                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
-                    {poi.description}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button 
-                      size="sm" 
-                      className="text-xs px-2 py-1 h-auto"
-                      onClick={() => setSelectedPOI(poi)}
-                    >
-                      View Details
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      className="text-xs px-2 py-1 h-auto"
-                      onClick={() => handleGetDirections(poi)}
-                    >
-                      <DirectionsIcon size={12} className="mr-1" />
-                      Directions
-                    </Button>
-                  </div>
+                )}
+                
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2">
+                  {selectedPopup.data.description}
+                </p>
+                
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    className="text-xs px-2 py-1 h-auto flex-1"
+                    onClick={() => {
+                      if (selectedPopup.type === 'place') {
+                        setSelectedPlace(selectedPopup.data as Place)
+                      } else {
+                        setSelectedPOI(selectedPopup.data as POI)
+                      }
+                      setSelectedPopup(null)
+                    }}
+                  >
+                    View Details
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="text-xs px-2 py-1 h-auto"
+                    onClick={() => handleGetDirections(selectedPopup.data)}
+                  >
+                    <DirectionsIcon size={12} className="mr-1" />
+                    Directions
+                  </Button>
                 </div>
-              </Popup>
-            </Marker>
-          ))}
-          
-          {/* User Location Marker */}
-          {userLocation && (
-            <Marker 
-              position={userLocation}
-              icon={userLocationIcon}
-            >
-              <Popup>
-                <div className="text-center p-2">
-                  <div className="text-sm font-medium">Your Location</div>
-                </div>
-              </Popup>
-            </Marker>
+              </div>
+            </Popup>
           )}
-        </MapContainer>
+        </Map>
       )}
+
+      {/* Layer Toggle */}
+      <div className="absolute top-4 left-4 z-30">
+        <LayerToggle
+          currentLayer={currentLayer}
+          onLayerChange={setCurrentLayer}
+        />
+      </div>
 
       {/* Map Controls */}
       <div className="absolute top-4 right-4 space-y-2 z-30">
@@ -287,7 +314,7 @@ export default function MapScreen() {
       </div>
 
       {/* Quick Info */}
-      <div className="absolute top-4 left-4 z-30">
+      <div className="absolute bottom-20 left-4 z-30">
         <Card className="shadow-lg">
           <CardContent className="p-3">
             <div className="flex items-center gap-2 text-sm">

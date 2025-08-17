@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
+import { Map, NavigationControl } from 'react-map-gl'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -260,8 +261,27 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
           </TabsContent>
 
           <TabsContent value="map" className="m-0 h-full">
-            <div style={{ height: 'calc(100vh - 280px)' }}>
-              <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
+            <div style={{ height: 'calc(100vh - 280px)' }} className="relative">
+              <Map
+                initialViewState={{
+                  longitude: -81.5158,
+                  latitude: 27.6648,
+                  zoom: 8
+                }}
+                mapStyle="https://demotiles.maplibre.org/style.json"
+                mapLib={import('maplibre-gl')}
+                style={{ width: '100%', height: '100%' }}
+              >
+                <NavigationControl position="top-right" />
+                <SearchMapView 
+                  places={searchResults.places}
+                  pois={searchResults.pois}
+                  showPOIs={true}
+                  userLocation={null}
+                  onPoiSelected={onPOISelect}
+                  onPlaceSelected={onPlaceSelect}
+                />
+              </Map>
             </div>
           </TabsContent>
         </div>

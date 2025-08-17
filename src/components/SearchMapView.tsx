@@ -1,285 +1,371 @@
-import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { 
-  MapPin, 
-  Navigation, 
-  Crosshair,
-  Star,
-  Navigation as DirectionsIcon,
-  X
-} from '@phosphor-icons/react'
-import { samplePlaces, samplePOIs, type Place, type POI } from '@/lib/data'
-import { useGeolocation } from '@/hooks/useGeolocation'
-import { calculateDistance, formatDistance } from '@/lib/utils'
-import L from 'leaflet'
-
-// Fix for default markers in react-leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
+import { useState, useEffect, useCallback } from 'react'
+import { Source, Layer, useMap } from 'react-map-gl'
+import type { CircleLayer, SymbolLayer, FillLayer, LineLayer, MapLayerMouseEvent } from 'react-map-gl'
+import { MapPin, TreeEvergreen } from '@phosphor-icons/react'
+import type { Place, POI } from '@/lib/data'
+import type { PoiFeature, BoundaryFeature } from '@/types/map'
 
 interface SearchMapViewProps {
-  searchResults: { places: Place[], pois: POI[] }
-  searchQuery: string
+  places: Place[]
+  pois: POI[]
+  showPOIs: boolean
+  userLocation: [number, number] | null
+  onPoiSelected?: (poi: POI) => void
+  onPlaceSelected?: (place: Place) => void
+  onViewportChanged?: (viewState: any) => void
 }
 
-export default function SearchMapView({ searchResults, searchQuery }: SearchMapViewProps) {
-  const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
-  const { location: userLocation, refreshLocation } = useGeolocation()
+export default function SearchMapView({
+  places,
+  pois,
+  showPOIs,
+  userLocation,
+  onPoiSelected,
+  onPlaceSelected,
+  onViewportChanged
+}: SearchMapViewProps) {
+  const [poiGeoJSON, setPoiGeoJSON] = useState<any>(null)
+  const [boundaryGeoJSON, setBoundaryGeoJSON] = useState<any>(null)
+  const [hoveredBoundary, setHoveredBoundary] = useState<string | null>(null)
+  const { current: map } = useMap()
 
-  // Type guard to check if selected item is a Place
-  const isPlace = (item: Place | POI): item is Place => {
-    return 'activities' in item && 'hours' in item && 'fees' in item
+  // Load POIs data from local file and merge with component data
+  useEffect(() => {
+    const loadGeoData = async () => {
+      try {
+        // Load POI data
+        const poiResponse = await fetch('/data/pois.geojson')
+        const remotePois = await poiResponse.json()
+        
+        // Merge remote POIs with component POIs
+        const allPoiFeatures: PoiFeature[] = [
+          ...remotePois.features,
+          ...pois.map(poi => ({
+            type: 'Feature' as const,
+            properties: {
+              id: poi.id,
+              name: poi.name,
+              category: 'poi',
+              description: poi.description,
+              rating: poi.rating,
+              taxonomies: poi.taxonomies
+            },
+            geometry: {
+              type: 'Point' as const,
+              coordinates: [poi.lon, poi.lat]
+            }
+          })),
+          ...places.map(place => ({
+            type: 'Feature' as const,
+            properties: {
+              id: place.id,
+              name: place.name,
+              category: 'place',
+              description: place.description,
+              rating: place.rating,
+              taxonomies: []
+            },
+            geometry: {
+              type: 'Point' as const,
+              coordinates: [place.lon, place.lat]
+            }
+          }))
+        ]
+
+        setPoiGeoJSON({
+          type: 'FeatureCollection',
+          features: allPoiFeatures
+        })
+
+        // Load boundary data
+        const boundaryResponse = await fetch('/data/boundaries.geojson')
+        const boundaries = await boundaryResponse.json()
+        setBoundaryGeoJSON(boundaries)
+      } catch (error) {
+        console.error('Error loading GeoJSON data:', error)
+        
+        // Fallback to component data only
+        const fallbackFeatures: PoiFeature[] = [
+          ...pois.map(poi => ({
+            type: 'Feature' as const,
+            properties: {
+              id: poi.id,
+              name: poi.name,
+              category: 'poi',
+              description: poi.description,
+              rating: poi.rating,
+              taxonomies: poi.taxonomies
+            },
+            geometry: {
+              type: 'Point' as const,
+              coordinates: [poi.lon, poi.lat]
+            }
+          })),
+          ...places.map(place => ({
+            type: 'Feature' as const,
+            properties: {
+              id: place.id,
+              name: place.name,
+              category: 'place',
+              description: place.description,
+              rating: place.rating,
+              taxonomies: []
+            },
+            geometry: {
+              type: 'Point' as const,
+              coordinates: [place.lon, place.lat]
+            }
+          }))
+        ]
+
+        setPoiGeoJSON({
+          type: 'FeatureCollection',
+          features: fallbackFeatures
+        })
+      }
+    }
+
+    loadGeoData()
+  }, [pois, places])
+
+  // Handle map click events
+  const handleMapClick = useCallback((event: MapLayerMouseEvent) => {
+    const features = event.features
+    if (!features || features.length === 0) return
+
+    const feature = features[0]
+    const { layer, properties } = feature
+
+    if (layer.id === 'clusters') {
+      // Handle cluster click - zoom to expand
+      if (map && properties?.cluster_id) {
+        const source = map.getSource('pois')
+        if (source && 'getClusterExpansionZoom' in source) {
+          (source as any).getClusterExpansionZoom(properties.cluster_id, (err: any, zoom: number) => {
+            if (err) return
+
+            map.easeTo({
+              center: feature.geometry.coordinates as [number, number],
+              zoom: zoom,
+              duration: 500
+            })
+          })
+        }
+      }
+    } else if (layer.id === 'unclustered-point') {
+      // Handle POI/Place click
+      const isPlace = properties?.category === 'place'
+      
+      if (isPlace && onPlaceSelected) {
+        const place = places.find(p => p.id === properties?.id)
+        if (place) onPlaceSelected(place)
+      } else if (!isPlace && onPoiSelected) {
+        const poi = pois.find(p => p.id === properties?.id)
+        if (poi) onPoiSelected(poi)
+      }
+    } else if (layer.id === 'boundary-fill') {
+      // Handle boundary click
+      console.log('Boundary clicked:', properties?.name)
+    }
+  }, [map, places, pois, onPlaceSelected, onPoiSelected])
+
+  // Set up click handlers when map loads
+  useEffect(() => {
+    if (!map) return
+
+    const handleClick = (event: any) => {
+      const features = map.queryRenderedFeatures(event.point, {
+        layers: ['clusters', 'unclustered-point', 'boundary-fill']
+      })
+      
+      if (features.length > 0) {
+        handleMapClick({ ...event, features })
+      }
+    }
+
+    map.on('click', handleClick)
+
+    return () => {
+      map.off('click', handleClick)
+    }
+  }, [map, handleMapClick])
+
+  // Layer definitions
+  const clusterLayer: CircleLayer = {
+    id: 'clusters',
+    type: 'circle',
+    source: 'pois',
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': [
+        'step',
+        ['get', 'point_count'],
+        '#51bbd6',
+        100,
+        '#f1f075',
+        750,
+        '#f28cb1'
+      ],
+      'circle-radius': [
+        'step',
+        ['get', 'point_count'],
+        20,
+        100,
+        30,
+        750,
+        40
+      ],
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#fff'
+    }
   }
 
-  // Combine places and POIs for display
-  const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
-  const placesToShow = hasResults ? searchResults.places : samplePlaces
-  const poisToShow = hasResults ? searchResults.pois : samplePOIs
-
-  // Calculate distances from user location for places
-  const placesWithDistance = userLocation ? placesToShow.map(place => ({
-    ...place,
-    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], place.lat, place.lon)
-  })) : placesToShow
-
-  // Calculate distances from user location for POIs
-  const poisWithDistance = userLocation ? poisToShow.map(poi => ({
-    ...poi,
-    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
-  })) : poisToShow
-
-  const handleGetDirections = (item: Place | POI) => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`
-    window.open(url, '_blank')
+  const clusterCountLayer: SymbolLayer = {
+    id: 'cluster-count',
+    type: 'symbol',
+    source: 'pois',
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': '{point_count_abbreviated}',
+      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
+      'text-size': 12
+    },
+    paint: {
+      'text-color': '#ffffff'
+    }
   }
 
-  // Default map center (Gainesville, FL area)
-  const defaultCenter: [number, number] = [29.6516, -82.3248]
-  
-  // Calculate center based on items to show
-  let mapCenter = defaultCenter
-  const allItems = [...placesToShow, ...poisToShow]
-  if (allItems.length > 0) {
-    const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
-    const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
-    mapCenter = [avgLat, avgLon]
+  const unclusteredPointLayer: CircleLayer = {
+    id: 'unclustered-point',
+    type: 'circle',
+    source: 'pois',
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': [
+        'case',
+        ['==', ['get', 'category'], 'place'],
+        '#036939', // Primary color for places
+        '#66C800'  // Secondary color for POIs
+      ],
+      'circle-radius': [
+        'case',
+        ['==', ['get', 'category'], 'place'],
+        8,
+        6
+      ],
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#fff'
+    }
   }
-  
-  // Use user location if available
-  if (userLocation) {
-    mapCenter = userLocation
+
+  const boundaryFillLayer: FillLayer = {
+    id: 'boundary-fill',
+    type: 'fill',
+    source: 'boundaries',
+    paint: {
+      'fill-color': [
+        'case',
+        ['==', ['get', 'id'], hoveredBoundary || ''],
+        '#036939',
+        'transparent'
+      ],
+      'fill-opacity': [
+        'case',
+        ['==', ['get', 'id'], hoveredBoundary || ''],
+        0.3,
+        0.1
+      ]
+    }
+  }
+
+  const boundaryLineLayer: LineLayer = {
+    id: 'boundary-line',
+    type: 'line',
+    source: 'boundaries',
+    paint: {
+      'line-color': [
+        'case',
+        ['==', ['get', 'id'], hoveredBoundary || ''],
+        '#036939',
+        '#66C800'
+      ],
+      'line-width': [
+        'case',
+        ['==', ['get', 'id'], hoveredBoundary || ''],
+        3,
+        2
+      ],
+      'line-opacity': 0.8
+    }
+  }
+
+  // User location layer
+  const userLocationLayer: CircleLayer = {
+    id: 'user-location',
+    type: 'circle',
+    source: 'user-location',
+    paint: {
+      'circle-color': '#036939',
+      'circle-radius': 8,
+      'circle-stroke-width': 3,
+      'circle-stroke-color': '#ffffff'
+    }
+  }
+
+  const userLocationGeoJSON = userLocation ? {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'Point',
+        coordinates: [userLocation[1], userLocation[0]]
+      }
+    }]
+  } : null
+
+  if (!poiGeoJSON) {
+    return null
   }
 
   return (
-    <div className="relative w-full h-full">
-      {/* Map Container */}
-      <div className="h-full w-full">
-        <MapContainer
-          center={mapCenter}
-          zoom={userLocation ? 11 : 9}
-          style={{ height: '100%', width: '100%' }}
-          className="z-0"
+    <>
+      {/* POI and Places Source with Clustering */}
+      <Source
+        id="pois"
+        type="geojson"
+        data={poiGeoJSON}
+        cluster={true}
+        clusterMaxZoom={14}
+        clusterRadius={50}
+      >
+        <Layer {...clusterLayer} />
+        <Layer {...clusterCountLayer} />
+        {showPOIs && <Layer {...unclusteredPointLayer} />}
+      </Source>
+
+      {/* Boundary Source */}
+      {boundaryGeoJSON && (
+        <Source
+          id="boundaries"
+          type="geojson"
+          data={boundaryGeoJSON}
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          
-          {/* User location marker */}
-          {userLocation && (
-            <Marker position={userLocation}>
-              <Popup>Your Location</Popup>
-            </Marker>
-          )}
-          
-          {/* Place markers */}
-          {placesWithDistance.map((place) => (
-            <Marker
-              key={`place-${place.id}`}
-              position={[place.lat, place.lon]}
-              eventHandlers={{
-                click: () => setSelectedItem(place)
-              }}
-            >
-              <Popup>
-                <div className="w-64">
-                  <h3 className="font-semibold mb-2">{place.name}</h3>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{place.type}</Badge>
-                    <span>⭐ {place.rating}</span>
-                  </div>
-                  <p className="text-sm mb-3">{place.description}</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleGetDirections(place)}
-                    className="w-full"
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-
-          {/* POI markers */}
-          {poisWithDistance.map((poi) => (
-            <Marker
-              key={`poi-${poi.id}`}
-              position={[poi.lat, poi.lon]}
-              eventHandlers={{
-                click: () => setSelectedItem(poi)
-              }}
-            >
-              <Popup>
-                <div className="w-64">
-                  <h3 className="font-semibold mb-2">{poi.name}</h3>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline">POI</Badge>
-                    <span>⭐ {poi.rating}</span>
-                  </div>
-                  <p className="text-sm mb-3">{poi.description}</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleGetDirections(poi)}
-                    className="w-full"
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </div>
-
-      {/* Map Controls */}
-      <div className="absolute top-4 right-4 space-y-2 z-10">
-        <Button 
-          size="icon" 
-          variant="secondary" 
-          className="shadow-lg"
-          onClick={refreshLocation}
-          title="Center on my location"
-        >
-          <Crosshair size={20} />
-        </Button>
-      </div>
-
-      {/* Search Info */}
-      <div className="absolute top-4 left-4 z-10">
-        <Card className="shadow-lg">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2 text-sm">
-              <MapPin size={16} className="text-primary" />
-              <span>
-                {searchQuery 
-                  ? `${searchResults.places.length + searchResults.pois.length} results for "${searchQuery}"` 
-                  : `${placesToShow.length + poisToShow.length} locations`
-                }
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Selected Item Detail Modal */}
-      {selectedItem && (
-        <div className="absolute inset-0 bg-black/50 flex items-end z-20">
-          <Card className="w-full rounded-t-lg rounded-b-none max-h-[70vh] overflow-y-auto">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <h2 className="text-xl font-bold mb-1">{selectedItem.name}</h2>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">
-                      {isPlace(selectedItem) ? selectedItem.type : 'POI'}
-                    </Badge>
-                    <div className="flex items-center gap-1">
-                      <Star size={16} className="text-yellow-500 fill-yellow-500" />
-                      <span className="font-medium">{selectedItem.rating}</span>
-                    </div>
-                    {selectedItem.calculatedDistance && (
-                      <span className="text-sm text-muted-foreground">
-                        {formatDistance(selectedItem.calculatedDistance)} away
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <Button 
-                  size="icon" 
-                  variant="ghost"
-                  onClick={() => setSelectedItem(null)}
-                >
-                  <X size={20} />
-                </Button>
-              </div>
-
-              <p className="text-muted-foreground mb-4">
-                {selectedItem.description}
-              </p>
-
-              {isPlace(selectedItem) && (
-                <div className="space-y-4 mb-6">
-                  <div>
-                    <h4 className="font-semibold mb-2">Activities</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedItem.activities.map((activity) => (
-                        <Badge key={activity} variant="outline">
-                          {activity}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-semibold mb-2">Details</h4>
-                    <div className="space-y-2 text-sm">
-                      <div>
-                        <span className="font-medium">Hours:</span> {selectedItem.hours}
-                      </div>
-                      <div>
-                        <span className="font-medium">Fees:</span> {selectedItem.fees}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-semibold mb-2">Amenities</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedItem.amenities.map((amenity) => (
-                        <Badge key={amenity} variant="secondary" className="text-xs">
-                          {amenity}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex gap-3">
-                <Button 
-                  className="flex-1"
-                  onClick={() => handleGetDirections(selectedItem)}
-                >
-                  <DirectionsIcon size={16} className="mr-2" />
-                  Get Directions
-                </Button>
-                <Button variant="outline" className="flex-1">
-                  <Star size={16} className="mr-2" />
-                  Save
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+          <Layer {...boundaryFillLayer} />
+          <Layer {...boundaryLineLayer} />
+        </Source>
       )}
-    </div>
+
+      {/* User Location Source */}
+      {userLocationGeoJSON && (
+        <Source
+          id="user-location"
+          type="geojson"
+          data={userLocationGeoJSON}
+        >
+          <Layer {...userLocationLayer} />
+        </Source>
+      )}
+    </>
   )
 }

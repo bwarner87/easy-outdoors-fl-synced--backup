@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "area_01",
+        "name": "Everglades National Park",
+        "designation": "National Park",
+        "description": "Vast wetland preserve home to diverse wildlife including alligators, manatees, and hundreds of bird species."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-80.929, 25.389],
+            [-80.834, 25.389],
+            [-80.834, 25.740],
+            [-80.929, 25.740],
+            [-80.929, 25.389]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "area_02",
+        "name": "Ocala National Forest",
+        "designation": "National Forest",
+        "description": "Large forested area with numerous springs, hiking trails, and recreation areas."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-81.9, 29.0],
+            [-81.4, 29.0],
+            [-81.4, 29.6],
+            [-81.9, 29.6],
+            [-81.9, 29.0]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "area_03",
+        "name": "Big Cypress National Preserve",
+        "designation": "National Preserve",
+        "description": "Vast swampland preserve protecting the Big Cypress watershed and diverse ecosystems."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-81.2, 25.8],
+            [-80.9, 25.8],
+            [-80.9, 26.2],
+            [-81.2, 26.2],
+            [-81.2, 25.8]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "area_04",
+        "name": "Kissimmee Prairie Preserve",
+        "designation": "State Park",
+        "description": "Large prairie ecosystem with rare dry prairie habitat and excellent stargazing opportunities."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-81.1, 27.4],
+            [-80.9, 27.4],
+            [-80.9, 27.6],
+            [-81.1, 27.6],
+            [-81.1, 27.4]
+          ]
+        ]
+      }
+    }
+  ]
+}
