@@ -27,10 +27,10 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     activities: ['hiking', 'photography'],
     distance: 25
   })
-  const [recommendations, setRecommendations] = useState([])
-  const [nearbyPlaces, setNearbyPlaces] = useState([])
-  const [taxonomies, setTaxonomies] = useState([])
-  const [designations, setDesignations] = useState([])
+  const [recommendations, setRecommendations] = useState<Place[]>([])
+  const [nearbyPlaces, setNearbyPlaces] = useState<Place[]>([])
+  const [taxonomies, setTaxonomies] = useState<(Taxonomy & { count: number })[]>([])
+  const [designations, setDesignations] = useState<(Designation & { count: number })[]>([])
   const [weather] = useKV('currentWeather', {
     temp: 78,
     condition: 'Sunny',
@@ -38,10 +38,14 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   })
 
   useEffect(() => {
-    setRecommendations(getRecommendations(userPreferences))
-    setNearbyPlaces(getNearbyPlaces())
-    setTaxonomies(getTaxonomiesWithCounts())
-    setDesignations(getDesignationsWithCounts())
+    try {
+      setRecommendations(getRecommendations(userPreferences))
+      setNearbyPlaces(getNearbyPlaces())
+      setTaxonomies(getTaxonomiesWithCounts())
+      setDesignations(getDesignationsWithCounts())
+    } catch (error) {
+      console.error('Error loading home screen data:', error)
+    }
   }, [userPreferences])
 
   return (

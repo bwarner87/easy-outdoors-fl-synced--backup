@@ -139,9 +139,9 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-white flex flex-col overflow-hidden" style={{ backgroundColor: 'white', color: 'black' }}>
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-4 shadow-lg flex-shrink-0 z-40">
+      <header className="bg-green-600 text-white p-4 shadow-lg flex-shrink-0 z-40" style={{ backgroundColor: '#059669', color: 'white' }}>
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
             <Compass size={24} weight="bold" />
