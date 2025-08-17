@@ -31,12 +31,13 @@ import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } from '@/lib/data'
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
-  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
-  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
-  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
-  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
-  const [user, setUser] = useKV('currentUser', null)
+  // Using useState instead of useKV to avoid potential hook issues during initialization
+  const [currentScreen, setCurrentScreen] = useState('home')
+  const [selectedPlace, setSelectedPlace] = useState<Place | null>(null)
+  const [selectedPOI, setSelectedPOI] = useState<POI | null>(null)
+  const [selectedTaxonomy, setSelectedTaxonomy] = useState<string | null>(null)
+  const [selectedDesignation, setSelectedDesignation] = useState<string | null>(null)
+  const [user, setUser] = useState(null)
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)
