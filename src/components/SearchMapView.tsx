@@ -1,36 +1,112 @@
-import { useState, useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
+import type { MapRef } from 'react-map-gl'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   MapPin, 
-  Navigation, 
   Crosshair,
   Star,
   Navigation as DirectionsIcon,
   X
 } from '@phosphor-icons/react'
-import { samplePlaces, samplePOIs, type Place, type POI } from '@/lib/data'
+import { samplePlaces, samplePOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
-import L from 'leaflet'
-
-// Fix for default markers in react-leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
 
 interface SearchMapViewProps {
   searchResults: { places: Place[], pois: POI[] }
   searchQuery: string
 }
 
+// User location marker component
+function UserLocationMarker({ latitude, longitude }: { latitude: number, longitude: number }) {
+  return (
+    <div 
+      style={{
+        width: '20px',
+        height: '20px',
+        background: '#036939',
+        border: '3px solid white',
+        borderRadius: '50%',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+        transform: 'translate(-50%, -50%)'
+      }}
+    />
+  )
+}
+
+// Place marker component  
+function PlaceMarker() {
+  return (
+    <div 
+      className="map-marker"
+      style={{
+        width: '25px',
+        height: '41px',
+        background: '#3374FF',
+        borderRadius: '50% 50% 50% 50% / 60% 60% 40% 40%',
+        border: '2px solid white',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+        transform: 'translate(-50%, -100%)',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'relative'
+      }}
+    >
+      <div style={{
+        width: '8px',
+        height: '8px',
+        background: 'white',
+        borderRadius: '50%',
+        marginTop: '-8px'
+      }} />
+    </div>
+  )
+}
+
+// POI marker component
+function POIMarker() {
+  return (
+    <div 
+      className="map-marker"
+      style={{
+        width: '16px',
+        height: '16px',
+        background: '#66C800',
+        border: '2px solid white',
+        borderRadius: '50%',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+        transform: 'translate(-50%, -50%)',
+        cursor: 'pointer'
+      }}
+    >
+      <div style={{
+        width: '6px',
+        height: '6px',
+        background: 'white',
+        borderRadius: '50%',
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)'
+      }} />
+    </div>
+  )
+}
+
 export default function SearchMapView({ searchResults, searchQuery }: SearchMapViewProps) {
+  const mapRef = useRef<MapRef>(null)
   const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
+  const [viewState, setViewState] = useState({
+    longitude: -82.3248,
+    latitude: 29.6516,
+    zoom: 9
+  })
+  
   const { location: userLocation, refreshLocation } = useGeolocation()
 
   // Type guard to check if selected item is a Place
@@ -60,42 +136,80 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     window.open(url, '_blank')
   }
 
-  // Default map center (Gainesville, FL area)
-  const defaultCenter: [number, number] = [29.6516, -82.3248]
-  
   // Calculate center based on items to show
-  let mapCenter = defaultCenter
-  const allItems = [...placesToShow, ...poisToShow]
-  if (allItems.length > 0) {
-    const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
-    const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
-    mapCenter = [avgLat, avgLon]
-  }
-  
-  // Use user location if available
-  if (userLocation) {
-    mapCenter = userLocation
+  useEffect(() => {
+    const allItems = [...placesToShow, ...poisToShow]
+    if (allItems.length > 0) {
+      const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
+      const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
+      
+      setViewState(prev => ({
+        ...prev,
+        longitude: avgLon,
+        latitude: avgLat,
+        zoom: userLocation ? 11 : 9
+      }))
+    }
+    
+    // Use user location if available
+    if (userLocation) {
+      setViewState(prev => ({
+        ...prev,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 11
+      }))
+    }
+  }, [placesToShow, poisToShow, userLocation])
+
+  const onMapLoad = useCallback(() => {
+    console.log('Search map is ready')
+  }, [])
+
+  const handleCenterOnLocation = () => {
+    if (userLocation) {
+      setViewState(prev => ({
+        ...prev,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 12
+      }))
+    } else {
+      refreshLocation()
+    }
   }
 
   return (
     <div className="relative w-full h-full">
       {/* Map Container */}
       <div className="h-full w-full">
-        <MapContainer
-          center={mapCenter}
-          zoom={userLocation ? 11 : 9}
-          style={{ height: '100%', width: '100%' }}
-          className="z-0"
+        <Map
+          {...viewState}
+          onMove={evt => setViewState(evt.viewState)}
+          onLoad={onMapLoad}
+          onError={(error) => {
+            console.error('Search map error:', error)
+          }}
+          onClick={() => {
+            // Close popups when clicking on map
+            setSelectedItem(null)
+          }}
+          ref={mapRef}
+          style={{ width: '100%', height: '100%' }}
+          mapStyle="https://demotiles.maplibre.org/style.json"
+          attributionControl={false}
+          cooperativeGestures={false}
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          {/* Navigation Controls */}
+          <NavigationControl position="bottom-right" style={{ marginBottom: '20px', marginRight: '10px' }} />
           
           {/* User location marker */}
           {userLocation && (
-            <Marker position={userLocation}>
-              <Popup>Your Location</Popup>
+            <Marker
+              longitude={userLocation[1]}
+              latitude={userLocation[0]}
+            >
+              <UserLocationMarker latitude={userLocation[0]} longitude={userLocation[1]} />
             </Marker>
           )}
           
@@ -103,28 +217,14 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           {placesWithDistance.map((place) => (
             <Marker
               key={`place-${place.id}`}
-              position={[place.lat, place.lon]}
-              eventHandlers={{
-                click: () => setSelectedItem(place)
+              longitude={place.lon}
+              latitude={place.lat}
+              onClick={(e) => {
+                e.originalEvent.stopPropagation()
+                setSelectedItem(place)
               }}
             >
-              <Popup>
-                <div className="w-64">
-                  <h3 className="font-semibold mb-2">{place.name}</h3>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{place.type}</Badge>
-                    <span>⭐ {place.rating}</span>
-                  </div>
-                  <p className="text-sm mb-3">{place.description}</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleGetDirections(place)}
-                    className="w-full"
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </Popup>
+              <PlaceMarker />
             </Marker>
           ))}
 
@@ -132,31 +232,63 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           {poisWithDistance.map((poi) => (
             <Marker
               key={`poi-${poi.id}`}
-              position={[poi.lat, poi.lon]}
-              eventHandlers={{
-                click: () => setSelectedItem(poi)
+              longitude={poi.lon}
+              latitude={poi.lat}
+              onClick={(e) => {
+                e.originalEvent.stopPropagation()
+                setSelectedItem(poi)
               }}
             >
-              <Popup>
-                <div className="w-64">
-                  <h3 className="font-semibold mb-2">{poi.name}</h3>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline">POI</Badge>
-                    <span>⭐ {poi.rating}</span>
-                  </div>
-                  <p className="text-sm mb-3">{poi.description}</p>
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleGetDirections(poi)}
-                    className="w-full"
-                  >
-                    Get Directions
-                  </Button>
-                </div>
-              </Popup>
+              <POIMarker />
             </Marker>
           ))}
-        </MapContainer>
+
+          {/* Selected Item Popup */}
+          {selectedItem && (
+            <Popup
+              longitude={selectedItem.lon}
+              latitude={selectedItem.lat}
+              onClose={() => setSelectedItem(null)}
+              closeButton={true}
+              closeOnClick={false}
+              maxWidth="320px"
+            >
+              <div className="p-3 min-w-64">
+                <h3 className="font-semibold mb-2">{selectedItem.name}</h3>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary">
+                    {isPlace(selectedItem) ? selectedItem.type : 'POI'}
+                  </Badge>
+                  <div className="flex items-center gap-1">
+                    <Star size={14} className="text-yellow-500 fill-yellow-500" />
+                    <span className="text-sm">{selectedItem.rating}</span>
+                  </div>
+                </div>
+                {!isPlace(selectedItem) && (
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {selectedItem.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? (
+                        <Badge key={taxonomyId} variant="outline" className="text-xs">
+                          {taxonomy.name}
+                        </Badge>
+                      ) : null
+                    })}
+                  </div>
+                )}
+                <p className="text-sm mb-3 line-clamp-2">{selectedItem.description}</p>
+                <Button 
+                  size="sm" 
+                  onClick={() => handleGetDirections(selectedItem)}
+                  className="w-full"
+                >
+                  <DirectionsIcon size={14} className="mr-1" />
+                  Get Directions
+                </Button>
+              </div>
+            </Popup>
+          )}
+        </Map>
       </div>
 
       {/* Map Controls */}
@@ -165,7 +297,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           size="icon" 
           variant="secondary" 
           className="shadow-lg"
-          onClick={refreshLocation}
+          onClick={handleCenterOnLocation}
           title="Center on my location"
         >
           <Crosshair size={20} />
@@ -258,6 +390,32 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                           {amenity}
                         </Badge>
                       ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {!isPlace(selectedItem) && (
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <h4 className="font-semibold mb-2">Features</h4>
+                    <div className="space-y-2">
+                      {selectedItem.taxonomies.map(taxonomyId => {
+                        const taxonomy = getTaxonomyById(taxonomyId)
+                        return taxonomy ? (
+                          <div key={taxonomyId} className="border-l-2 border-primary/30 pl-3">
+                            <h5 className="font-medium text-sm">{taxonomy.name}</h5>
+                            <p className="text-xs text-muted-foreground">{taxonomy.description}</p>
+                          </div>
+                        ) : null
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-2">Coordinates</h4>
+                    <div className="text-sm">
+                      <span className="font-medium">Lat:</span> {selectedItem.lat.toFixed(4)}, <span className="font-medium">Lon:</span> {selectedItem.lon.toFixed(4)}
                     </div>
                   </div>
                 </div>
