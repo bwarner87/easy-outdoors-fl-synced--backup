@@ -28,7 +28,7 @@ export default function Navigation({ currentScreen, setCurrentScreen, onNavigate
   }
 
   return (
-    <nav className="bg-card border-t border-border p-2 w-full">
+    <nav className="bg-card border-t border-border p-1.5 w-full">
       <div className="flex justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon
@@ -40,13 +40,13 @@ export default function Navigation({ currentScreen, setCurrentScreen, onNavigate
               variant={isActive ? "default" : "ghost"}
               size="sm"
               onClick={() => handleNavigate(item.id)}
-              className={`flex flex-col items-center gap-1 h-auto py-2 px-3 ${
+              className={`flex flex-col items-center gap-0.5 h-auto py-1.5 px-2 ${
                 isActive 
                   ? 'bg-primary text-primary-foreground' 
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Icon size={20} weight={isActive ? "fill" : "regular"} />
+              <Icon size={18} weight={isActive ? "fill" : "regular"} />
               <span className="text-xs">{item.label}</span>
             </Button>
           )

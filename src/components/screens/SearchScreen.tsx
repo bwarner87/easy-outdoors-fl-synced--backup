@@ -88,26 +88,27 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   return (
     <div className="flex flex-col h-full">
       {/* Search Header */}
-      <div className="p-3 bg-card border-b border-border">
+      <div className="p-2 bg-card border-b border-border">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
             <MagnifyingGlass 
-              size={20} 
+              size={18} 
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" 
             />
             <Input
               placeholder="Search places, points of interest..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-9"
             />
           </div>
           <Button 
             variant="outline" 
             size="icon"
             onClick={() => setShowFilters(!showFilters)}
+            className="h-9 w-9"
           >
-            <SlidersHorizontal size={20} />
+            <SlidersHorizontal size={18} />
           </Button>
         </div>
 

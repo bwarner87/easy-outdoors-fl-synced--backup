@@ -44,7 +44,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
-      <div className="flex-shrink-0 bg-card p-3 border-b">
+      <div className="flex-shrink-0 bg-card p-2 border-b">
         <div className="flex items-center justify-between">
           <Button
             variant="ghost"
@@ -52,9 +52,9 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
             onClick={onBack}
             className="h-8 w-8 p-0"
           >
-            <ArrowLeft size={20} />
+            <ArrowLeft size={16} />
           </Button>
-          <h1 className="text-lg font-semibold flex-1 text-center px-4 truncate">
+          <h1 className="text-base font-semibold flex-1 text-center px-3 truncate">
             Point of Interest
           </h1>
           <Button
@@ -64,7 +64,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
             className="h-8 w-8 p-0"
           >
             <Heart 
-              size={20} 
+              size={16} 
               weight={isFavorite ? "fill" : "regular"}
               className={isFavorite ? "text-red-500" : "text-muted-foreground"}
             />
@@ -73,11 +73,11 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto p-2 space-y-2">
         {/* Main Info Card */}
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between mb-4">
+          <CardContent className="p-4">
+            <div className="flex items-start justify-between mb-3">
               <div className="flex-1">
                 <h1 className="text-2xl font-bold mb-2">{poi.name}</h1>
                 <div className="flex items-center gap-2 mb-3">

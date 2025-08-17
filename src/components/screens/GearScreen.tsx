@@ -195,20 +195,20 @@ export default function GearScreen() {
 
   if (selectedList && selectedGearList) {
     return (
-      <div className="p-3">
+      <div className="p-2">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <Button variant="ghost" size="icon" onClick={() => setSelectedList(null)}>
+        <div className="flex items-center gap-2 mb-3">
+          <Button variant="ghost" size="icon" onClick={() => setSelectedList(null)} className="h-8 w-8">
             ←
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h2 className="text-lg font-semibold">{selectedGearList.name}</h2>
+              <h2 className="text-base font-semibold">{selectedGearList.name}</h2>
               {selectedGearList.isTemplate && (
-                <Badge variant="secondary" className="text-xs">Template</Badge>
+                <Badge variant="secondary" className="text-xs h-4">Template</Badge>
               )}
             </div>
-            <p className="text-sm text-muted-foreground capitalize">
+            <p className="text-xs text-muted-foreground capitalize">
               {selectedGearList.activity} • {packedItems}/{totalItems} packed
             </p>
           </div>
@@ -318,26 +318,26 @@ export default function GearScreen() {
   }
 
   return (
-    <div className="p-3">
+    <div className="p-2">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2 mb-3">
-          <TabsTrigger value="lists">Pack Lists</TabsTrigger>
-          <TabsTrigger value="gear">My Gear</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 mb-2">
+          <TabsTrigger value="lists" className="text-sm">Pack Lists</TabsTrigger>
+          <TabsTrigger value="gear" className="text-sm">My Gear</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="lists" className="space-y-3">
+        <TabsContent value="lists" className="space-y-2">
           {/* Create New List Form */}
           {showCreateListForm ? (
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-lg">Create New Pack List</CardTitle>
-                <Button variant="ghost" size="icon" onClick={() => setShowCreateListForm(false)}>
-                  <X size={20} />
+                <CardTitle className="text-base">Create New Pack List</CardTitle>
+                <Button variant="ghost" size="icon" onClick={() => setShowCreateListForm(false)} className="h-6 w-6">
+                  <X size={16} />
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-3">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">List Name</label>
+                  <label className="text-xs font-medium mb-1 block">List Name</label>
                   <Input
                     placeholder="Enter pack list name..."
                     value={newListName}

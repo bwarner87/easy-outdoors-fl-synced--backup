@@ -108,34 +108,34 @@ export default function AccomplishmentsScreen() {
   const earnedBadges = badges.filter(b => b.earned)
 
   return (
-    <div className="p-3">
+    <div className="p-2">
       {/* Header Stats */}
-      <Card className="mb-3 bg-gradient-to-r from-accent/20 to-primary/20">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-3 gap-4 text-center">
+      <Card className="mb-2 bg-gradient-to-r from-accent/20 to-primary/20">
+        <CardContent className="p-3">
+          <div className="grid grid-cols-3 gap-3 text-center">
             <div>
-              <p className="text-2xl font-bold text-primary">{accomplishments.length}</p>
-              <p className="text-sm text-muted-foreground">Adventures</p>
+              <p className="text-xl font-bold text-primary">{accomplishments.length}</p>
+              <p className="text-xs text-muted-foreground">Adventures</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-accent">{earnedBadges.length}</p>
-              <p className="text-sm text-muted-foreground">Badges</p>
+              <p className="text-xl font-bold text-accent">{earnedBadges.length}</p>
+              <p className="text-xs text-muted-foreground">Badges</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-secondary">{totalPoints}</p>
-              <p className="text-sm text-muted-foreground">Points</p>
+              <p className="text-xl font-bold text-secondary">{totalPoints}</p>
+              <p className="text-xs text-muted-foreground">Points</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2 mb-4">
-          <TabsTrigger value="timeline">Timeline</TabsTrigger>
-          <TabsTrigger value="badges">Badges</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 mb-2">
+          <TabsTrigger value="timeline" className="text-sm">Timeline</TabsTrigger>
+          <TabsTrigger value="badges" className="text-sm">Badges</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="timeline" className="space-y-3">
+        <TabsContent value="timeline" className="space-y-2">
           {/* Log New Activity */}
           <Button 
             className="w-full h-16"

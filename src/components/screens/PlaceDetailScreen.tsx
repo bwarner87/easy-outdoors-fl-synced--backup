@@ -59,32 +59,32 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
   }
 
   return (
-    <div className="p-3 space-y-4 pb-20">
+    <div className="p-2 space-y-3 pb-16">
       {/* Header with back button */}
-      <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={onBack}>
-            <ArrowLeft size={20} />
+      <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-3">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8">
+            <ArrowLeft size={18} />
           </Button>
           <div className="flex-1">
-            <h1 className="font-bold text-lg truncate">{place.name}</h1>
+            <h1 className="font-bold text-base truncate">{place.name}</h1>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">{place.type}</Badge>
+              <Badge variant="secondary" className="text-xs h-4">{place.type}</Badge>
               <div className="flex items-center gap-1">
-                <Star size={14} className="text-yellow-500 fill-yellow-500" />
-                <span className="text-sm text-muted-foreground">{place.rating}</span>
+                <Star size={12} className="text-yellow-500 fill-yellow-500" />
+                <span className="text-xs text-muted-foreground">{place.rating}</span>
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleFavorite}>
+          <div className="flex gap-1">
+            <Button variant="ghost" size="icon" onClick={toggleFavorite} className="h-8 w-8">
               <Heart 
-                size={20} 
+                size={16} 
                 className={isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground"} 
               />
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleShare}>
-              <Share size={20} />
+            <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
+              <Share size={16} />
             </Button>
           </div>
         </div>
@@ -92,10 +92,10 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
 
       {/* Hero Image Placeholder */}
       <Card className="overflow-hidden">
-        <div className="h-48 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
-          <Camera size={48} className="text-muted-foreground" />
-          <div className="absolute top-4 right-4">
-            <Badge className="bg-black/50 text-white border-none">
+        <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center relative">
+          <Camera size={40} className="text-muted-foreground" />
+          <div className="absolute top-3 right-3">
+            <Badge className="bg-black/50 text-white border-none text-xs">
               {place.calculatedDistance ? formatDistance(place.calculatedDistance) : ''}
             </Badge>
           </div>

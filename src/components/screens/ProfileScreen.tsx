@@ -71,24 +71,24 @@ export default function ProfileScreen() {
   }
 
   return (
-    <div className="p-3">
+    <div className="p-2">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3 mb-3">
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="preferences">Preferences</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 mb-2">
+          <TabsTrigger value="profile" className="text-sm">Profile</TabsTrigger>
+          <TabsTrigger value="preferences" className="text-sm">Preferences</TabsTrigger>
+          <TabsTrigger value="settings" className="text-sm">Settings</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profile" className="space-y-3">
+        <TabsContent value="profile" className="space-y-2">
           {/* Profile Header */}
           <Card>
-            <CardContent className="p-6 text-center">
-              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <User size={32} className="text-primary" />
+            <CardContent className="p-4 text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                <User size={28} className="text-primary" />
               </div>
-              <h2 className="text-xl font-bold mb-1">{user.name}</h2>
-              <p className="text-muted-foreground mb-3">{user.email}</p>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="text-lg font-bold mb-1">{user.name}</h2>
+              <p className="text-muted-foreground mb-2 text-sm">{user.email}</p>
+              <p className="text-xs text-muted-foreground">
                 Exploring since {new Date(user.joinDate).toLocaleDateString('en-US', { 
                   month: 'long', 
                   year: 'numeric' 
@@ -97,10 +97,10 @@ export default function ProfileScreen() {
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="mt-3"
+                className="mt-2 h-8"
                 onClick={() => setIsEditing(!isEditing)}
               >
-                <Edit size={16} className="mr-2" />
+                <Edit size={14} className="mr-1" />
                 Edit Profile
               </Button>
             </CardContent>
