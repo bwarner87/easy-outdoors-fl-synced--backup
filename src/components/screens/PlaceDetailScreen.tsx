@@ -59,9 +59,9 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
   }
 
   return (
-    <div className="p-2 space-y-3 pb-16">
+    <div className="p-1 space-y-2 pb-16">
       {/* Header with back button */}
-      <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-3">
+      <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-2">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8">
             <ArrowLeft size={18} />
@@ -104,7 +104,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
 
       {/* Description */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-3">
           <p className={`text-muted-foreground ${!isExpanded ? 'line-clamp-3' : ''}`}>
             {place.description}
           </p>
@@ -122,16 +122,16 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
       </Card>
 
       {/* Quick Info */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2">
         <Card>
-          <CardContent className="p-4 text-center">
+          <CardContent className="p-3 text-center">
             <Clock size={24} className="mx-auto mb-2 text-primary" />
             <p className="text-sm font-medium">Hours</p>
             <p className="text-xs text-muted-foreground">{place.hours}</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4 text-center">
+          <CardContent className="p-3 text-center">
             <DollarSign size={24} className="mx-auto mb-2 text-primary" />
             <p className="text-sm font-medium">Entry Fee</p>
             <p className="text-xs text-muted-foreground">{place.fees}</p>
@@ -164,7 +164,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
               Points of Interest ({place.pois.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 space-y-3">
+          <CardContent className="pt-0 space-y-2">
             {place.pois.map((poi) => (
               <POICard 
                 key={poi.id} 
@@ -216,7 +216,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
 
       {/* Action Buttons */}
       <Card>
-        <CardContent className="p-4 space-y-3">
+        <CardContent className="p-3 space-y-2">
           <Button 
             className="w-full"
             onClick={handleGetDirections}

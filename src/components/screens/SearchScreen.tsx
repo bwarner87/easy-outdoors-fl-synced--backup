@@ -88,7 +88,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   return (
     <div className="flex flex-col h-full">
       {/* Search Header */}
-      <div className="p-2 bg-card border-b border-border">
+      <div className="p-1 bg-card border-b border-border">
         <div className="flex gap-2 mb-2">
           <div className="relative flex-1">
             <MagnifyingGlass 
@@ -148,7 +148,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
         <div className="flex-1 overflow-auto">
           <TabsContent value="list" className="m-0">
             {searchQuery || activeTaxonomy || activeDesignation ? (
-              <div className="p-3">
+              <div className="p-2">
                 {totalResults > 0 ? (
                   <>
                     <p className="text-sm text-muted-foreground mb-3">
@@ -215,7 +215,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
                 )}
               </div>
             ) : (
-              <div className="p-3">
+              <div className="p-2">
                 {/* Recent Searches */}
                 <section className="mb-4">
                   <h3 className="font-semibold mb-2">Recent Searches</h3>

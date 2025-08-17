@@ -45,14 +45,14 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   }, [userPreferences])
 
   return (
-    <div className="p-2 space-y-3">
+    <div className="p-1 space-y-2">
       {/* Welcome Banner */}
       <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground">
-        <CardContent className="p-4">
+        <CardContent className="p-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold mb-1">Good morning, Explorer!</h2>
-              <p className="text-sm text-primary-foreground/80">Perfect weather for outdoor adventures</p>
+              <h2 className="text-base font-bold mb-1">Good morning, Explorer!</h2>
+              <p className="text-xs text-primary-foreground/80">Perfect weather for outdoor adventures</p>
             </div>
             <div className="text-right">
               <div className="flex items-center gap-1 mb-1">
@@ -65,20 +65,20 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         </CardContent>
       </Card>
       {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="h-16 flex flex-col gap-1">
-          <Sparkle size={20} />
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="outline" className="h-12 flex flex-col gap-1">
+          <Sparkle size={16} />
           <span className="text-xs">Surprise Me</span>
         </Button>
-        <Button variant="outline" className="h-16 flex flex-col gap-1">
-          <Navigation size={20} />
+        <Button variant="outline" className="h-12 flex flex-col gap-1">
+          <Navigation size={16} />
           <span className="text-xs">For You</span>
         </Button>
       </div>
       {/* Personalized Recommendations */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">For You</h3>
+          <h3 className="text-sm font-semibold">For You</h3>
           <Button variant="ghost" size="sm" className="text-xs">
             View All
             <ArrowRight size={14} className="ml-1" />
@@ -86,7 +86,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
           {recommendations.slice(0, 5).map((place) => (
-            <div key={place.id} className="flex-shrink-0 w-64">
+            <div key={place.id} className="flex-shrink-0 w-56">
               <PlaceCard 
                 place={place} 
                 showReason 
@@ -100,7 +100,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       {/* Natural Feature Types */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">Natural Feature Types</h3>
+          <h3 className="text-sm font-semibold">Natural Feature Types</h3>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
           {taxonomies.map((taxonomy) => (
@@ -116,7 +116,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       {/* Nearby Highlights */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">Nearby Highlights</h3>
+          <h3 className="text-sm font-semibold">Nearby Highlights</h3>
           <Button variant="ghost" size="sm" className="text-xs">
             View All
             <ArrowRight size={14} className="ml-1" />
@@ -124,7 +124,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
           {nearbyPlaces.slice(0, 5).map((place) => (
-            <div key={place.id} className="flex-shrink-0 w-64">
+            <div key={place.id} className="flex-shrink-0 w-56">
               <PlaceCard 
                 place={place} 
                 showDistance 
@@ -138,7 +138,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       {/* Special Designated Places */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">Special Designated Places</h3>
+          <h3 className="text-sm font-semibold">Special Designated Places</h3>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
           {designations.map((designation) => (
@@ -151,11 +151,11 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         </div>
       </section>
       {/* Editorial Collections */}
-      <section className="pb-4">
-        <h3 className="text-base font-semibold mb-2">Featured Collections</h3>
+      <section className="pb-2">
+        <h3 className="text-sm font-semibold mb-2">Featured Collections</h3>
         <div className="space-y-2">
           <Card className="bg-gradient-to-r from-accent/20 to-accent/10 border-accent/20">
-            <CardContent className="p-3">
+            <CardContent className="p-2">
               <h4 className="font-semibold text-accent-foreground mb-1 text-sm">Spring Weekend</h4>
               <p className="text-xs text-muted-foreground mb-2">
                 Discover Florida's crystal-clear springs perfect for a refreshing weekend getaway

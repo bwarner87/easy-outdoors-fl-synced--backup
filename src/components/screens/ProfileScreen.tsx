@@ -71,7 +71,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <div className="p-2">
+    <div className="p-1">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-3 mb-2">
           <TabsTrigger value="profile" className="text-sm">Profile</TabsTrigger>
@@ -82,7 +82,7 @@ export default function ProfileScreen() {
         <TabsContent value="profile" className="space-y-2">
           {/* Profile Header */}
           <Card>
-            <CardContent className="p-4 text-center">
+            <CardContent className="p-3 text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <User size={28} className="text-primary" />
               </div>
@@ -144,7 +144,7 @@ export default function ProfileScreen() {
               <CardTitle className="text-base">Your Stats</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
                   <p className="text-2xl font-bold text-primary">12</p>
                   <p className="text-sm text-muted-foreground">Places Visited</p>
@@ -185,7 +185,7 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="preferences" className="space-y-3">
+        <TabsContent value="preferences" className="space-y-2">
           {/* Activity Preferences */}
           <Card>
             <CardHeader>
@@ -232,7 +232,7 @@ export default function ProfileScreen() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <Label htmlFor="pets">Number of Pets</Label>
                   <Input
@@ -258,7 +258,7 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="settings" className="space-y-3">
+        <TabsContent value="settings" className="space-y-2">
           {/* Privacy Settings */}
           <Card>
             <CardHeader>

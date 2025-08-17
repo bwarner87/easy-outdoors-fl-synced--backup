@@ -108,11 +108,11 @@ export default function AccomplishmentsScreen() {
   const earnedBadges = badges.filter(b => b.earned)
 
   return (
-    <div className="p-2">
+    <div className="p-1">
       {/* Header Stats */}
       <Card className="mb-2 bg-gradient-to-r from-accent/20 to-primary/20">
         <CardContent className="p-3">
-          <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="grid grid-cols-3 gap-2 text-center">
             <div>
               <p className="text-xl font-bold text-primary">{accomplishments.length}</p>
               <p className="text-xs text-muted-foreground">Adventures</p>
@@ -146,10 +146,10 @@ export default function AccomplishmentsScreen() {
           </Button>
 
           {/* Timeline */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {accomplishments.map((accomplishment) => (
               <Card key={accomplishment.id}>
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex gap-3">
                     {/* Date */}
                     <div className="text-center flex-shrink-0">
@@ -202,7 +202,7 @@ export default function AccomplishmentsScreen() {
           </div>
         </TabsContent>
 
-        <TabsContent value="badges" className="space-y-3">
+        <TabsContent value="badges" className="space-y-2">
           {/* Progress Overview */}
           <Card>
             <CardHeader>
@@ -219,12 +219,12 @@ export default function AccomplishmentsScreen() {
           </Card>
 
           {/* Badges Grid */}
-          <div className="space-y-3">
+          <div className="space-y-2">
             {badges.map((badge) => (
               <Card key={badge.id} className={`${
                 badge.earned ? 'bg-accent/5 border-accent/20' : ''
               }`}>
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     {/* Badge Icon */}
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl ${

@@ -249,7 +249,7 @@ export default function GearScreen() {
 
         {/* Progress */}
         <Card className="mb-4">
-          <CardContent className="p-4">
+          <CardContent className="p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium">Packing Progress</span>
               <span className="text-sm text-muted-foreground">{Math.round(packedPercentage)}%</span>
@@ -318,7 +318,7 @@ export default function GearScreen() {
   }
 
   return (
-    <div className="p-2">
+    <div className="p-1">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-2 mb-2">
           <TabsTrigger value="lists" className="text-sm">Pack Lists</TabsTrigger>
@@ -389,7 +389,7 @@ export default function GearScreen() {
 
             return (
               <Card key={list.id} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex items-center gap-3">
                     <div 
                       className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center cursor-pointer"
@@ -491,7 +491,7 @@ export default function GearScreen() {
           </section>
         </TabsContent>
 
-        <TabsContent value="gear" className="space-y-3">
+        <TabsContent value="gear" className="space-y-2">
           {/* Add New Gear Form */}
           {showAddGearForm ? (
             <Card>

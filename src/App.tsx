@@ -141,11 +141,11 @@ export default function App() {
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground p-2 shadow-lg flex-shrink-0 z-40">
+      <header className="bg-primary text-primary-foreground p-1 shadow-lg flex-shrink-0 z-40">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
-            <Compass size={20} weight="bold" />
-            <h1 className="text-lg font-bold">Easy Outdoors FL</h1>
+            <Compass size={18} weight="bold" />
+            <h1 className="text-base font-bold">Easy Outdoors FL</h1>
           </div>
           {user && (
             <Button
@@ -161,7 +161,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full overflow-y-auto ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto p-2'} min-h-0`}>
+      <main className={`flex-1 w-full overflow-y-auto ${currentScreen === 'map' ? 'max-w-none p-0' : 'max-w-md mx-auto p-1'} min-h-0`}>
         {renderScreen()}
       </main>
 
