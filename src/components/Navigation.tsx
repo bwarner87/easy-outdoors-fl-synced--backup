@@ -38,16 +38,15 @@ export default function Navigation({ currentScreen, setCurrentScreen, onNavigate
             <Button
               key={item.id}
               variant={isActive ? "default" : "ghost"}
-              size="sm"
               onClick={() => handleNavigate(item.id)}
-              className={`flex flex-col items-center gap-0.5 h-auto py-1.5 px-2 ${
+              className={`flex flex-col items-center gap-0.5 h-14 w-16 py-2 px-1 text-xs ${
                 isActive 
                   ? 'bg-primary text-primary-foreground' 
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <Icon size={18} weight={isActive ? "fill" : "regular"} />
-              <span className="text-xs">{item.label}</span>
+              <span className="leading-tight">{item.label}</span>
             </Button>
           )
         })}
