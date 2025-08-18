@@ -1,28 +1,44 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   MapPin, 
   Sun, 
   Star, 
-  Navigation,
+  NavigationArrow,
   Sparkle,
-  ArrowRight
+  ArrowRight,
+  MagnifyingGlass,
+  Dice,
+  Heart,
+  Mountains
 } from '@phosphor-icons/react'
-import PlaceCard from '@/components/PlaceCard'
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
 import DesignationAvatarCard from '@/components/DesignationAvatarCard'
-import { getRecommendations, getNearbyPlaces, getTaxonomiesWithCounts, getDesignationsWithCounts, type Place, type Taxonomy, type Designation } from '@/lib/data'
+import { 
+  getRecommendations, 
+  getNearbyPlaces, 
+  getTaxonomiesWithCounts, 
+  getDesignationsWithCounts, 
+  searchAll,
+  samplePlaces,
+  getPOIsForPlace,
+  type Place, 
+  type Taxonomy, 
+  type Designation 
+} from '@/lib/data'
 
 interface HomeScreenProps {
   onPlaceSelect: (place: Place) => void
   onTaxonomySelect?: (taxonomy: Taxonomy) => void
   onDesignationSelect?: (designation: Designation) => void
+  onNavigateToSearch?: () => void
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -36,6 +52,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     condition: 'Sunny',
     location: 'Gainesville, FL'
   })
+  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
 
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
@@ -44,12 +61,124 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     setDesignations(getDesignationsWithCounts())
   }, [userPreferences])
 
+  const handleSearchClick = () => {
+    setCurrentScreen('search')
+  }
+
+  const handleSurpriseMe = () => {
+    // Generate random search terms for nature features
+    const randomTerms = ['spring', 'waterfall', 'trail', 'cave', 'preserve', 'forest', 'lake', 'river']
+    const randomTerm = randomTerms[Math.floor(Math.random() * randomTerms.length)]
+    
+    // Navigate to search with random results
+    setCurrentScreen('search')
+    // The search screen will handle displaying results
+  }
+
+  const countPOIsInPlace = (place: Place): number => {
+    const pois = getPOIsForPlace(place.id)
+    return pois.length
+  }
+
+  const countTaxonomiesInPlace = (place: Place): number => {
+    const pois = getPOIsForPlace(place.id)
+    const uniqueTaxonomies = new Set()
+    pois.forEach(poi => {
+      poi.taxonomies.forEach(taxonomy => uniqueTaxonomies.add(taxonomy))
+    })
+    return uniqueTaxonomies.size
+  }
+
+  const getPlaceDesignations = (place: Place): string[] => {
+    return place.designations || []
+  }
+
+  // Custom PlaceCard component for new design
+  const PlaceCard = ({ place }: { place: Place }) => {
+    const poiCount = countPOIsInPlace(place)
+    const taxonomyCount = countTaxonomiesInPlace(place)
+    const activityCount = place.activities.length
+    const placeDesignations = getPlaceDesignations(place)
+
+    return (
+      <Card className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0" onClick={() => onPlaceSelect(place)}>
+        <CardContent className="p-0 h-full flex flex-col">
+          {/* Image Section */}
+          <div className="relative h-24 bg-muted rounded-t-lg overflow-hidden">
+            {place.image ? (
+              <img 
+                src={place.image} 
+                alt={place.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <Mountains size={24} className="text-muted-foreground" />
+              </div>
+            )}
+            {/* Overlay Icons */}
+            <div className="absolute top-2 right-2 flex gap-1">
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90">
+                <MapPin size={12} />
+              </Button>
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90">
+                <Heart size={12} className={place.isFavorite ? "fill-current text-red-500" : ""} />
+              </Button>
+            </div>
+          </div>
+
+          {/* Content Section */}
+          <div className="p-3 flex-1 flex flex-col">
+            {/* Title */}
+            <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
+            
+            {/* Designations */}
+            {placeDesignations.length > 0 && (
+              <div className="flex gap-1 mb-2 flex-wrap">
+                {placeDesignations.slice(0, 2).map((designationId) => (
+                  <Badge key={designationId} variant="secondary" className="text-xs py-0 px-1 h-4">
+                    {designationId.replace('_', ' ')}
+                  </Badge>
+                ))}
+                {placeDesignations.length > 2 && (
+                  <Badge variant="secondary" className="text-xs py-0 px-1 h-4">
+                    +{placeDesignations.length - 2}
+                  </Badge>
+                )}
+              </div>
+            )}
+
+            {/* Bottom Section */}
+            <div className="mt-auto">
+              <div className="bg-muted/50 rounded p-2 flex justify-between items-center">
+                {/* Left - Counts */}
+                <div className="flex gap-2 text-xs text-muted-foreground">
+                  <span>POIs {poiCount}</span>
+                  <span>|</span>
+                  <span>Features {taxonomyCount}</span>
+                  <span>|</span>
+                  <span>Activities {activityCount}</span>
+                </div>
+                
+                {/* Right - Rating */}
+                <div className="flex items-center gap-1">
+                  <Star size={12} className="fill-current text-yellow-500" />
+                  <span className="text-xs font-medium">{place.rating}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
-    <div className="p-2 space-y-3">
-      {/* Welcome Banner */}
-      <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground">
+    <div className="space-y-4">
+      {/* Welcome Banner with Search */}
+      <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-none">
         <CardContent className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-lg font-bold mb-1">Good morning, Explorer!</h2>
               <p className="text-sm text-primary-foreground/80">Perfect weather for outdoor adventures</p>
@@ -62,97 +191,110 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               <p className="text-xs text-primary-foreground/80">{weather.condition}</p>
             </div>
           </div>
+          
+          {/* Search Bar */}
+          <div className="flex items-center gap-2">
+            <div className="flex-1 relative">
+              <MagnifyingGlass size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search for locations, features, designations..."
+                className="pl-9 bg-white/90 border-white/20 text-foreground placeholder:text-muted-foreground"
+                onClick={handleSearchClick}
+                readOnly
+              />
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSurpriseMe}
+              className="h-10 w-10 p-0 bg-white/10 hover:bg-white/20 text-primary-foreground"
+              title="Surprise me"
+            >
+              <Dice size={16} />
+            </Button>
+          </div>
         </CardContent>
       </Card>
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="h-16 flex flex-col gap-1">
-          <Sparkle size={20} />
-          <span className="text-xs">Surprise Me</span>
-        </Button>
-        <Button variant="outline" className="h-16 flex flex-col gap-1">
-          <Navigation size={20} />
-          <span className="text-xs">For You</span>
-        </Button>
-      </div>
-      {/* Personalized Recommendations */}
-      <section>
-        <div className="flex items-center justify-between mb-2">
+
+      {/* For You Section */}
+      <section className="px-2">
+        <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-semibold">For You</h3>
           <Button variant="ghost" size="sm" className="text-xs">
             View All
             <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {recommendations.slice(0, 5).map((place) => (
-            <div key={place.id} className="flex-shrink-0 w-64">
-              <PlaceCard 
-                place={place} 
-                showReason 
-                onSelect={onPlaceSelect}
-              />
-            </div>
+            <PlaceCard key={place.id} place={place} />
           ))}
         </div>
       </section>
 
       {/* Natural Feature Types */}
-      <section>
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">Natural Feature Types</h3>
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
-          {taxonomies.map((taxonomy) => (
-            <TaxonomyAvatarCard
-              key={taxonomy.id}
-              taxonomy={taxonomy}
-              onSelect={onTaxonomySelect || (() => {})}
-            />
-          ))}
+      <section className="bg-primary/10 py-4">
+        <div className="px-2">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-semibold">Natural Feature Types</h3>
+            <Button variant="ghost" size="sm" className="text-xs">
+              View All
+              <ArrowRight size={14} className="ml-1" />
+            </Button>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {taxonomies.map((taxonomy) => (
+              <TaxonomyAvatarCard
+                key={taxonomy.id}
+                taxonomy={taxonomy}
+                onSelect={onTaxonomySelect || (() => {})}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Nearby Highlights */}
-      <section>
-        <div className="flex items-center justify-between mb-2">
+      <section className="px-2">
+        <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-semibold">Nearby Highlights</h3>
           <Button variant="ghost" size="sm" className="text-xs">
             View All
             <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {nearbyPlaces.slice(0, 5).map((place) => (
-            <div key={place.id} className="flex-shrink-0 w-64">
-              <PlaceCard 
-                place={place} 
-                showDistance 
-                onSelect={onPlaceSelect}
-              />
-            </div>
+            <PlaceCard key={place.id} place={place} />
           ))}
         </div>
       </section>
 
       {/* Special Designated Places */}
-      <section>
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-base font-semibold">Special Designated Places</h3>
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 pr-4">
-          {designations.map((designation) => (
-            <DesignationAvatarCard
-              key={designation.id}
-              designation={designation}
-              onSelect={onDesignationSelect || (() => {})}
-            />
-          ))}
+      <section className="bg-primary/10 py-4">
+        <div className="px-2">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-semibold">Special Designated Places</h3>
+            <Button variant="ghost" size="sm" className="text-xs">
+              View All
+              <ArrowRight size={14} className="ml-1" />
+            </Button>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {designations.map((designation) => (
+              <DesignationAvatarCard
+                key={designation.id}
+                designation={designation}
+                onSelect={onDesignationSelect || (() => {})}
+              />
+            ))}
+          </div>
         </div>
       </section>
+
       {/* Editorial Collections */}
-      <section className="pb-4">
-        <h3 className="text-base font-semibold mb-2">Featured Collections</h3>
+      <section className="px-2 pb-4">
+        <h3 className="text-base font-semibold mb-3">Featured Collections</h3>
         <div className="space-y-2">
           <Card className="bg-gradient-to-r from-accent/20 to-accent/10 border-accent/20">
             <CardContent className="p-3">

@@ -10,19 +10,19 @@ interface DesignationAvatarCardProps {
 export default function DesignationAvatarCard({ designation, onSelect }: DesignationAvatarCardProps) {
   return (
     <Card 
-      className="cursor-pointer hover:bg-muted/50 transition-colors flex-shrink-0 w-28"
+      className="cursor-pointer hover:bg-muted/50 transition-colors flex-shrink-0 w-36"
       onClick={() => onSelect(designation)}
     >
-      <CardContent className="p-3 flex flex-col items-center text-center">
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+      <CardContent className="p-2 flex flex-col items-center text-center">
+        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-1.5">
           {designation.image ? (
             <img 
               src={designation.image} 
               alt={designation.name}
-              className="w-7 h-7 object-cover rounded-full"
+              className="w-6 h-6 object-cover rounded-full"
             />
           ) : (
-            <Shield size={18} className="text-primary" />
+            <Shield size={16} className="text-primary" />
           )}
         </div>
         <span 
