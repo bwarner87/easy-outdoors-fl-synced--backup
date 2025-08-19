@@ -82,7 +82,7 @@ export default function MapComponent({ center, zoom, markers = [], userLocation,
         onClick={() => setSelectedMarker(null)}
       >
         {/* Navigation Controls */}
-        <NavigationControl position="bottom-right" style={{ marginBottom: '20px', marginRight: '10px' }} />
+        <NavigationControl position="bottom-right" />
         
         {/* User location marker */}
         {userLocation && (
