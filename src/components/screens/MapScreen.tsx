@@ -411,13 +411,29 @@ export default function MapScreen({}: MapScreenProps) {
     placesWithDistance.forEach((place) => {
       const markerEl = document.createElement('div')
       markerEl.className = 'map-marker'
-      markerEl.innerHTML = `
-        <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
-          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                fill="#036939" stroke="white" stroke-width="2"/>
-          <circle cx="12" cy="9" r="2.5" fill="white"/>
-        </svg>
-      `
+      
+      // Create SVG element
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('width', '24')
+      svg.setAttribute('height', '24')
+      svg.setAttribute('viewBox', '0 0 24 24')
+      svg.style.cursor = 'pointer'
+      
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
+      path.setAttribute('fill', '#036939')
+      path.setAttribute('stroke', 'white')
+      path.setAttribute('stroke-width', '2')
+      
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+      circle.setAttribute('cx', '12')
+      circle.setAttribute('cy', '9')
+      circle.setAttribute('r', '2.5')
+      circle.setAttribute('fill', 'white')
+      
+      svg.appendChild(path)
+      svg.appendChild(circle)
+      markerEl.appendChild(svg)
 
       markerEl.addEventListener('click', (e) => {
         e.stopPropagation()
@@ -441,12 +457,31 @@ export default function MapScreen({}: MapScreenProps) {
           const poi = cluster.pois[0]
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          markerEl.innerHTML = `
-            <svg width="16" height="16" viewBox="0 0 16 16" style="cursor:pointer">
-              <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
-              <circle cx="8" cy="8" r="3" fill="white"/>
-            </svg>
-          `
+          
+          // Create SVG element
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('width', '16')
+          svg.setAttribute('height', '16')
+          svg.setAttribute('viewBox', '0 0 16 16')
+          svg.style.cursor = 'pointer'
+          
+          const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          circle1.setAttribute('cx', '8')
+          circle1.setAttribute('cy', '8')
+          circle1.setAttribute('r', '7')
+          circle1.setAttribute('fill', '#66C800')
+          circle1.setAttribute('stroke', 'white')
+          circle1.setAttribute('stroke-width', '2')
+          
+          const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          circle2.setAttribute('cx', '8')
+          circle2.setAttribute('cy', '8')
+          circle2.setAttribute('r', '3')
+          circle2.setAttribute('fill', 'white')
+          
+          svg.appendChild(circle1)
+          svg.appendChild(circle2)
+          markerEl.appendChild(svg)
 
           markerEl.addEventListener('click', (e) => {
             e.stopPropagation()
@@ -462,16 +497,33 @@ export default function MapScreen({}: MapScreenProps) {
           // Cluster marker
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          markerEl.innerHTML = `
-            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                    fill="#353535" stroke="white" stroke-width="2"/>
-              <text x="12" y="12" text-anchor="middle" fill="white" 
-                    font-family="Arial, sans-serif" font-weight="bold" font-size="7">
-                ${cluster.pois.length}
-              </text>
-            </svg>
-          `
+          
+          // Create SVG element
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('width', '24')
+          svg.setAttribute('height', '24')
+          svg.setAttribute('viewBox', '0 0 24 24')
+          svg.style.cursor = 'pointer'
+          
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+          path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
+          path.setAttribute('fill', '#353535')
+          path.setAttribute('stroke', 'white')
+          path.setAttribute('stroke-width', '2')
+          
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+          text.setAttribute('x', '12')
+          text.setAttribute('y', '12')
+          text.setAttribute('text-anchor', 'middle')
+          text.setAttribute('fill', 'white')
+          text.setAttribute('font-family', 'Arial, sans-serif')
+          text.setAttribute('font-weight', 'bold')
+          text.setAttribute('font-size', '7')
+          text.textContent = cluster.pois.length.toString()
+          
+          svg.appendChild(path)
+          svg.appendChild(text)
+          markerEl.appendChild(svg)
 
           markerEl.addEventListener('click', (e) => {
             e.stopPropagation()
@@ -490,12 +542,31 @@ export default function MapScreen({}: MapScreenProps) {
     // Add user location marker
     if (userLocation) {
       const userMarkerEl = document.createElement('div')
-      userMarkerEl.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 20 20" style="animation:pulse 2s infinite">
-          <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
-          <circle cx="10" cy="10" r="3" fill="white"/>
-        </svg>
-      `
+      
+      // Create SVG element
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('width', '20')
+      svg.setAttribute('height', '20')
+      svg.setAttribute('viewBox', '0 0 20 20')
+      svg.style.animation = 'pulse 2s infinite'
+      
+      const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+      circle1.setAttribute('cx', '10')
+      circle1.setAttribute('cy', '10')
+      circle1.setAttribute('r', '8')
+      circle1.setAttribute('fill', '#036939')
+      circle1.setAttribute('stroke', 'white')
+      circle1.setAttribute('stroke-width', '3')
+      
+      const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+      circle2.setAttribute('cx', '10')
+      circle2.setAttribute('cy', '10')
+      circle2.setAttribute('r', '3')
+      circle2.setAttribute('fill', 'white')
+      
+      svg.appendChild(circle1)
+      svg.appendChild(circle2)
+      userMarkerEl.appendChild(svg)
 
       const userMarker = new maplibregl.Marker(userMarkerEl)
         .setLngLat([userLocation[1], userLocation[0]])
@@ -518,13 +589,29 @@ export default function MapScreen({}: MapScreenProps) {
         placesWithDistance.forEach((place) => {
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          markerEl.innerHTML = `
-            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                    fill="#036939" stroke="white" stroke-width="2"/>
-              <circle cx="12" cy="9" r="2.5" fill="white"/>
-            </svg>
-          `
+          
+          // Create SVG element
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('width', '24')
+          svg.setAttribute('height', '24')
+          svg.setAttribute('viewBox', '0 0 24 24')
+          svg.style.cursor = 'pointer'
+          
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+          path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
+          path.setAttribute('fill', '#036939')
+          path.setAttribute('stroke', 'white')
+          path.setAttribute('stroke-width', '2')
+          
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          circle.setAttribute('cx', '12')
+          circle.setAttribute('cy', '9')
+          circle.setAttribute('r', '2.5')
+          circle.setAttribute('fill', 'white')
+          
+          svg.appendChild(path)
+          svg.appendChild(circle)
+          markerEl.appendChild(svg)
 
           markerEl.addEventListener('click', (e) => {
             e.stopPropagation()
@@ -547,12 +634,31 @@ export default function MapScreen({}: MapScreenProps) {
             const poi = cluster.pois[0]
             const markerEl = document.createElement('div')
             markerEl.className = 'map-marker'
-            markerEl.innerHTML = `
-              <svg width="16" height="16" viewBox="0 0 16 16" style="cursor:pointer">
-                <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
-                <circle cx="8" cy="8" r="3" fill="white"/>
-              </svg>
-            `
+            
+            // Create SVG element
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+            svg.setAttribute('width', '16')
+            svg.setAttribute('height', '16')
+            svg.setAttribute('viewBox', '0 0 16 16')
+            svg.style.cursor = 'pointer'
+            
+            const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+            circle1.setAttribute('cx', '8')
+            circle1.setAttribute('cy', '8')
+            circle1.setAttribute('r', '7')
+            circle1.setAttribute('fill', '#66C800')
+            circle1.setAttribute('stroke', 'white')
+            circle1.setAttribute('stroke-width', '2')
+            
+            const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+            circle2.setAttribute('cx', '8')
+            circle2.setAttribute('cy', '8')
+            circle2.setAttribute('r', '3')
+            circle2.setAttribute('fill', 'white')
+            
+            svg.appendChild(circle1)
+            svg.appendChild(circle2)
+            markerEl.appendChild(svg)
 
             markerEl.addEventListener('click', (e) => {
               e.stopPropagation()
@@ -568,16 +674,33 @@ export default function MapScreen({}: MapScreenProps) {
             // Cluster marker
             const markerEl = document.createElement('div')
             markerEl.className = 'map-marker'
-            markerEl.innerHTML = `
-              <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                      fill="#353535" stroke="white" stroke-width="2"/>
-                <text x="12" y="12" text-anchor="middle" fill="white" 
-                      font-family="Arial, sans-serif" font-weight="bold" font-size="7">
-                  ${cluster.pois.length}
-                </text>
-              </svg>
-            `
+            
+            // Create SVG element
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+            svg.setAttribute('width', '24')
+            svg.setAttribute('height', '24')
+            svg.setAttribute('viewBox', '0 0 24 24')
+            svg.style.cursor = 'pointer'
+            
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+            path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
+            path.setAttribute('fill', '#353535')
+            path.setAttribute('stroke', 'white')
+            path.setAttribute('stroke-width', '2')
+            
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+            text.setAttribute('x', '12')
+            text.setAttribute('y', '12')
+            text.setAttribute('text-anchor', 'middle')
+            text.setAttribute('fill', 'white')
+            text.setAttribute('font-family', 'Arial, sans-serif')
+            text.setAttribute('font-weight', 'bold')
+            text.setAttribute('font-size', '7')
+            text.textContent = cluster.pois.length.toString()
+            
+            svg.appendChild(path)
+            svg.appendChild(text)
+            markerEl.appendChild(svg)
 
             markerEl.addEventListener('click', (e) => {
               e.stopPropagation()
@@ -595,12 +718,31 @@ export default function MapScreen({}: MapScreenProps) {
         // Add user location marker
         if (userLocation) {
           const userMarkerEl = document.createElement('div')
-          userMarkerEl.innerHTML = `
-            <svg width="20" height="20" viewBox="0 0 20 20" style="animation:pulse 2s infinite">
-              <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
-              <circle cx="10" cy="10" r="3" fill="white"/>
-            </svg>
-          `
+          
+          // Create SVG element
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('width', '20')
+          svg.setAttribute('height', '20')
+          svg.setAttribute('viewBox', '0 0 20 20')
+          svg.style.animation = 'pulse 2s infinite'
+          
+          const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          circle1.setAttribute('cx', '10')
+          circle1.setAttribute('cy', '10')
+          circle1.setAttribute('r', '8')
+          circle1.setAttribute('fill', '#036939')
+          circle1.setAttribute('stroke', 'white')
+          circle1.setAttribute('stroke-width', '3')
+          
+          const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+          circle2.setAttribute('cx', '10')
+          circle2.setAttribute('cy', '10')
+          circle2.setAttribute('r', '3')
+          circle2.setAttribute('fill', 'white')
+          
+          svg.appendChild(circle1)
+          svg.appendChild(circle2)
+          userMarkerEl.appendChild(svg)
 
           const userMarker = new maplibregl.Marker(userMarkerEl)
             .setLngLat([userLocation[1], userLocation[0]])
@@ -778,10 +920,14 @@ export default function MapScreen({}: MapScreenProps) {
               </div>
               {userLocation && (
                 <div className="flex items-center gap-1">
-                  <svg width="16" height="16" viewBox="0 0 16 16" style="animation:pulse 2s infinite">
-                    <circle cx="8" cy="8" r="6.4" fill="#036939" stroke="white" stroke-width="2.4"/>
-                    <circle cx="8" cy="8" r="2.4" fill="white"/>
-                  </svg>
+                  <div className="w-4 h-4 flex items-center justify-center">
+                    <div 
+                      className="w-4 h-4 rounded-full bg-primary border-2 border-white relative"
+                      style={{ animation: 'pulse 2s infinite' }}
+                    >
+                      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white rounded-full"></div>
+                    </div>
+                  </div>
                   <span className="text-muted-foreground">My Location</span>
                 </div>
               )}
