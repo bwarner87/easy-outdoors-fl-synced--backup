@@ -275,9 +275,35 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         console.log('Search map container ref:', mapContainer.current)
         console.log('Search map container dimensions:', mapContainer.current?.clientWidth, mapContainer.current?.clientHeight)
         
+        // Ensure the container has dimensions before initializing
+        if (!mapContainer.current || mapContainer.current.offsetWidth === 0 || mapContainer.current.offsetHeight === 0) {
+          console.log('Search map container not ready, retrying...')
+          setTimeout(initializeMap, 100)
+          return
+        }
+        
         map.current = new maplibregl.Map({
           container: mapContainer.current!,
-          style: 'https://demotiles.maplibre.org/style.json',
+          style: {
+            version: 8,
+            sources: {
+              'raster-tiles': {
+                type: 'raster',
+                tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+                tileSize: 256,
+                attribution: '© OpenStreetMap contributors'
+              }
+            },
+            layers: [
+              {
+                id: 'simple-tiles',
+                type: 'raster',
+                source: 'raster-tiles',
+                minzoom: 0,
+                maxzoom: 22
+              }
+            ]
+          },
           center: [-82.3248, 29.6516],
           zoom: 9,
           attributionControl: false
@@ -347,7 +373,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     if (userLocation) {
       const userMarkerEl = document.createElement('div')
       userMarkerEl.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 20 20" style="animation: pulse 2s infinite;">
+        <svg width="20" height="20" viewBox="0 0 20 20" style="animation:pulse 2s infinite">
           <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
           <circle cx="10" cy="10" r="3" fill="white"/>
         </svg>
@@ -365,7 +391,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
       const markerEl = document.createElement('div')
       markerEl.className = 'map-marker'
       markerEl.innerHTML = `
-        <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+        <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
           <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
                 fill="#036939" stroke="white" stroke-width="2"/>
           <circle cx="12" cy="9" r="2.5" fill="white"/>
@@ -394,7 +420,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         const markerEl = document.createElement('div')
         markerEl.className = 'map-marker'
         markerEl.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 16 16" style="cursor: pointer;">
+          <svg width="16" height="16" viewBox="0 0 16 16" style="cursor:pointer">
             <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
             <circle cx="8" cy="8" r="3" fill="white"/>
           </svg>
@@ -415,7 +441,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         const markerEl = document.createElement('div')
         markerEl.className = 'map-marker'
         markerEl.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+          <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
                   fill="#353535" stroke="white" stroke-width="2"/>
             <text x="12" y="12" text-anchor="middle" fill="white" 
@@ -451,7 +477,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
       if (userLocation) {
         const userMarkerEl = document.createElement('div')
         userMarkerEl.innerHTML = `
-          <svg width="20" height="20" viewBox="0 0 20 20" style="animation: pulse 2s infinite;">
+          <svg width="20" height="20" viewBox="0 0 20 20" style="animation:pulse 2s infinite">
             <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
             <circle cx="10" cy="10" r="3" fill="white"/>
           </svg>
@@ -469,7 +495,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         const markerEl = document.createElement('div')
         markerEl.className = 'map-marker'
         markerEl.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+          <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
                   fill="#036939" stroke="white" stroke-width="2"/>
             <circle cx="12" cy="9" r="2.5" fill="white"/>
@@ -498,7 +524,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
           markerEl.innerHTML = `
-            <svg width="16" height="16" viewBox="0 0 16 16" style="cursor: pointer;">
+            <svg width="16" height="16" viewBox="0 0 16 16" style="cursor:pointer">
               <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
               <circle cx="8" cy="8" r="3" fill="white"/>
             </svg>
@@ -519,7 +545,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
           markerEl.innerHTML = `
-            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor:pointer">
               <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
                     fill="#353535" stroke="white" stroke-width="2"/>
               <text x="12" y="12" text-anchor="middle" fill="white" 
