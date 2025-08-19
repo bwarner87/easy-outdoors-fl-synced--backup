@@ -414,12 +414,12 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         // Cluster marker
         const markerEl = document.createElement('div')
         markerEl.className = 'map-marker'
-        const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
         markerEl.innerHTML = `
-          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
-            <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
-            <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
-                  font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+          <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                  fill="#353535" stroke="white" stroke-width="2"/>
+            <text x="12" y="12" text-anchor="middle" fill="white" 
+                  font-family="Arial, sans-serif" font-weight="bold" font-size="7">
               ${cluster.pois.length}
             </text>
           </svg>
@@ -518,12 +518,12 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           // Cluster marker
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
           markerEl.innerHTML = `
-            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
-              <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
-              <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
-                    font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                    fill="#353535" stroke="white" stroke-width="2"/>
+              <text x="12" y="12" text-anchor="middle" fill="white" 
+                    font-family="Arial, sans-serif" font-weight="bold" font-size="7">
                 ${cluster.pois.length}
               </text>
             </svg>

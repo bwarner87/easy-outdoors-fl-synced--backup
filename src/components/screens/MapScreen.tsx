@@ -436,12 +436,12 @@ export default function MapScreen({}: MapScreenProps) {
           // Cluster marker
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
           markerEl.innerHTML = `
-            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
-              <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
-              <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
-                    font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                    fill="#353535" stroke="white" stroke-width="2"/>
+              <text x="12" y="12" text-anchor="middle" fill="white" 
+                    font-family="Arial, sans-serif" font-weight="bold" font-size="7">
                 ${cluster.pois.length}
               </text>
             </svg>
@@ -542,12 +542,12 @@ export default function MapScreen({}: MapScreenProps) {
             // Cluster marker
             const markerEl = document.createElement('div')
             markerEl.className = 'map-marker'
-            const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
             markerEl.innerHTML = `
-              <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
-                <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
-                <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
-                      font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+              <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                      fill="#353535" stroke="white" stroke-width="2"/>
+                <text x="12" y="12" text-anchor="middle" fill="white" 
+                      font-family="Arial, sans-serif" font-weight="bold" font-size="7">
                   ${cluster.pois.length}
                 </text>
               </svg>
@@ -722,9 +722,9 @@ export default function MapScreen({}: MapScreenProps) {
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-1">
                 <svg width="16" height="16" viewBox="0 0 16 16">
-                  <path d="M8 1C6 1 4 2.5 4 4.5c0 2.5 4 7.5 4 7.5s4-5 4-7.5C12 2.5 10 1 8 1z" 
-                        fill="#036939" stroke="white" stroke-width="1"/>
-                  <circle cx="8" cy="4.5" r="1.5" fill="white"/>
+                  <path d="M8 1.33C6.27 1.33 3.33 2.87 3.33 6c0 3.5 4.67 8.67 4.67 8.67s4.67-5.17 4.67-8.67c0-3.13-2.94-4.67-4.67-4.67z" 
+                        fill="#036939" stroke="white" stroke-width="1.33"/>
+                  <circle cx="8" cy="6" r="1.67" fill="white"/>
                 </svg>
                 <span className="font-medium">{placesWithDistance.length}</span>
                 <span className="text-muted-foreground">Places</span>
@@ -739,11 +739,22 @@ export default function MapScreen({}: MapScreenProps) {
                   <span className="text-muted-foreground">POIs</span>
                 </div>
               )}
+              <div className="flex items-center gap-1">
+                <svg width="16" height="16" viewBox="0 0 16 16">
+                  <path d="M8 1.33C6.27 1.33 3.33 2.87 3.33 6c0 3.5 4.67 8.67 4.67 8.67s4.67-5.17 4.67-8.67c0-3.13-2.94-4.67-4.67-4.67z" 
+                        fill="#353535" stroke="white" stroke-width="1.33"/>
+                  <text x="8" y="7" text-anchor="middle" fill="white" 
+                        font-family="Arial, sans-serif" font-weight="bold" font-size="4.5">
+                    2+
+                  </text>
+                </svg>
+                <span className="text-muted-foreground">Clusters</span>
+              </div>
               {userLocation && (
                 <div className="flex items-center gap-1">
-                  <svg width="16" height="16" viewBox="0 0 16 16">
-                    <circle cx="8" cy="8" r="7" fill="#036939" stroke="white" stroke-width="2"/>
-                    <circle cx="8" cy="8" r="3" fill="white"/>
+                  <svg width="16" height="16" viewBox="0 0 16 16" style="animation: pulse 2s infinite;">
+                    <circle cx="8" cy="8" r="6.4" fill="#036939" stroke="white" stroke-width="2.4"/>
+                    <circle cx="8" cy="8" r="2.4" fill="white"/>
                   </svg>
                   <span className="text-muted-foreground">My Location</span>
                 </div>
