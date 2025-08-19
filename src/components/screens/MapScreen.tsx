@@ -11,7 +11,8 @@ import {
   Star,
   Navigation as DirectionsIcon,
   X,
-  TreeEvergreen
+  TreeEvergreen,
+  Circle
 } from '@phosphor-icons/react'
 import { samplePlaces, getAllPOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
@@ -222,9 +223,19 @@ export default function MapScreen({}: MapScreenProps) {
             bounds.extend([poi.lon, poi.lat])
           })
           
+          // Calculate appropriate zoom level based on number of POIs
+          let targetZoom = 15
+          if (cluster.pois.length <= 3) {
+            targetZoom = 16
+          } else if (cluster.pois.length <= 5) {
+            targetZoom = 15
+          } else {
+            targetZoom = 14
+          }
+          
           map.current.fitBounds(bounds, { 
-            padding: 50,
-            maxZoom: 15
+            padding: 80,
+            maxZoom: targetZoom
           })
           
           if (popup.current) {
@@ -295,6 +306,10 @@ export default function MapScreen({}: MapScreenProps) {
     // Add a small delay to ensure the container has proper dimensions
     const initializeMap = () => {
       try {
+        console.log('Container ref:', mapContainer.current)
+        console.log('Container client dimensions:', mapContainer.current?.clientWidth, mapContainer.current?.clientHeight)
+        console.log('Container offset dimensions:', mapContainer.current?.offsetWidth, mapContainer.current?.offsetHeight)
+        
         map.current = new maplibregl.Map({
           container: mapContainer.current!,
           style: 'https://demotiles.maplibre.org/style.json',
@@ -312,6 +327,7 @@ export default function MapScreen({}: MapScreenProps) {
           setMapLoaded(true)
           // Trigger resize to ensure map renders properly
           if (map.current) {
+            console.log('Triggering map resize')
             map.current.resize()
           }
         })
@@ -337,7 +353,7 @@ export default function MapScreen({}: MapScreenProps) {
     }
 
     // Delay initialization to ensure container has proper size
-    const timeoutId = setTimeout(initializeMap, 100)
+    const timeoutId = setTimeout(initializeMap, 200)
 
     return () => {
       clearTimeout(timeoutId)
@@ -370,27 +386,11 @@ export default function MapScreen({}: MapScreenProps) {
       const markerEl = document.createElement('div')
       markerEl.className = 'map-marker'
       markerEl.innerHTML = `
-        <div style="
-          width: 25px;
-          height: 41px;
-          background: #3374FF;
-          border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          position: relative;
-        ">
-          <div style="
-            width: 8px;
-            height: 8px;
-            background: white;
-            border-radius: 50%;
-            margin-top: -8px;
-          "></div>
-        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                fill="#036939" stroke="white" stroke-width="2"/>
+          <circle cx="12" cy="9" r="2.5" fill="white"/>
+        </svg>
       `
 
       markerEl.addEventListener('click', (e) => {
@@ -416,27 +416,10 @@ export default function MapScreen({}: MapScreenProps) {
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
           markerEl.innerHTML = `
-            <div style="
-              width: 16px;
-              height: 16px;
-              background: #66C800;
-              border: 2px solid white;
-              border-radius: 50%;
-              box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-              cursor: pointer;
-              position: relative;
-            ">
-              <div style="
-                width: 6px;
-                height: 6px;
-                background: white;
-                border-radius: 50%;
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-              "></div>
-            </div>
+            <svg width="16" height="16" viewBox="0 0 16 16" style="cursor: pointer;">
+              <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
+              <circle cx="8" cy="8" r="3" fill="white"/>
+            </svg>
           `
 
           markerEl.addEventListener('click', (e) => {
@@ -453,26 +436,15 @@ export default function MapScreen({}: MapScreenProps) {
           // Cluster marker
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
-          const size = Math.min(40, Math.max(20, 16 + cluster.pois.length * 2))
+          const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
           markerEl.innerHTML = `
-            <div style="
-              width: ${size}px;
-              height: ${size}px;
-              background: #66C800;
-              border: 3px solid white;
-              border-radius: 50%;
-              box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-              cursor: pointer;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-weight: bold;
-              font-size: ${Math.max(10, size * 0.3)}px;
-              color: white;
-              position: relative;
-            ">
-              ${cluster.pois.length}
-            </div>
+            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
+              <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
+              <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
+                    font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+                ${cluster.pois.length}
+              </text>
+            </svg>
           `
 
           markerEl.addEventListener('click', (e) => {
@@ -493,15 +465,10 @@ export default function MapScreen({}: MapScreenProps) {
     if (userLocation) {
       const userMarkerEl = document.createElement('div')
       userMarkerEl.innerHTML = `
-        <div style="
-          width: 20px;
-          height: 20px;
-          background: #036939;
-          border: 3px solid white;
-          border-radius: 50%;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-          animation: pulse 2s infinite;
-        "></div>
+        <svg width="20" height="20" viewBox="0 0 20 20" style="animation: pulse 2s infinite;">
+          <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
+          <circle cx="10" cy="10" r="3" fill="white"/>
+        </svg>
       `
 
       const userMarker = new maplibregl.Marker(userMarkerEl)
@@ -526,27 +493,11 @@ export default function MapScreen({}: MapScreenProps) {
           const markerEl = document.createElement('div')
           markerEl.className = 'map-marker'
           markerEl.innerHTML = `
-            <div style="
-              width: 25px;
-              height: 41px;
-              background: #3374FF;
-              border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-              border: 2px solid white;
-              box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-              cursor: pointer;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              position: relative;
-            ">
-              <div style="
-                width: 8px;
-                height: 8px;
-                background: white;
-                border-radius: 50%;
-                margin-top: -8px;
-              "></div>
-            </div>
+            <svg width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer;">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                    fill="#036939" stroke="white" stroke-width="2"/>
+              <circle cx="12" cy="9" r="2.5" fill="white"/>
+            </svg>
           `
 
           markerEl.addEventListener('click', (e) => {
@@ -571,27 +522,10 @@ export default function MapScreen({}: MapScreenProps) {
             const markerEl = document.createElement('div')
             markerEl.className = 'map-marker'
             markerEl.innerHTML = `
-              <div style="
-                width: 16px;
-                height: 16px;
-                background: #66C800;
-                border: 2px solid white;
-                border-radius: 50%;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-                cursor: pointer;
-                position: relative;
-              ">
-                <div style="
-                  width: 6px;
-                  height: 6px;
-                  background: white;
-                  border-radius: 50%;
-                  position: absolute;
-                  top: 50%;
-                  left: 50%;
-                  transform: translate(-50%, -50%);
-                "></div>
-              </div>
+              <svg width="16" height="16" viewBox="0 0 16 16" style="cursor: pointer;">
+                <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
+                <circle cx="8" cy="8" r="3" fill="white"/>
+              </svg>
             `
 
             markerEl.addEventListener('click', (e) => {
@@ -608,26 +542,15 @@ export default function MapScreen({}: MapScreenProps) {
             // Cluster marker
             const markerEl = document.createElement('div')
             markerEl.className = 'map-marker'
-            const size = Math.min(40, Math.max(20, 16 + cluster.pois.length * 2))
+            const size = Math.min(40, Math.max(24, 20 + cluster.pois.length * 2))
             markerEl.innerHTML = `
-              <div style="
-                width: ${size}px;
-                height: ${size}px;
-                background: #66C800;
-                border: 3px solid white;
-                border-radius: 50%;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: bold;
-                font-size: ${Math.max(10, size * 0.3)}px;
-                color: white;
-                position: relative;
-              ">
-                ${cluster.pois.length}
-              </div>
+              <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor: pointer;">
+                <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 2}" fill="#353535" stroke="white" stroke-width="3"/>
+                <text x="${size/2}" y="${size/2 + 4}" text-anchor="middle" fill="white" 
+                      font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.max(10, size * 0.35)}">
+                  ${cluster.pois.length}
+                </text>
+              </svg>
             `
 
             markerEl.addEventListener('click', (e) => {
@@ -647,15 +570,10 @@ export default function MapScreen({}: MapScreenProps) {
         if (userLocation) {
           const userMarkerEl = document.createElement('div')
           userMarkerEl.innerHTML = `
-            <div style="
-              width: 20px;
-              height: 20px;
-              background: #036939;
-              border: 3px solid white;
-              border-radius: 50%;
-              box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-              animation: pulse 2s infinite;
-            "></div>
+            <svg width="20" height="20" viewBox="0 0 20 20" style="animation: pulse 2s infinite;">
+              <circle cx="10" cy="10" r="8" fill="#036939" stroke="white" stroke-width="3"/>
+              <circle cx="10" cy="10" r="3" fill="white"/>
+            </svg>
           `
 
           const userMarker = new maplibregl.Marker(userMarkerEl)
@@ -740,7 +658,8 @@ export default function MapScreen({}: MapScreenProps) {
         <>
           <div 
             ref={mapContainer} 
-            className="map-container"
+            className="map-container w-full h-full absolute inset-0"
+            style={{ minHeight: '400px', height: '100%', width: '100%' }}
           />
           {!mapLoaded && (
             <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
@@ -802,15 +721,31 @@ export default function MapScreen({}: MapScreenProps) {
           <CardContent className="p-3">
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-1">
-                <MapPin size={16} className="text-primary" />
+                <svg width="16" height="16" viewBox="0 0 16 16">
+                  <path d="M8 1C6 1 4 2.5 4 4.5c0 2.5 4 7.5 4 7.5s4-5 4-7.5C12 2.5 10 1 8 1z" 
+                        fill="#036939" stroke="white" stroke-width="1"/>
+                  <circle cx="8" cy="4.5" r="1.5" fill="white"/>
+                </svg>
                 <span className="font-medium">{placesWithDistance.length}</span>
                 <span className="text-muted-foreground">Places</span>
               </div>
               {showPOIs && (
                 <div className="flex items-center gap-1">
-                  <TreeEvergreen size={16} className="text-secondary" />
+                  <svg width="16" height="16" viewBox="0 0 16 16">
+                    <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" stroke-width="2"/>
+                    <circle cx="8" cy="8" r="3" fill="white"/>
+                  </svg>
                   <span className="font-medium">{poisWithDistance.length}</span>
                   <span className="text-muted-foreground">POIs</span>
+                </div>
+              )}
+              {userLocation && (
+                <div className="flex items-center gap-1">
+                  <svg width="16" height="16" viewBox="0 0 16 16">
+                    <circle cx="8" cy="8" r="7" fill="#036939" stroke="white" stroke-width="2"/>
+                    <circle cx="8" cy="8" r="3" fill="white"/>
+                  </svg>
+                  <span className="text-muted-foreground">My Location</span>
                 </div>
               )}
               {nearestPlace && (

@@ -25,6 +25,12 @@
   height: 100%;
   width: 100%;
   min-height: 400px;
+  position: relative;
+}
+
+.map-container .maplibregl-map {
+  height: 100% !important;
+  width: 100% !important;
 }
 
 /* Ensure MapLibre container gets proper dimensions */
