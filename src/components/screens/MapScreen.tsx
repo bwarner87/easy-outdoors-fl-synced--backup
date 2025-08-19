@@ -289,41 +289,58 @@ export default function MapScreen({}: MapScreenProps) {
   useEffect(() => {
     if (!mapContainer.current || map.current) return
 
-    try {
-      map.current = new maplibregl.Map({
-        container: mapContainer.current,
-        style: 'https://demotiles.maplibre.org/style.json',
-        center: [-81.5158, 27.6648],
-        zoom: 8,
-        attributionControl: false
-      })
+    console.log('Initializing map container:', mapContainer.current)
+    console.log('Container dimensions:', mapContainer.current.offsetWidth, mapContainer.current.offsetHeight)
 
-      map.current.addControl(new maplibregl.NavigationControl(), 'bottom-right')
+    // Add a small delay to ensure the container has proper dimensions
+    const initializeMap = () => {
+      try {
+        map.current = new maplibregl.Map({
+          container: mapContainer.current!,
+          style: 'https://demotiles.maplibre.org/style.json',
+          center: [-81.5158, 27.6648],
+          zoom: 8,
+          attributionControl: false
+        })
 
-      map.current.on('load', () => {
-        setMapLoaded(true)
-      })
+        console.log('Map instance created:', map.current)
 
-      map.current.on('error', (error) => {
-        console.error('Map error:', error)
-        setMapError('Failed to load map')
-      })
+        map.current.addControl(new maplibregl.NavigationControl(), 'bottom-right')
 
-      map.current.on('click', () => {
-        if (popup.current) {
-          popup.current.remove()
-          popup.current = null
-        }
-        setSelectedPlace(null)
-        setSelectedPOI(null)
-      })
+        map.current.on('load', () => {
+          console.log('Map loaded successfully')
+          setMapLoaded(true)
+          // Trigger resize to ensure map renders properly
+          if (map.current) {
+            map.current.resize()
+          }
+        })
 
-    } catch (error) {
-      console.error('Map initialization error:', error)
-      setMapError('Failed to initialize map')
+        map.current.on('error', (error) => {
+          console.error('Map error:', error)
+          setMapError('Failed to load map')
+        })
+
+        map.current.on('click', () => {
+          if (popup.current) {
+            popup.current.remove()
+            popup.current = null
+          }
+          setSelectedPlace(null)
+          setSelectedPOI(null)
+        })
+
+      } catch (error) {
+        console.error('Map initialization error:', error)
+        setMapError('Failed to initialize map')
+      }
     }
 
+    // Delay initialization to ensure container has proper size
+    const timeoutId = setTimeout(initializeMap, 100)
+
     return () => {
+      clearTimeout(timeoutId)
       if (popup.current) {
         popup.current.remove()
         popup.current = null
@@ -720,10 +737,20 @@ export default function MapScreen({}: MapScreenProps) {
           </div>
         </div>
       ) : (
-        <div 
-          ref={mapContainer} 
-          style={{ width: '100%', height: '100%' }}
-        />
+        <>
+          <div 
+            ref={mapContainer} 
+            className="map-container"
+          />
+          {!mapLoaded && (
+            <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
+                <p className="text-sm text-muted-foreground">Loading map...</p>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Map Controls */}

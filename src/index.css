@@ -17,6 +17,21 @@
 /* MapLibre GL styles */
 .maplibregl-map {
   font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.map-container {
+  height: 100%;
+  width: 100%;
+  min-height: 400px;
+}
+
+/* Ensure MapLibre container gets proper dimensions */
+.maplibregl-canvas-container,
+.maplibregl-canvas {
+  height: 100% !important;
+  width: 100% !important;
 }
 
 .maplibregl-popup-content {
