@@ -23,6 +23,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const popup = useRef<maplibregl.Popup | null>(null)
+  const markersRef = useRef<maplibregl.Marker[]>([])
   const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
   
@@ -50,10 +51,156 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
   })) : poisToShow
 
+  // Clustering configuration
+  const CLUSTER_RADIUS = 50 // pixels
+  const MIN_CLUSTER_SIZE = 2
+
+  // Helper function to calculate distance between two points in pixels
+  const getPixelDistance = (point1: maplibregl.LngLat, point2: maplibregl.LngLat): number => {
+    if (!map.current) return 0
+    const p1 = map.current.project(point1)
+    const p2 = map.current.project(point2)
+    return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2))
+  }
+
+  // Function to cluster POIs based on current zoom level
+  const clusterPOIs = (pois: typeof poisWithDistance): Array<{
+    type: 'cluster' | 'poi'
+    pois: typeof poisWithDistance
+    center: { lat: number, lon: number }
+    id: string
+  }> => {
+    if (!map.current) return []
+    
+    const zoom = map.current.getZoom()
+    if (zoom >= 12) {
+      // At high zoom, show individual POIs
+      return pois.map(poi => ({
+        type: 'poi' as const,
+        pois: [poi],
+        center: { lat: poi.lat, lon: poi.lon },
+        id: poi.id
+      }))
+    }
+
+    const clusters: Array<{
+      type: 'cluster'
+      pois: typeof poisWithDistance
+      center: { lat: number, lon: number }
+      id: string
+    }> = []
+    const unclustered = [...pois]
+
+    while (unclustered.length > 0) {
+      const current = unclustered.shift()!
+      const currentPoint = new maplibregl.LngLat(current.lon, current.lat)
+      const cluster = [current]
+      
+      // Find nearby POIs to cluster
+      for (let i = unclustered.length - 1; i >= 0; i--) {
+        const other = unclustered[i]
+        const otherPoint = new maplibregl.LngLat(other.lon, other.lat)
+        
+        if (getPixelDistance(currentPoint, otherPoint) < CLUSTER_RADIUS) {
+          cluster.push(other)
+          unclustered.splice(i, 1)
+        }
+      }
+
+      if (cluster.length >= MIN_CLUSTER_SIZE) {
+        // Create cluster
+        const centerLat = cluster.reduce((sum, poi) => sum + poi.lat, 0) / cluster.length
+        const centerLon = cluster.reduce((sum, poi) => sum + poi.lon, 0) / cluster.length
+        
+        clusters.push({
+          type: 'cluster',
+          pois: cluster,
+          center: { lat: centerLat, lon: centerLon },
+          id: `cluster-${cluster.map(p => p.id).join('-')}`
+        })
+      } else {
+        // Single POI
+        clusters.push({
+          type: 'cluster',
+          pois: cluster,
+          center: { lat: current.lat, lon: current.lon },
+          id: current.id
+        })
+      }
+    }
+
+    return clusters
+  }
+
   const handleGetDirections = (item: Place | POI) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lon}`
     window.open(url, '_blank')
   }
+
+  // Function to show cluster popup
+  const showClusterPopup = useCallback((cluster: { pois: typeof poisWithDistance, center: { lat: number, lon: number } }) => {
+    if (!map.current) return
+
+    // Close existing popup
+    if (popup.current) {
+      popup.current.remove()
+    }
+
+    const poisList = cluster.pois.map(poi => {
+      const taxonomyBadges = poi.taxonomies.map(taxonomyId => {
+        const taxonomy = getTaxonomyById(taxonomyId)
+        return taxonomy ? taxonomy.name : ''
+      }).filter(Boolean).join(', ')
+
+      return `
+        <div class="border-b border-gray-100 pb-2 mb-2 last:border-b-0 last:pb-0 last:mb-0">
+          <h4 class="font-medium text-sm">${poi.name}</h4>
+          <p class="text-xs text-gray-600 mb-1">${taxonomyBadges}</p>
+          <p class="text-xs text-gray-500 line-clamp-1">${poi.description}</p>
+        </div>
+      `
+    }).join('')
+
+    const popupContent = document.createElement('div')
+    popupContent.className = 'p-3 min-w-72 max-h-60 overflow-y-auto'
+    popupContent.innerHTML = `
+      <h3 class="font-semibold text-sm mb-3">${cluster.pois.length} Points of Interest</h3>
+      <div class="space-y-2 mb-3">
+        ${poisList}
+      </div>
+      <button class="zoom-to-cluster-btn inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-8 px-3 text-xs w-full">
+        Zoom to View All
+      </button>
+    `
+
+    // Add event listener for zoom button
+    const zoomBtn = popupContent.querySelector('.zoom-to-cluster-btn')
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', () => {
+        if (map.current) {
+          // Calculate bounds for all POIs in cluster
+          const bounds = new maplibregl.LngLatBounds()
+          cluster.pois.forEach(poi => {
+            bounds.extend([poi.lon, poi.lat])
+          })
+          
+          map.current.fitBounds(bounds, { 
+            padding: 50,
+            maxZoom: 15
+          })
+          
+          if (popup.current) {
+            popup.current.remove()
+          }
+        }
+      })
+    }
+
+    popup.current = new maplibregl.Popup({ closeOnClick: true })
+      .setLngLat([cluster.center.lon, cluster.center.lat])
+      .setDOMContent(popupContent)
+      .addTo(map.current)
+  }, [])
 
   // Function to show item popup
   const showItemPopup = useCallback((item: Place | POI) => {
@@ -144,6 +291,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         popup.current.remove()
         popup.current = null
       }
+      clearMarkers()
       if (map.current) {
         map.current.remove()
         map.current = null
@@ -151,13 +299,17 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     }
   }, [])
 
+  // Clear existing markers function
+  const clearMarkers = () => {
+    markersRef.current.forEach(marker => marker.remove())
+    markersRef.current = []
+  }
+
   // Add markers when map is loaded
   useEffect(() => {
     if (!map.current || !mapLoaded) return
 
-    // Clear existing markers
-    const existingMarkers = document.querySelectorAll('.maplibregl-marker')
-    existingMarkers.forEach(marker => marker.remove())
+    clearMarkers()
 
     // Add user location marker
     if (userLocation) {
@@ -174,9 +326,11 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         "></div>
       `
 
-      new maplibregl.Marker(userMarkerEl)
+      const userMarker = new maplibregl.Marker(userMarkerEl)
         .setLngLat([userLocation[1], userLocation[0]])
         .addTo(map.current)
+      
+      markersRef.current.push(userMarker)
     }
 
     // Add place markers
@@ -212,49 +366,257 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
         showItemPopup(place)
       })
 
-      new maplibregl.Marker(markerEl)
+      const marker = new maplibregl.Marker(markerEl)
         .setLngLat([place.lon, place.lat])
         .addTo(map.current!)
+      
+      markersRef.current.push(marker)
     })
 
-    // Add POI markers
-    poisWithDistance.forEach((poi) => {
-      const markerEl = document.createElement('div')
-      markerEl.className = 'map-marker'
-      markerEl.innerHTML = `
-        <div style="
-          width: 16px;
-          height: 16px;
-          background: #66C800;
-          border: 2px solid white;
-          border-radius: 50%;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-          cursor: pointer;
-          position: relative;
-        ">
+    // Add POI markers or clusters
+    const clusters = clusterPOIs(poisWithDistance)
+    
+    clusters.forEach((cluster) => {
+      if (cluster.pois.length === 1) {
+        // Single POI
+        const poi = cluster.pois[0]
+        const markerEl = document.createElement('div')
+        markerEl.className = 'map-marker'
+        markerEl.innerHTML = `
           <div style="
-            width: 6px;
-            height: 6px;
-            background: white;
+            width: 16px;
+            height: 16px;
+            background: #66C800;
+            border: 2px solid white;
             border-radius: 50%;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-          "></div>
-        </div>
-      `
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+            position: relative;
+          ">
+            <div style="
+              width: 6px;
+              height: 6px;
+              background: white;
+              border-radius: 50%;
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+            "></div>
+          </div>
+        `
 
-      markerEl.addEventListener('click', (e) => {
-        e.stopPropagation()
-        showItemPopup(poi)
+        markerEl.addEventListener('click', (e) => {
+          e.stopPropagation()
+          showItemPopup(poi)
+        })
+
+        const marker = new maplibregl.Marker(markerEl)
+          .setLngLat([poi.lon, poi.lat])
+          .addTo(map.current!)
+        
+        markersRef.current.push(marker)
+      } else {
+        // Cluster marker
+        const markerEl = document.createElement('div')
+        markerEl.className = 'map-marker'
+        const size = Math.min(40, Math.max(20, 16 + cluster.pois.length * 2))
+        markerEl.innerHTML = `
+          <div style="
+            width: ${size}px;
+            height: ${size}px;
+            background: #66C800;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: ${Math.max(10, size * 0.3)}px;
+            color: white;
+            position: relative;
+          ">
+            ${cluster.pois.length}
+          </div>
+        `
+
+        markerEl.addEventListener('click', (e) => {
+          e.stopPropagation()
+          showClusterPopup(cluster)
+        })
+
+        const marker = new maplibregl.Marker(markerEl)
+          .setLngLat([cluster.center.lon, cluster.center.lat])
+          .addTo(map.current!)
+        
+        markersRef.current.push(marker)
+      }
+    })
+  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup, showClusterPopup])
+
+  // Re-cluster on zoom change
+  useEffect(() => {
+    if (!map.current || !mapLoaded) return
+
+    const handleZoomEnd = () => {
+      // Re-render markers when zoom changes to update clustering
+      clearMarkers()
+      
+      // Add user location marker
+      if (userLocation) {
+        const userMarkerEl = document.createElement('div')
+        userMarkerEl.innerHTML = `
+          <div style="
+            width: 20px;
+            height: 20px;
+            background: #036939;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+          "></div>
+        `
+
+        const userMarker = new maplibregl.Marker(userMarkerEl)
+          .setLngLat([userLocation[1], userLocation[0]])
+          .addTo(map.current)
+        
+        markersRef.current.push(userMarker)
+      }
+
+      // Re-add place markers
+      placesWithDistance.forEach((place) => {
+        const markerEl = document.createElement('div')
+        markerEl.className = 'map-marker'
+        markerEl.innerHTML = `
+          <div style="
+            width: 25px;
+            height: 41px;
+            background: #3374FF;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+          ">
+            <div style="
+              width: 8px;
+              height: 8px;
+              background: white;
+              border-radius: 50%;
+              margin-top: -8px;
+            "></div>
+          </div>
+        `
+
+        markerEl.addEventListener('click', (e) => {
+          e.stopPropagation()
+          showItemPopup(place)
+        })
+
+        const marker = new maplibregl.Marker(markerEl)
+          .setLngLat([place.lon, place.lat])
+          .addTo(map.current!)
+        
+        markersRef.current.push(marker)
       })
 
-      new maplibregl.Marker(markerEl)
-        .setLngLat([poi.lon, poi.lat])
-        .addTo(map.current!)
-    })
-  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup])
+      // Re-add POI clusters
+      const clusters = clusterPOIs(poisWithDistance)
+      
+      clusters.forEach((cluster) => {
+        if (cluster.pois.length === 1) {
+          // Single POI
+          const poi = cluster.pois[0]
+          const markerEl = document.createElement('div')
+          markerEl.className = 'map-marker'
+          markerEl.innerHTML = `
+            <div style="
+              width: 16px;
+              height: 16px;
+              background: #66C800;
+              border: 2px solid white;
+              border-radius: 50%;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+              cursor: pointer;
+              position: relative;
+            ">
+              <div style="
+                width: 6px;
+                height: 6px;
+                background: white;
+                border-radius: 50%;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+              "></div>
+            </div>
+          `
+
+          markerEl.addEventListener('click', (e) => {
+            e.stopPropagation()
+            showItemPopup(poi)
+          })
+
+          const marker = new maplibregl.Marker(markerEl)
+            .setLngLat([poi.lon, poi.lat])
+            .addTo(map.current!)
+          
+          markersRef.current.push(marker)
+        } else {
+          // Cluster marker
+          const markerEl = document.createElement('div')
+          markerEl.className = 'map-marker'
+          const size = Math.min(40, Math.max(20, 16 + cluster.pois.length * 2))
+          markerEl.innerHTML = `
+            <div style="
+              width: ${size}px;
+              height: ${size}px;
+              background: #66C800;
+              border: 3px solid white;
+              border-radius: 50%;
+              box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: bold;
+              font-size: ${Math.max(10, size * 0.3)}px;
+              color: white;
+              position: relative;
+            ">
+              ${cluster.pois.length}
+            </div>
+          `
+
+          markerEl.addEventListener('click', (e) => {
+            e.stopPropagation()
+            showClusterPopup(cluster)
+          })
+
+          const marker = new maplibregl.Marker(markerEl)
+            .setLngLat([cluster.center.lon, cluster.center.lat])
+            .addTo(map.current!)
+          
+          markersRef.current.push(marker)
+        }
+      })
+    }
+
+    map.current.on('zoomend', handleZoomEnd)
+
+    return () => {
+      if (map.current) {
+        map.current.off('zoomend', handleZoomEnd)
+      }
+    }
+  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup, showClusterPopup])
 
   // Calculate center based on items to show
   useEffect(() => {
