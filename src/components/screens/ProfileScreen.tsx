@@ -86,10 +86,10 @@ export default function ProfileScreen() {
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <User size={28} className="text-primary" />
               </div>
-              <h2 className="text-lg font-bold mb-1">{user.name}</h2>
-              <p className="text-muted-foreground mb-2 text-sm">{user.email}</p>
+              <h2 className="text-lg font-bold mb-1">{user?.name || 'Nature Explorer'}</h2>
+              <p className="text-muted-foreground mb-2 text-sm">{user?.email || 'explorer@example.com'}</p>
               <p className="text-xs text-muted-foreground">
-                Exploring since {new Date(user.joinDate).toLocaleDateString('en-US', { 
+                Exploring since {new Date(user?.joinDate || '2024-01-01').toLocaleDateString('en-US', { 
                   month: 'long', 
                   year: 'numeric' 
                 })}
@@ -117,7 +117,7 @@ export default function ProfileScreen() {
                   <Label htmlFor="name">Display Name</Label>
                   <Input
                     id="name"
-                    value={user.name}
+                    value={user?.name || ''}
                     onChange={(e) => setUser(prev => ({ ...prev, name: e.target.value }))}
                   />
                 </div>
@@ -126,7 +126,7 @@ export default function ProfileScreen() {
                   <Input
                     id="email"
                     type="email"
-                    value={user.email}
+                    value={user?.email || ''}
                     onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
                   />
                 </div>
