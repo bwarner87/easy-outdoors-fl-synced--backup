@@ -147,16 +147,14 @@ export default function App() {
             <Compass size={18} weight="bold" />
             <h1 className="text-base font-bold">Easy Outdoors FL</h1>
           </div>
-          {user && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentScreen('profile')}
-              className="text-primary-foreground hover:bg-primary/80 h-7 w-7 p-0"
-            >
-              <User size={14} />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCurrentScreen('profile')}
+            className="text-primary-foreground hover:bg-primary/80 h-7 w-7 p-0"
+          >
+            <User size={14} />
+          </Button>
         </div>
       </header>
 
