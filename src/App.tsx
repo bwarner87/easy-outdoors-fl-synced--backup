@@ -36,7 +36,12 @@ export default function App() {
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
-  const [user, setUser] = useKV('currentUser', null)
+  const [user, setUser] = useKV('currentUser', {
+    name: 'Nature Explorer',
+    email: 'explorer@example.com',
+    avatar: null,
+    joinDate: '2024-01-01'
+  })
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)
