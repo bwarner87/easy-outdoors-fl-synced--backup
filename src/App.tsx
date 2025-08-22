@@ -94,6 +94,7 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
+          onNavigateToSearch={() => setCurrentScreen('search')}
         />
       case 'search':
         return <SearchScreen 
@@ -121,6 +122,7 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
+          onNavigateToSearch={() => setCurrentScreen('search')}
         />
       case 'poi-detail':
         return selectedPOI ? (
@@ -133,12 +135,14 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
+          onNavigateToSearch={() => setCurrentScreen('search')}
         />
       default:
         return <HomeScreen 
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
+          onNavigateToSearch={() => setCurrentScreen('search')}
         />
     }
   }

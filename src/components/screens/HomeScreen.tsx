@@ -52,7 +52,6 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     condition: 'Sunny',
     location: 'Gainesville, FL'
   })
-  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
 
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
@@ -62,7 +61,9 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   }, [userPreferences])
 
   const handleSearchClick = () => {
-    setCurrentScreen('search')
+    if (onNavigateToSearch) {
+      onNavigateToSearch()
+    }
   }
 
   const handleSurpriseMe = () => {
@@ -71,7 +72,9 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     const randomTerm = randomTerms[Math.floor(Math.random() * randomTerms.length)]
     
     // Navigate to search with random term
-    setCurrentScreen('search')
+    if (onNavigateToSearch) {
+      onNavigateToSearch()
+    }
     // TODO: Pass random term to search screen for auto-search
   }
 
@@ -197,7 +200,14 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
           {/* Search Bar */}
           <div className="flex items-center gap-2">
             <div className="flex-1 relative">
-              <MagnifyingGlass size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white" />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSearchClick}
+                className="absolute left-1 top-1/2 transform -translate-y-1/2 z-10 h-8 w-8 p-0 hover:bg-white/20"
+              >
+                <MagnifyingGlass size={16} className="text-white" />
+              </Button>
               <Input
                 placeholder="Search for locations, features, designations..."
                 className="pl-9 bg-white/10 border-white/20 text-white placeholder:text-white/70"
