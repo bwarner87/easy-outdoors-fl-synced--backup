@@ -43,25 +43,34 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   const [hasShownPermissionPrompt, setHasShownPermissionPrompt] = useKV('location-permission-prompted', false)
   
   // Check if we've shown the welcome prompt this session (should only show once per session)
-  const hasSeenWelcomePromptThisSession = sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
+  // Use a state to avoid accessing sessionStorage during SSR or initial render
+  const [hasSeenWelcomePromptThisSession, setHasSeenWelcomePromptThisSession] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
+    }
+    return false
+  })
 
   // Determine if we have a valid cached location (within 24 hours)
-  const hasValidCachedLocation = lastKnownLocation && 
-    (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000
+  const hasValidCachedLocation = useMemo(() => {
+    return lastKnownLocation && (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000
+  }, [lastKnownLocation])
 
   // If we have both prompted before AND have a valid cached location, consider permission granted
-  const hasEffectivePermission = hasShownPermissionPrompt && hasValidCachedLocation
+  const hasEffectivePermission = useMemo(() => {
+    return hasShownPermissionPrompt && hasValidCachedLocation
+  }, [hasShownPermissionPrompt, hasValidCachedLocation])
 
   const [state, setState] = useState<GeolocationState>(() => {
     // Initialize with cached location if available and permission was granted
     const hasPermission = hasShownPermissionPrompt && hasValidCachedLocation
     return {
-      latitude: hasPermission ? lastKnownLocation!.latitude : null,
-      longitude: hasPermission ? lastKnownLocation!.longitude : null,
+      latitude: hasPermission && lastKnownLocation ? lastKnownLocation.latitude : null,
+      longitude: hasPermission && lastKnownLocation ? lastKnownLocation.longitude : null,
       accuracy: null,
       error: null,
       loading: false,
-      permissionState: hasPermission ? 'granted' : ('geolocation' in navigator ? 'prompt' : 'unsupported'),
+      permissionState: hasPermission ? 'granted' : (typeof navigator !== 'undefined' && 'geolocation' in navigator ? 'prompt' : 'unsupported'),
       hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession || hasPermission
     }
   })
@@ -113,7 +122,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   }, [lastKnownLocation])
 
   const getCurrentPosition = useCallback(() => {
-    if (!navigator.geolocation) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setState(prev => ({
         ...prev,
         permissionState: 'unsupported',
@@ -153,12 +162,15 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     setHasShownPermissionPrompt(true)
     setState(prev => ({ ...prev, hasPrompted: true }))
     // Also set session storage to prevent re-prompting this session
-    sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
+      setHasSeenWelcomePromptThisSession(true)
+    }
     getCurrentPosition()
   }, [getCurrentPosition, setHasShownPermissionPrompt])
 
   const clearWatch = useCallback(() => {
-    if (watchId !== null) {
+    if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.clearWatch(watchId)
       setWatchId(null)
     }
@@ -187,6 +199,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     const shouldAutoRequest = hasPromptedBefore && 
       !state.latitude && 
       !state.loading && 
+      typeof navigator !== 'undefined' &&
       navigator.geolocation &&
       state.permissionState !== 'denied'
     
@@ -202,7 +215,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (watchId !== null) {
+      if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchId)
       }
     }
@@ -221,7 +234,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     requestPermission,
     getCurrentPosition,
     clearWatch,
-    isSupported: 'geolocation' in navigator,
+    isSupported: typeof navigator !== 'undefined' && 'geolocation' in navigator,
     hasLocation: state.latitude !== null && state.longitude !== null,
     shouldShowPrompt
   }

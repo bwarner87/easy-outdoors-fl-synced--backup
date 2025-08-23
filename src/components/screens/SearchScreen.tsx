@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,6 @@ import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
-import { useGeolocation } from '@/hooks/useGeolocation'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
 interface SearchScreenProps {
@@ -24,9 +23,28 @@ interface SearchScreenProps {
   onPOISelect?: (poi: POI) => void
   taxonomyFilter?: string // Added for taxonomy-based search
   designationFilter?: string // Added for designation-based search
+  userLocation?: { latitude: number, longitude: number } | null
+  locationLoading?: boolean
+  locationError?: any
+  hasLocation?: boolean
+  permissionState?: string
+  shouldShowPrompt?: boolean
+  requestPermission?: () => void
 }
 
-export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilter, designationFilter }: SearchScreenProps) {
+export default function SearchScreen({ 
+  onPlaceSelect, 
+  onPOISelect, 
+  taxonomyFilter, 
+  designationFilter,
+  userLocation,
+  locationLoading = false,
+  locationError,
+  hasLocation = false,
+  permissionState = 'prompt',
+  shouldShowPrompt = false,
+  requestPermission
+}: SearchScreenProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<{ places: Place[], pois: POI[] }>({ places: [], pois: [] })
   const [recentSearches] = useKV('recentSearches', [
@@ -39,9 +57,6 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
-  
-  // Location permission handling - only for map view transitions
-  const { permissionState, shouldShowPrompt, requestPermission, error, hasLocation } = useGeolocation()
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
 
   // Show location prompt when switching to map view ONLY if never prompted and no location data
@@ -50,6 +65,11 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
       setShowLocationPrompt(true)
     }
   }, [viewMode, shouldShowPrompt, hasLocation, permissionState])
+
+  const handleCenterOnLocation = useCallback(() => {
+    // This function can be used to trigger any additional logic when centering on location
+    console.log('Centering on user location')
+  }, [])
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
@@ -279,6 +299,11 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
               searchQuery={searchQuery}
               onPlaceSelect={onPlaceSelect}
               onPOISelect={onPOISelect}
+              userLocation={userLocation}
+              locationLoading={locationLoading}
+              locationError={locationError}
+              hasLocation={hasLocation}
+              onCenterOnLocation={handleCenterOnLocation}
             />
           </TabsContent>
         </Tabs>
@@ -289,11 +314,11 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
         isOpen={showLocationPrompt}
         onClose={() => setShowLocationPrompt(false)}
         onEnableLocation={() => {
-          requestPermission()
+          requestPermission?.()
           setShowLocationPrompt(false)
         }}
         permissionState={permissionState}
-        error={error}
+        error={locationError}
       />
     </div>
   )

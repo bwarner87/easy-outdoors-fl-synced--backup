@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { 
@@ -30,8 +30,44 @@ export default function App() {
     joinDate: '2024-01-01'
   })
 
-  // Location permission handling - prompt on app start
-  const { permissionState, shouldShowPrompt, requestPermission, error, hasLocation } = useGeolocation()
+  // Location permission handling - centralized for the entire app
+  const { 
+    latitude, 
+    longitude, 
+    loading: locationLoading, 
+    error: locationError, 
+    hasLocation, 
+    permissionState, 
+    shouldShowPrompt, 
+    requestPermission 
+  } = useGeolocation({
+    enableHighAccuracy: false, // Use faster, less accurate location
+    timeout: 5000, // Reduce timeout for faster response
+    maximumAge: 300000 // Cache for 5 minutes to reduce API calls
+  })
+  
+  // Only use fallback if permission was explicitly denied or geolocation is unavailable
+  const shouldUseFallback = permissionState === 'denied' || permissionState === 'unsupported' || locationError
+  
+  // Use actual location or fallback to Jacksonville, FL only when appropriate
+  const userLocation = useMemo(() => {
+    if (hasLocation) {
+      return {
+        longitude: longitude!,
+        latitude: latitude!
+      }
+    }
+    
+    if (shouldUseFallback) {
+      return {
+        longitude: -81.6557, // Jacksonville, FL fallback
+        latitude: 30.3322
+      }
+    }
+    
+    return null
+  }, [hasLocation, longitude, latitude, shouldUseFallback])
+
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(() => {
     // Check session storage for this session's prompt state
     return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
@@ -108,6 +144,13 @@ export default function App() {
           onPOISelect={handlePOISelect} 
           taxonomyFilter={selectedTaxonomy}
           designationFilter={selectedDesignation}
+          userLocation={userLocation}
+          locationLoading={locationLoading}
+          locationError={locationError}
+          hasLocation={hasLocation}
+          permissionState={permissionState}
+          shouldShowPrompt={shouldShowPrompt}
+          requestPermission={requestPermission}
         />
       case 'gear':
         return <GearScreen />
@@ -190,7 +233,7 @@ export default function App() {
           setShowWelcomeLocationPrompt(false)
         }}
         permissionState={permissionState}
-        error={error}
+        error={locationError}
       />
     </div>
   )

@@ -12,13 +12,17 @@ import {
   NavigationArrow
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
-import { useGeolocation } from '@/hooks/useGeolocation'
 
 interface SearchMapViewProps {
   searchResults: { places: Place[], pois: POI[] }
   searchQuery: string
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
+  userLocation?: { latitude: number, longitude: number } | null
+  locationLoading?: boolean
+  locationError?: any
+  hasLocation?: boolean
+  onCenterOnLocation?: () => void
 }
 
 interface ClusterFeature {
@@ -45,7 +49,17 @@ interface PopupData {
   latitude: number
 }
 
-export default function SearchMapView({ searchResults, searchQuery, onPlaceSelect, onPOISelect }: SearchMapViewProps) {
+export default function SearchMapView({ 
+  searchResults, 
+  searchQuery, 
+  onPlaceSelect, 
+  onPOISelect, 
+  userLocation, 
+  locationLoading = false, 
+  locationError, 
+  hasLocation = false,
+  onCenterOnLocation 
+}: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
   const [viewState, setViewState] = useState<ViewState>({
     longitude: -82.3248,
@@ -54,35 +68,6 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   })
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
-  
-  // Get user's actual location using geolocation API with optimized settings
-  const { latitude, longitude, loading: locationLoading, error: locationError, hasLocation, permissionState } = useGeolocation({
-    enableHighAccuracy: false, // Use faster, less accurate location
-    timeout: 5000, // Reduce timeout for faster response
-    maximumAge: 300000 // Cache for 5 minutes to reduce API calls
-  })
-  
-  // Only use fallback if permission was explicitly denied or geolocation is unavailable
-  const shouldUseFallback = permissionState === 'denied' || permissionState === 'unsupported' || locationError
-  
-  // Use actual location or fallback to Jacksonville, FL only when appropriate
-  const userLocation = useMemo(() => {
-    if (hasLocation) {
-      return {
-        longitude: longitude!,
-        latitude: latitude!
-      }
-    }
-    
-    if (shouldUseFallback) {
-      return {
-        longitude: -81.6557, // Jacksonville, FL fallback
-        latitude: 30.3322
-      }
-    }
-    
-    return null
-  }, [hasLocation, longitude, latitude, shouldUseFallback])
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
@@ -189,15 +174,16 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   }, [])
 
   const handleCenterOnLocation = useCallback(() => {
-    if (userLocation) {
+    if (userLocation && onCenterOnLocation) {
       setViewState(prev => ({
         ...prev,
         longitude: userLocation.longitude,
         latitude: userLocation.latitude,
         zoom: Math.max(prev.zoom, 12)
       }))
+      onCenterOnLocation()
     }
-  }, [userLocation])
+  }, [userLocation, onCenterOnLocation])
 
   const renderMarker = (feature: ClusterFeature, index: number) => {
     const [longitude, latitude] = feature.geometry.coordinates
@@ -428,7 +414,6 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
             locationLoading ? 'Getting your location...' :
             locationError ? 'Location unavailable' :
             hasLocation ? 'Center on your location' :
-            shouldUseFallback ? 'Center on fallback location' :
             'Location not available'
           }
         >
