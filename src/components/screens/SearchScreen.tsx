@@ -261,9 +261,7 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
           </TabsContent>
 
           <TabsContent value="map" className="m-0 h-full">
-            <div style={{ height: 'calc(100vh - 280px)' }}>
-              <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
-            </div>
+            <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
           </TabsContent>
         </div>
       </Tabs>
