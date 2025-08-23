@@ -17,7 +17,6 @@ export default function Navigation({ currentScreen, setCurrentScreen, onNavigate
   const navItems = [
     { id: 'home', icon: House, label: 'Home' },
     { id: 'search', icon: MagnifyingGlass, label: 'Search' },
-    { id: 'map', icon: MapPin, label: 'Map' },
     { id: 'gear', icon: Backpack, label: 'Gear' },
     { id: 'accomplishments', icon: Trophy, label: 'Badges' }
   ]

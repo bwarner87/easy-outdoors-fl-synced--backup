@@ -1,28 +1,13 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
-  MapPin, 
   Compass, 
-  Search, 
-  User, 
-  Backpack, 
-  Trophy,
-  Sun,
-  Navigation as NavigationIcon,
-  Heart,
-  Star,
-  Camera,
-  Filter
+  User
 } from '@phosphor-icons/react'
 import Navigation from '@/components/Navigation'
 import HomeScreen from '@/components/screens/HomeScreen'
 import SearchScreen from '@/components/screens/SearchScreen'
-import MapScreen from '@/components/screens/MapScreen'
 import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
@@ -103,8 +88,6 @@ export default function App() {
           taxonomyFilter={selectedTaxonomy}
           designationFilter={selectedDesignation}
         />
-      case 'map':
-        return <MapScreen />
       case 'gear':
         return <GearScreen />
       case 'accomplishments':
@@ -168,7 +151,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full ${currentScreen === 'map' ? 'max-w-none p-0 h-full' : 'max-w-md mx-auto overflow-y-auto'}`}>
+      <main className={`flex-1 w-full max-w-md mx-auto overflow-y-auto`}>
         {renderScreen()}
       </main>
 

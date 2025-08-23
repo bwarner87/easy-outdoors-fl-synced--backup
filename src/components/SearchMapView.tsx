@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import maplibregl from 'maplibre-gl'
+import { useState, useEffect, useMemo } from 'react'
+import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
+import type { MapRef, ViewState } from 'react-map-gl'
+import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -8,8 +10,7 @@ import {
   Crosshair,
   Star,
   Navigation as DirectionsIcon,
-  X,
-  Circle
+  X
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
@@ -20,20 +21,41 @@ interface SearchMapViewProps {
   searchQuery: string
 }
 
+interface ClusterFeature {
+  type: 'Feature'
+  properties: {
+    cluster: boolean
+    cluster_id?: number
+    point_count?: number
+    item: Place | POI
+    itemType: 'place' | 'poi'
+  }
+  geometry: {
+    type: 'Point'
+    coordinates: [number, number]
+  }
+}
+
 export default function SearchMapView({ searchResults, searchQuery }: SearchMapViewProps) {
-  const mapContainer = useRef<HTMLDivElement>(null)
-  const map = useRef<maplibregl.Map | null>(null)
-  const popup = useRef<maplibregl.Popup | null>(null)
-  const markersRef = useRef<maplibregl.Marker[]>([])
+  const [viewState, setViewState] = useState<ViewState>({
+    longitude: -82.3248,
+    latitude: 29.6516,
+    zoom: 9
+  })
   const [selectedItem, setSelectedItem] = useState<Place | POI | null>(null)
-  const [mapLoaded, setMapLoaded] = useState(false)
+  const [popupInfo, setPopupInfo] = useState<{
+    longitude: number
+    latitude: number
+    item: Place | POI
+    itemType: 'place' | 'poi'
+  } | null>(null)
+  const [clusterPopupInfo, setClusterPopupInfo] = useState<{
+    longitude: number
+    latitude: number
+    items: Array<{ item: Place | POI, itemType: 'place' | 'poi' }>
+  } | null>(null)
   
   const { location: userLocation, refreshLocation } = useGeolocation()
-
-  // Type guard to check if selected item is a Place
-  const isPlace = (item: Place | POI): item is Place => {
-    return 'activities' in item && 'hours' in item && 'fees' in item
-  }
 
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
@@ -41,96 +63,90 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
   const poisToShow = hasResults ? searchResults.pois : samplePOIs
 
   // Calculate distances from user location for places
-  const placesWithDistance = userLocation ? placesToShow.map(place => ({
-    ...place,
-    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], place.lat, place.lon)
-  })) : placesToShow
+  const placesWithDistance = useMemo(() => 
+    userLocation ? placesToShow.map(place => ({
+      ...place,
+      calculatedDistance: calculateDistance(userLocation[0], userLocation[1], place.lat, place.lon)
+    })) : placesToShow
+  , [placesToShow, userLocation])
 
   // Calculate distances from user location for POIs
-  const poisWithDistance = userLocation ? poisToShow.map(poi => ({
-    ...poi,
-    calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
-  })) : poisToShow
+  const poisWithDistance = useMemo(() => 
+    userLocation ? poisToShow.map(poi => ({
+      ...poi,
+      calculatedDistance: calculateDistance(userLocation[0], userLocation[1], poi.lat, poi.lon)
+    })) : poisToShow
+  , [poisToShow, userLocation])
 
-  // Clustering configuration
-  const CLUSTER_RADIUS = 50 // pixels
-  const MIN_CLUSTER_SIZE = 2
+  // Create supercluster instance for POI clustering
+  const supercluster = useMemo(() => new Supercluster({
+    radius: 50,
+    maxZoom: 16,
+    minZoom: 0,
+    minPoints: 2
+  }), [])
 
-  // Helper function to calculate distance between two points in pixels
-  const getPixelDistance = (point1: maplibregl.LngLat, point2: maplibregl.LngLat): number => {
-    if (!map.current) return 0
-    const p1 = map.current.project(point1)
-    const p2 = map.current.project(point2)
-    return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2))
-  }
-
-  // Function to cluster POIs based on current zoom level
-  const clusterPOIs = (pois: typeof poisWithDistance): Array<{
-    type: 'cluster' | 'poi'
-    pois: typeof poisWithDistance
-    center: { lat: number, lon: number }
-    id: string
-  }> => {
-    if (!map.current) return []
+  // Prepare data for clustering
+  const clusterData = useMemo(() => {
+    const features: ClusterFeature[] = []
     
-    const zoom = map.current.getZoom()
-    if (zoom >= 12) {
-      // At high zoom, show individual POIs
-      return pois.map(poi => ({
-        type: 'poi' as const,
-        pois: [poi],
-        center: { lat: poi.lat, lon: poi.lon },
-        id: poi.id
-      }))
-    }
-
-    const clusters: Array<{
-      type: 'cluster'
-      pois: typeof poisWithDistance
-      center: { lat: number, lon: number }
-      id: string
-    }> = []
-    const unclustered = [...pois]
-
-    while (unclustered.length > 0) {
-      const current = unclustered.shift()!
-      const currentPoint = new maplibregl.LngLat(current.lon, current.lat)
-      const cluster = [current]
-      
-      // Find nearby POIs to cluster
-      for (let i = unclustered.length - 1; i >= 0; i--) {
-        const other = unclustered[i]
-        const otherPoint = new maplibregl.LngLat(other.lon, other.lat)
-        
-        if (getPixelDistance(currentPoint, otherPoint) < CLUSTER_RADIUS) {
-          cluster.push(other)
-          unclustered.splice(i, 1)
+    // Add places as features
+    placesWithDistance.forEach(place => {
+      features.push({
+        type: 'Feature',
+        properties: {
+          cluster: false,
+          item: place,
+          itemType: 'place'
+        },
+        geometry: {
+          type: 'Point',
+          coordinates: [place.lon, place.lat]
         }
-      }
+      })
+    })
 
-      if (cluster.length >= MIN_CLUSTER_SIZE) {
-        // Create cluster
-        const centerLat = cluster.reduce((sum, poi) => sum + poi.lat, 0) / cluster.length
-        const centerLon = cluster.reduce((sum, poi) => sum + poi.lon, 0) / cluster.length
-        
-        clusters.push({
-          type: 'cluster',
-          pois: cluster,
-          center: { lat: centerLat, lon: centerLon },
-          id: `cluster-${cluster.map(p => p.id).join('-')}`
-        })
-      } else {
-        // Single POI
-        clusters.push({
-          type: 'cluster',
-          pois: cluster,
-          center: { lat: current.lat, lon: current.lon },
-          id: current.id
-        })
-      }
-    }
+    // Add POIs as features
+    poisWithDistance.forEach(poi => {
+      features.push({
+        type: 'Feature',
+        properties: {
+          cluster: false,
+          item: poi,
+          itemType: 'poi'
+        },
+        geometry: {
+          type: 'Point',
+          coordinates: [poi.lon, poi.lat]
+        }
+      })
+    })
 
-    return clusters
+    return features
+  }, [placesWithDistance, poisWithDistance])
+
+  // Load data into supercluster
+  useEffect(() => {
+    supercluster.load(clusterData)
+  }, [supercluster, clusterData])
+
+  // Get clusters for current viewport
+  const clusters = useMemo(() => {
+    if (!clusterData.length) return []
+    
+    const bbox: [number, number, number, number] = [
+      viewState.longitude - 1,
+      viewState.latitude - 1,
+      viewState.longitude + 1,
+      viewState.latitude + 1
+    ]
+    
+    return supercluster.getClusters(bbox, Math.floor(viewState.zoom))
+  }, [supercluster, viewState, clusterData])
+
+  // Type guard to check if selected item is a Place
+  const isPlace = (item: Place | POI): item is Place => {
+    return 'activities' in item && 'hours' in item && 'fees' in item
   }
 
   const handleGetDirections = (item: Place | POI) => {
@@ -138,157 +154,153 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
     window.open(url, '_blank')
   }
 
-  // Function to show cluster popup
-  const showClusterPopup = useCallback((cluster: { pois: typeof poisWithDistance, center: { lat: number, lon: number } }) => {
-    if (!map.current) return
-
-    // Close existing popup
-    if (popup.current) {
-      popup.current.remove()
-    }
-
-    const poisList = cluster.pois.map(poi => {
-      const taxonomyBadges = poi.taxonomies.map(taxonomyId => {
-        const taxonomy = getTaxonomyById(taxonomyId)
-        return taxonomy ? taxonomy.name : ''
-      }).filter(Boolean).join(', ')
-
-      return `
-        <div class="border-b border-gray-100 pb-2 mb-2 last:border-b-0 last:pb-0 last:mb-0">
-          <h4 class="font-medium text-sm">${poi.name}</h4>
-          <p class="text-xs text-gray-600 mb-1">${taxonomyBadges}</p>
-          <p class="text-xs text-gray-500 line-clamp-1">${poi.description}</p>
-        </div>
-      `
-    }).join('')
-
-    const popupContent = document.createElement('div')
-    popupContent.className = 'p-3 min-w-72 max-h-60 overflow-y-auto'
-    popupContent.innerHTML = `
-      <h3 class="font-semibold text-sm mb-3">${cluster.pois.length} Points of Interest</h3>
-      <div class="space-y-2 mb-3">
-        ${poisList}
-      </div>
-      <button class="zoom-to-cluster-btn inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-8 px-3 text-xs w-full">
-        Zoom to View All
-      </button>
-    `
-
-    // Add event listener for zoom button
-    const zoomBtn = popupContent.querySelector('.zoom-to-cluster-btn')
-    if (zoomBtn) {
-      zoomBtn.addEventListener('click', () => {
-        if (map.current) {
-          // Calculate bounds for all POIs in cluster
-          const bounds = new maplibregl.LngLatBounds()
-          cluster.pois.forEach(poi => {
-            bounds.extend([poi.lon, poi.lat])
-          })
-          
-          // Calculate appropriate zoom level based on number of POIs
-          let targetZoom = 15
-          if (cluster.pois.length <= 3) {
-            targetZoom = 16
-          } else if (cluster.pois.length <= 5) {
-            targetZoom = 15
-          } else {
-            targetZoom = 14
-          }
-          
-          map.current.fitBounds(bounds, { 
-            padding: 80,
-            maxZoom: targetZoom
-          })
-          
-          if (popup.current) {
-            popup.current.remove()
-          }
-        }
+  const handleMarkerClick = (cluster: any) => {
+    if (cluster.properties.cluster) {
+      // Handle cluster click - get cluster points
+      const clusterItems = supercluster.getLeaves(
+        cluster.properties.cluster_id,
+        Infinity
+      ).map((leaf: any) => ({
+        item: leaf.properties.item,
+        itemType: leaf.properties.itemType
+      }))
+      
+      setClusterPopupInfo({
+        longitude: cluster.geometry.coordinates[0],
+        latitude: cluster.geometry.coordinates[1],
+        items: clusterItems
       })
+      setPopupInfo(null)
+    } else {
+      // Handle individual marker click
+      setPopupInfo({
+        longitude: cluster.geometry.coordinates[0],
+        latitude: cluster.geometry.coordinates[1],
+        item: cluster.properties.item,
+        itemType: cluster.properties.itemType
+      })
+      setClusterPopupInfo(null)
     }
+  }
 
-    popup.current = new maplibregl.Popup({ closeOnClick: true })
-      .setLngLat([cluster.center.lon, cluster.center.lat])
-      .setDOMContent(popupContent)
-      .addTo(map.current)
-  }, [])
+  const handleZoomToCluster = (cluster: any) => {
+    const expansionZoom = Math.min(
+      supercluster.getClusterExpansionZoom(cluster.properties.cluster_id),
+      16
+    )
+    
+    setViewState({
+      ...viewState,
+      longitude: cluster.geometry.coordinates[0],
+      latitude: cluster.geometry.coordinates[1],
+      zoom: expansionZoom
+    })
+    setClusterPopupInfo(null)
+  }
 
-  // Function to show item popup
-  const showItemPopup = useCallback((item: Place | POI) => {
-    if (!map.current) return
-
-    // Close existing popup
-    if (popup.current) {
-      popup.current.remove()
+  const handleCenterOnLocation = () => {
+    if (userLocation) {
+      setViewState({
+        ...viewState,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 12
+      })
+    } else {
+      refreshLocation()
     }
+  }
 
-    const itemType = isPlace(item) 
-      ? (item.designations && item.designations.length > 0 
-          ? getDesignationNames(item.designations).join(', ')
-          : 'Unknown') 
-      : 'POI'
-    const taxonomyBadges = !isPlace(item) ? item.taxonomies.map(taxonomyId => {
-      const taxonomy = getTaxonomyById(taxonomyId)
-      return taxonomy ? `<span class="inline-flex items-center rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-600">${taxonomy.name}</span>` : ''
-    }).join(' ') : ''
-
-    const popupContent = document.createElement('div')
-    popupContent.className = 'p-3 min-w-64'
-    popupContent.innerHTML = `
-      <h3 class="font-semibold mb-2">${item.name}</h3>
-      <div class="flex items-center gap-2 mb-2">
-        <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">${itemType}</span>
-        <div class="flex items-center gap-1">
-          <svg class="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" viewBox="0 0 256 256">
-            <path d="M234.5,114.38l-45.1,39.36,13.51,58.6a16,16,0,0,1-23.84,17.34l-51.11-31-51,31a16,16,0,0,1-23.84-17.34L66.61,153.8,21.5,114.38a16,16,0,0,1,9.11-28.06l59.46-5.15,23.21-55.36a15.95,15.95,0,0,1,29.44,0L166,81.17l59.44,5.15A16,16,0,0,1,234.5,114.38Z"></path>
-          </svg>
-          <span class="text-sm">${item.rating}</span>
-        </div>
-      </div>
-      ${!isPlace(item) ? `<div class="flex flex-wrap gap-1 mb-2">${taxonomyBadges}</div>` : ''}
-      <p class="text-sm mb-3 line-clamp-2">${item.description}</p>
-      <button class="directions-btn w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-8 px-2 text-xs">
-        Get Directions
-      </button>
-    `
-
-    // Add event listeners
-    const directionsBtn = popupContent.querySelector('.directions-btn')
-    if (directionsBtn) {
-      directionsBtn.addEventListener('click', () => handleGetDirections(item))
-    }
-
-    popup.current = new maplibregl.Popup({ closeOnClick: true })
-      .setLngLat([item.lon, item.lat])
-      .setDOMContent(popupContent)
-      .addTo(map.current)
-
-    setSelectedItem(item)
-  }, [])
-
-  // Initialize map
+  // Update map center when data changes
   useEffect(() => {
-    if (!mapContainer.current || map.current) return
+    const allItems = [...placesToShow, ...poisToShow]
+    if (allItems.length > 0 && !userLocation) {
+      const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
+      const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
+      
+      setViewState(prev => ({
+        ...prev,
+        longitude: avgLon,
+        latitude: avgLat,
+        zoom: 9
+      }))
+    }
+    
+    // Use user location if available
+    if (userLocation) {
+      setViewState(prev => ({
+        ...prev,
+        longitude: userLocation[1],
+        latitude: userLocation[0],
+        zoom: 11
+      }))
+    }
+  }, [placesToShow, poisToShow, userLocation])
 
-    console.log('Initializing search map container:', mapContainer.current)
-    console.log('Container dimensions:', mapContainer.current.offsetWidth, mapContainer.current.offsetHeight)
+  const UserLocationMarker = () => (
+    <div className="relative">
+      <div className="w-5 h-5 bg-primary border-2 border-white rounded-full animate-pulse flex items-center justify-center">
+        <div className="w-2 h-2 bg-white rounded-full"></div>
+      </div>
+    </div>
+  )
 
-    // Add a small delay to ensure the container has proper dimensions
-    const initializeMap = () => {
-      try {
-        console.log('Search map container ref:', mapContainer.current)
-        console.log('Search map container dimensions:', mapContainer.current?.clientWidth, mapContainer.current?.clientHeight)
-        
-        // Ensure the container has dimensions before initializing
-        if (!mapContainer.current || mapContainer.current.offsetWidth === 0 || mapContainer.current.offsetHeight === 0) {
-          console.log('Search map container not ready, retrying...')
-          setTimeout(initializeMap, 100)
-          return
-        }
-        
-        map.current = new maplibregl.Map({
-          container: mapContainer.current!,
-          style: {
+  const PlaceMarker = ({ place }: { place: Place }) => (
+    <div className="cursor-pointer transform hover:scale-110 transition-transform">
+      <svg width="24" height="24" viewBox="0 0 24 24">
+        <path 
+          d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+          fill="#036939" 
+          stroke="white" 
+          strokeWidth="2"
+        />
+        <circle cx="12" cy="9" r="2.5" fill="white" />
+      </svg>
+    </div>
+  )
+
+  const POIMarker = ({ poi }: { poi: POI }) => (
+    <div className="cursor-pointer transform hover:scale-110 transition-transform">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" strokeWidth="2" />
+        <circle cx="8" cy="8" r="3" fill="white" />
+      </svg>
+    </div>
+  )
+
+  const ClusterMarker = ({ pointCount }: { pointCount: number }) => (
+    <div className="cursor-pointer transform hover:scale-110 transition-transform">
+      <svg width="24" height="24" viewBox="0 0 24 24">
+        <path 
+          d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+          fill="#353535" 
+          stroke="white" 
+          strokeWidth="2"
+        />
+        <text 
+          x="12" 
+          y="12" 
+          textAnchor="middle" 
+          fill="white" 
+          fontFamily="Arial, sans-serif" 
+          fontWeight="bold" 
+          fontSize="7"
+        >
+          {pointCount}
+        </text>
+      </svg>
+    </div>
+  )
+
+  return (
+    <div className="relative w-full h-full">
+      {/* Map Container */}
+      <div className="h-full w-full relative">
+        <Map
+          {...viewState}
+          onMove={evt => setViewState(evt.viewState)}
+          style={{ width: '100%', height: '100%' }}
+          mapStyle={{
             version: 8,
             sources: {
               'raster-tiles': {
@@ -307,475 +319,164 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                 maxzoom: 22
               }
             ]
-          },
-          center: [-82.3248, 29.6516],
-          zoom: 9,
-          attributionControl: false
-        })
-
-        console.log('Search map instance created:', map.current)
-
-        map.current.addControl(new maplibregl.NavigationControl(), 'bottom-right')
-
-        map.current.on('load', () => {
-          console.log('Search map loaded successfully')
-          setMapLoaded(true)
-          // Trigger resize to ensure map renders properly
-          if (map.current) {
-            console.log('Triggering search map resize')
-            map.current.resize()
-          }
-        })
-
-        map.current.on('error', (error) => {
-          console.error('Search map error:', error)
-        })
-
-        map.current.on('click', () => {
-          if (popup.current) {
-            popup.current.remove()
-            popup.current = null
-          }
-          setSelectedItem(null)
-        })
-
-      } catch (error) {
-        console.error('Search map initialization error:', error)
-      }
-    }
-
-    // Delay initialization to ensure container has proper size
-    const timeoutId = setTimeout(initializeMap, 200)
-
-    return () => {
-      clearTimeout(timeoutId)
-      if (popup.current) {
-        popup.current.remove()
-        popup.current = null
-      }
-      clearMarkers()
-      if (map.current) {
-        map.current.remove()
-        map.current = null
-      }
-    }
-  }, [])
-
-  // Clear existing markers function
-  const clearMarkers = () => {
-    markersRef.current.forEach(marker => marker.remove())
-    markersRef.current = []
-  }
-
-  // Add markers when map is loaded
-  useEffect(() => {
-    if (!map.current || !mapLoaded) return
-
-    clearMarkers()
-
-    // Add user location marker
-    if (userLocation) {
-      const userMarkerEl = document.createElement('div')
-      
-      // Create SVG element
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-      svg.setAttribute('width', '20')
-      svg.setAttribute('height', '20')
-      svg.setAttribute('viewBox', '0 0 20 20')
-      svg.style.animation = 'pulse 2s infinite'
-      
-      const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-      circle1.setAttribute('cx', '10')
-      circle1.setAttribute('cy', '10')
-      circle1.setAttribute('r', '8')
-      circle1.setAttribute('fill', '#036939')
-      circle1.setAttribute('stroke', 'white')
-      circle1.setAttribute('stroke-width', '3')
-      
-      const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-      circle2.setAttribute('cx', '10')
-      circle2.setAttribute('cy', '10')
-      circle2.setAttribute('r', '3')
-      circle2.setAttribute('fill', 'white')
-      
-      svg.appendChild(circle1)
-      svg.appendChild(circle2)
-      userMarkerEl.appendChild(svg)
-
-      const userMarker = new maplibregl.Marker(userMarkerEl)
-        .setLngLat([userLocation[1], userLocation[0]])
-        .addTo(map.current)
-      
-      markersRef.current.push(userMarker)
-    }
-
-    // Add place markers
-    placesWithDistance.forEach((place) => {
-      const markerEl = document.createElement('div')
-      markerEl.className = 'map-marker'
-      
-      // Create SVG element
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-      svg.setAttribute('width', '24')
-      svg.setAttribute('height', '24')
-      svg.setAttribute('viewBox', '0 0 24 24')
-      svg.style.cursor = 'pointer'
-      
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-      path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
-      path.setAttribute('fill', '#036939')
-      path.setAttribute('stroke', 'white')
-      path.setAttribute('stroke-width', '2')
-      
-      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-      circle.setAttribute('cx', '12')
-      circle.setAttribute('cy', '9')
-      circle.setAttribute('r', '2.5')
-      circle.setAttribute('fill', 'white')
-      
-      svg.appendChild(path)
-      svg.appendChild(circle)
-      markerEl.appendChild(svg)
-
-      markerEl.addEventListener('click', (e) => {
-        e.stopPropagation()
-        showItemPopup(place)
-      })
-
-      const marker = new maplibregl.Marker(markerEl)
-        .setLngLat([place.lon, place.lat])
-        .addTo(map.current!)
-      
-      markersRef.current.push(marker)
-    })
-
-    // Add POI markers or clusters
-    const clusters = clusterPOIs(poisWithDistance)
-    
-    clusters.forEach((cluster) => {
-      if (cluster.pois.length === 1) {
-        // Single POI
-        const poi = cluster.pois[0]
-        const markerEl = document.createElement('div')
-        markerEl.className = 'map-marker'
-        
-        // Create SVG element
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('width', '16')
-        svg.setAttribute('height', '16')
-        svg.setAttribute('viewBox', '0 0 16 16')
-        svg.style.cursor = 'pointer'
-        
-        const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        circle1.setAttribute('cx', '8')
-        circle1.setAttribute('cy', '8')
-        circle1.setAttribute('r', '7')
-        circle1.setAttribute('fill', '#66C800')
-        circle1.setAttribute('stroke', 'white')
-        circle1.setAttribute('stroke-width', '2')
-        
-        const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        circle2.setAttribute('cx', '8')
-        circle2.setAttribute('cy', '8')
-        circle2.setAttribute('r', '3')
-        circle2.setAttribute('fill', 'white')
-        
-        svg.appendChild(circle1)
-        svg.appendChild(circle2)
-        markerEl.appendChild(svg)
-
-        markerEl.addEventListener('click', (e) => {
-          e.stopPropagation()
-          showItemPopup(poi)
-        })
-
-        const marker = new maplibregl.Marker(markerEl)
-          .setLngLat([poi.lon, poi.lat])
-          .addTo(map.current!)
-        
-        markersRef.current.push(marker)
-      } else {
-        // Cluster marker
-        const markerEl = document.createElement('div')
-        markerEl.className = 'map-marker'
-        
-        // Create SVG element
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('width', '24')
-        svg.setAttribute('height', '24')
-        svg.setAttribute('viewBox', '0 0 24 24')
-        svg.style.cursor = 'pointer'
-        
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-        path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
-        path.setAttribute('fill', '#353535')
-        path.setAttribute('stroke', 'white')
-        path.setAttribute('stroke-width', '2')
-        
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
-        text.setAttribute('x', '12')
-        text.setAttribute('y', '12')
-        text.setAttribute('text-anchor', 'middle')
-        text.setAttribute('fill', 'white')
-        text.setAttribute('font-family', 'Arial, sans-serif')
-        text.setAttribute('font-weight', 'bold')
-        text.setAttribute('font-size', '7')
-        text.textContent = cluster.pois.length.toString()
-        
-        svg.appendChild(path)
-        svg.appendChild(text)
-        markerEl.appendChild(svg)
-
-        markerEl.addEventListener('click', (e) => {
-          e.stopPropagation()
-          showClusterPopup(cluster)
-        })
-
-        const marker = new maplibregl.Marker(markerEl)
-          .setLngLat([cluster.center.lon, cluster.center.lat])
-          .addTo(map.current!)
-        
-        markersRef.current.push(marker)
-      }
-    })
-  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup, showClusterPopup])
-
-  // Re-cluster on zoom change
-  useEffect(() => {
-    if (!map.current || !mapLoaded) return
-
-    const handleZoomEnd = () => {
-      // Re-render markers when zoom changes to update clustering
-      clearMarkers()
-      
-      // Add user location marker
-      if (userLocation) {
-        const userMarkerEl = document.createElement('div')
-        
-        // Create SVG element
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('width', '20')
-        svg.setAttribute('height', '20')
-        svg.setAttribute('viewBox', '0 0 20 20')
-        svg.style.animation = 'pulse 2s infinite'
-        
-        const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        circle1.setAttribute('cx', '10')
-        circle1.setAttribute('cy', '10')
-        circle1.setAttribute('r', '8')
-        circle1.setAttribute('fill', '#036939')
-        circle1.setAttribute('stroke', 'white')
-        circle1.setAttribute('stroke-width', '3')
-        
-        const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        circle2.setAttribute('cx', '10')
-        circle2.setAttribute('cy', '10')
-        circle2.setAttribute('r', '3')
-        circle2.setAttribute('fill', 'white')
-        
-        svg.appendChild(circle1)
-        svg.appendChild(circle2)
-        userMarkerEl.appendChild(svg)
-
-        const userMarker = new maplibregl.Marker(userMarkerEl)
-          .setLngLat([userLocation[1], userLocation[0]])
-          .addTo(map.current)
-        
-        markersRef.current.push(userMarker)
-      }
-
-      // Re-add place markers
-      placesWithDistance.forEach((place) => {
-        const markerEl = document.createElement('div')
-        markerEl.className = 'map-marker'
-        
-        // Create SVG element
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-        svg.setAttribute('width', '24')
-        svg.setAttribute('height', '24')
-        svg.setAttribute('viewBox', '0 0 24 24')
-        svg.style.cursor = 'pointer'
-        
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-        path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
-        path.setAttribute('fill', '#036939')
-        path.setAttribute('stroke', 'white')
-        path.setAttribute('stroke-width', '2')
-        
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-        circle.setAttribute('cx', '12')
-        circle.setAttribute('cy', '9')
-        circle.setAttribute('r', '2.5')
-        circle.setAttribute('fill', 'white')
-        
-        svg.appendChild(path)
-        svg.appendChild(circle)
-        markerEl.appendChild(svg)
-
-        markerEl.addEventListener('click', (e) => {
-          e.stopPropagation()
-          showItemPopup(place)
-        })
-
-        const marker = new maplibregl.Marker(markerEl)
-          .setLngLat([place.lon, place.lat])
-          .addTo(map.current!)
-        
-        markersRef.current.push(marker)
-      })
-
-      // Re-add POI clusters
-      const clusters = clusterPOIs(poisWithDistance)
-      
-      clusters.forEach((cluster) => {
-        if (cluster.pois.length === 1) {
-          // Single POI
-          const poi = cluster.pois[0]
-          const markerEl = document.createElement('div')
-          markerEl.className = 'map-marker'
+          }}
+          onClick={() => {
+            setPopupInfo(null)
+            setClusterPopupInfo(null)
+          }}
+        >
+          {/* Navigation Controls */}
+          <NavigationControl position="bottom-right" />
           
-          // Create SVG element
-          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-          svg.setAttribute('width', '16')
-          svg.setAttribute('height', '16')
-          svg.setAttribute('viewBox', '0 0 16 16')
-          svg.style.cursor = 'pointer'
+          {/* User location marker */}
+          {userLocation && (
+            <Marker
+              longitude={userLocation[1]}
+              latitude={userLocation[0]}
+            >
+              <UserLocationMarker />
+            </Marker>
+          )}
           
-          const circle1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-          circle1.setAttribute('cx', '8')
-          circle1.setAttribute('cy', '8')
-          circle1.setAttribute('r', '7')
-          circle1.setAttribute('fill', '#66C800')
-          circle1.setAttribute('stroke', 'white')
-          circle1.setAttribute('stroke-width', '2')
-          
-          const circle2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
-          circle2.setAttribute('cx', '8')
-          circle2.setAttribute('cy', '8')
-          circle2.setAttribute('r', '3')
-          circle2.setAttribute('fill', 'white')
-          
-          svg.appendChild(circle1)
-          svg.appendChild(circle2)
-          markerEl.appendChild(svg)
+          {/* Render clusters and markers */}
+          {clusters.map((cluster: any) => {
+            const [longitude, latitude] = cluster.geometry.coordinates
+            const { cluster: isCluster, point_count: pointCount } = cluster.properties
 
-          markerEl.addEventListener('click', (e) => {
-            e.stopPropagation()
-            showItemPopup(poi)
-          })
+            if (isCluster) {
+              return (
+                <Marker
+                  key={`cluster-${cluster.properties.cluster_id}`}
+                  longitude={longitude}
+                  latitude={latitude}
+                  onClick={(e) => {
+                    e.originalEvent.stopPropagation()
+                    handleMarkerClick(cluster)
+                  }}
+                >
+                  <ClusterMarker pointCount={pointCount} />
+                </Marker>
+              )
+            }
 
-          const marker = new maplibregl.Marker(markerEl)
-            .setLngLat([poi.lon, poi.lat])
-            .addTo(map.current!)
-          
-          markersRef.current.push(marker)
-        } else {
-          // Cluster marker
-          const markerEl = document.createElement('div')
-          markerEl.className = 'map-marker'
-          
-          // Create SVG element
-          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-          svg.setAttribute('width', '24')
-          svg.setAttribute('height', '24')
-          svg.setAttribute('viewBox', '0 0 24 24')
-          svg.style.cursor = 'pointer'
-          
-          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-          path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z')
-          path.setAttribute('fill', '#353535')
-          path.setAttribute('stroke', 'white')
-          path.setAttribute('stroke-width', '2')
-          
-          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
-          text.setAttribute('x', '12')
-          text.setAttribute('y', '12')
-          text.setAttribute('text-anchor', 'middle')
-          text.setAttribute('fill', 'white')
-          text.setAttribute('font-family', 'Arial, sans-serif')
-          text.setAttribute('font-weight', 'bold')
-          text.setAttribute('font-size', '7')
-          text.textContent = cluster.pois.length.toString()
-          
-          svg.appendChild(path)
-          svg.appendChild(text)
-          markerEl.appendChild(svg)
+            const { item, itemType } = cluster.properties
+            return (
+              <Marker
+                key={`${itemType}-${item.id}`}
+                longitude={longitude}
+                latitude={latitude}
+                onClick={(e) => {
+                  e.originalEvent.stopPropagation()
+                  handleMarkerClick(cluster)
+                }}
+              >
+                {itemType === 'place' ? (
+                  <PlaceMarker place={item} />
+                ) : (
+                  <POIMarker poi={item} />
+                )}
+              </Marker>
+            )
+          })}
 
-          markerEl.addEventListener('click', (e) => {
-            e.stopPropagation()
-            showClusterPopup(cluster)
-          })
+          {/* Regular popup for individual items */}
+          {popupInfo && (
+            <Popup
+              longitude={popupInfo.longitude}
+              latitude={popupInfo.latitude}
+              onClose={() => setPopupInfo(null)}
+              closeButton={true}
+              closeOnClick={false}
+              maxWidth="300px"
+            >
+              <div className="p-3 min-w-64">
+                <h3 className="font-semibold mb-2">{popupInfo.item.name}</h3>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary">
+                    {isPlace(popupInfo.item) 
+                      ? (popupInfo.item.designations && popupInfo.item.designations.length > 0 
+                          ? getDesignationNames(popupInfo.item.designations).join(', ')
+                          : 'Unknown') 
+                      : 'POI'
+                    }
+                  </Badge>
+                  <div className="flex items-center gap-1">
+                    <Star size={14} className="text-yellow-500 fill-yellow-500" />
+                    <span className="text-sm">{popupInfo.item.rating}</span>
+                  </div>
+                </div>
+                {!isPlace(popupInfo.item) && (
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {popupInfo.item.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? (
+                        <Badge key={taxonomyId} variant="outline" className="text-xs">
+                          {taxonomy.name}
+                        </Badge>
+                      ) : null
+                    })}
+                  </div>
+                )}
+                <p className="text-sm mb-3 line-clamp-2">{popupInfo.item.description}</p>
+                <Button 
+                  size="sm"
+                  className="w-full text-xs"
+                  onClick={() => handleGetDirections(popupInfo.item)}
+                >
+                  Get Directions
+                </Button>
+              </div>
+            </Popup>
+          )}
 
-          const marker = new maplibregl.Marker(markerEl)
-            .setLngLat([cluster.center.lon, cluster.center.lat])
-            .addTo(map.current!)
-          
-          markersRef.current.push(marker)
-        }
-      })
-    }
+          {/* Cluster popup */}
+          {clusterPopupInfo && (
+            <Popup
+              longitude={clusterPopupInfo.longitude}
+              latitude={clusterPopupInfo.latitude}
+              onClose={() => setClusterPopupInfo(null)}
+              closeButton={true}
+              closeOnClick={false}
+              maxWidth="320px"
+            >
+              <div className="p-3 min-w-72 max-h-60 overflow-y-auto">
+                <h3 className="font-semibold text-sm mb-3">{clusterPopupInfo.items.length} Items</h3>
+                <div className="space-y-2 mb-3">
+                  {clusterPopupInfo.items.map(({ item, itemType }, index) => {
+                    const taxonomyBadges = !isPlace(item) ? item.taxonomies.map(taxonomyId => {
+                      const taxonomy = getTaxonomyById(taxonomyId)
+                      return taxonomy ? taxonomy.name : ''
+                    }).filter(Boolean).join(', ') : ''
 
-    map.current.on('zoomend', handleZoomEnd)
-
-    return () => {
-      if (map.current) {
-        map.current.off('zoomend', handleZoomEnd)
-      }
-    }
-  }, [mapLoaded, placesWithDistance, poisWithDistance, userLocation, showItemPopup, showClusterPopup])
-
-  // Calculate center based on items to show
-  useEffect(() => {
-    if (!map.current || !mapLoaded) return
-
-    const allItems = [...placesToShow, ...poisToShow]
-    if (allItems.length > 0) {
-      const avgLat = allItems.reduce((sum, item) => sum + item.lat, 0) / allItems.length
-      const avgLon = allItems.reduce((sum, item) => sum + item.lon, 0) / allItems.length
-      
-      map.current.flyTo({
-        center: [avgLon, avgLat],
-        zoom: userLocation ? 11 : 9
-      })
-    }
-    
-    // Use user location if available
-    if (userLocation) {
-      map.current.flyTo({
-        center: [userLocation[1], userLocation[0]],
-        zoom: 11
-      })
-    }
-  }, [placesToShow, poisToShow, userLocation, mapLoaded])
-
-  const handleCenterOnLocation = () => {
-    if (userLocation && map.current) {
-      map.current.flyTo({
-        center: [userLocation[1], userLocation[0]],
-        zoom: 12
-      })
-    } else {
-      refreshLocation()
-    }
-  }
-
-  return (
-    <div className="relative w-full h-full">
-      {/* Map Container */}
-      <div className="h-full w-full relative">
-        <div 
-          ref={mapContainer} 
-          className="map-container w-full h-full absolute inset-0"
-          style={{ minHeight: '400px', height: '100%', width: '100%' }}
-        />
-        {!mapLoaded && (
-          <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-              <p className="text-sm text-muted-foreground">Loading map...</p>
-            </div>
-          </div>
-        )}
+                    return (
+                      <div key={`${itemType}-${item.id}-${index}`} className="border-b border-gray-100 pb-2 mb-2 last:border-b-0 last:pb-0 last:mb-0">
+                        <h4 className="font-medium text-sm">{item.name}</h4>
+                        {taxonomyBadges && <p className="text-xs text-gray-600 mb-1">{taxonomyBadges}</p>}
+                        <p className="text-xs text-gray-500 line-clamp-1">{item.description}</p>
+                      </div>
+                    )
+                  })}
+                </div>
+                <Button 
+                  size="sm"
+                  className="w-full text-xs"
+                  onClick={() => {
+                    // Find the cluster and zoom to it
+                    const clusterToZoom = clusters.find((c: any) => 
+                      c.geometry.coordinates[0] === clusterPopupInfo.longitude &&
+                      c.geometry.coordinates[1] === clusterPopupInfo.latitude
+                    )
+                    if (clusterToZoom) {
+                      handleZoomToCluster(clusterToZoom)
+                    }
+                  }}
+                >
+                  Zoom to View All
+                </Button>
+              </div>
+            </Popup>
+          )}
+        </Map>
       </div>
 
       {/* Map Controls */}
@@ -890,7 +591,7 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
               {!isPlace(selectedItem) && (
                 <div className="space-y-4 mb-6">
                   <div>
-                    <h4 className="font-semibold mb-2">Features</h4>
+                    <h4 className="font-semibold mb-2">Designations</h4>
                     <div className="space-y-2">
                       {selectedItem.taxonomies.map(taxonomyId => {
                         const taxonomy = getTaxonomyById(taxonomyId)
