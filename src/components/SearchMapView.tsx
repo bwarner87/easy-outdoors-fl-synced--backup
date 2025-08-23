@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import { Map, Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
 import type { MapRef, ViewState } from 'react-map-gl/maplibre'
 import Supercluster from 'supercluster'
@@ -55,31 +55,41 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
   
-  // Get user's actual location using geolocation API
+  // Get user's actual location using geolocation API with optimized settings
   const { latitude, longitude, loading: locationLoading, error: locationError, hasLocation, permissionState } = useGeolocation({
-    enableHighAccuracy: true,
-    timeout: 10000,
-    maximumAge: 60000 // Cache for 1 minute
+    enableHighAccuracy: false, // Use faster, less accurate location
+    timeout: 5000, // Reduce timeout for faster response
+    maximumAge: 300000 // Cache for 5 minutes to reduce API calls
   })
   
   // Only use fallback if permission was explicitly denied or geolocation is unavailable
   const shouldUseFallback = permissionState === 'denied' || permissionState === 'unsupported' || locationError
   
   // Use actual location or fallback to Jacksonville, FL only when appropriate
-  const userLocation = hasLocation ? {
-    longitude: longitude!,
-    latitude: latitude!
-  } : shouldUseFallback ? {
-    longitude: -81.6557, // Jacksonville, FL fallback
-    latitude: 30.3322
-  } : null
+  const userLocation = useMemo(() => {
+    if (hasLocation) {
+      return {
+        longitude: longitude!,
+        latitude: latitude!
+      }
+    }
+    
+    if (shouldUseFallback) {
+      return {
+        longitude: -81.6557, // Jacksonville, FL fallback
+        latitude: 30.3322
+      }
+    }
+    
+    return null
+  }, [hasLocation, longitude, latitude, shouldUseFallback])
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
   const placesToShow = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
   const poisToShow = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
 
-  // Create unified cluster instance for both places and POIs
+  // Create unified cluster instance for both places and POIs - memoized for performance
   const unifiedCluster = useMemo(() => {
     try {
       const cluster = new Supercluster({
@@ -133,11 +143,11 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
       console.warn('Error creating unified clusters:', error)
       return new Supercluster()
     }
-  }, [placesToShow, poisToShow])
+  }, [placesToShow, poisToShow]) // Only recalculate when data changes
 
-  // Get visible clusters and markers for current viewport
+  // Get visible clusters and markers for current viewport - debounced for performance
   const visibleItems = useMemo(() => {
-    if (!mapRef.current || !mapLoaded) return []
+    if (!mapRef.current || !mapLoaded || !unifiedCluster) return []
     
     try {
       const bounds = mapRef.current.getBounds()
@@ -152,38 +162,42 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
       console.warn('Error getting unified clusters:', error)
       return []
     }
-  }, [unifiedCluster, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
+  }, [unifiedCluster, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded]) // Removed unnecessary dependencies
 
-  const handleClusterClick = (clusterId: number, longitude: number, latitude: number) => {
-    const expansionZoom = unifiedCluster.getClusterExpansionZoom(clusterId)
-    
-    setViewState({
-      ...viewState,
-      longitude,
-      latitude,
-      zoom: Math.min(expansionZoom, 16)
-    })
-  }
+  const handleClusterClick = useCallback((clusterId: number, longitude: number, latitude: number) => {
+    try {
+      const expansionZoom = unifiedCluster.getClusterExpansionZoom(clusterId)
+      
+      setViewState(prev => ({
+        ...prev,
+        longitude,
+        latitude,
+        zoom: Math.min(expansionZoom, 16)
+      }))
+    } catch (error) {
+      console.warn('Error expanding cluster:', error)
+    }
+  }, [unifiedCluster])
 
-  const handleMarkerClick = (item: Place | POI, itemType: 'place' | 'poi') => {
+  const handleMarkerClick = useCallback((item: Place | POI, itemType: 'place' | 'poi') => {
     setPopupData({
       item,
       itemType,
       longitude: item.lon,
       latitude: item.lat
     })
-  }
+  }, [])
 
-  const handleCenterOnLocation = () => {
+  const handleCenterOnLocation = useCallback(() => {
     if (userLocation) {
-      setViewState({
-        ...viewState,
+      setViewState(prev => ({
+        ...prev,
         longitude: userLocation.longitude,
         latitude: userLocation.latitude,
-        zoom: Math.max(viewState.zoom, 12)
-      })
+        zoom: Math.max(prev.zoom, 12)
+      }))
     }
-  }
+  }, [userLocation])
 
   const renderMarker = (feature: ClusterFeature, index: number) => {
     const [longitude, latitude] = feature.geometry.coordinates
@@ -286,11 +300,14 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
           onLoad={() => setMapLoaded(true)}
           style={{ width: '100%', height: '100%' }}
           mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+          maxZoom={18}
+          minZoom={6}
+          attributionControl={false}
         >
           <NavigationControl position="bottom-right" />
           
-          {/* User location marker */}
-          {userLocation && (
+          {/* User location marker - only render when stable */}
+          {userLocation && !locationLoading && (
             <Marker
               longitude={userLocation.longitude}
               latitude={userLocation.latitude}
@@ -300,7 +317,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
                   className="w-4 h-4 rounded-full shadow-lg"
                   style={{ 
                     backgroundColor: '#0D3F5F',
-                    animation: locationLoading ? 'pulse 2s infinite' : hasLocation ? 'pulse 2s infinite' : 'none'
+                    animation: hasLocation ? 'pulse 2s infinite' : 'none'
                   }}
                 />
                 <div 

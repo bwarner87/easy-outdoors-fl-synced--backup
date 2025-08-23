@@ -17,7 +17,6 @@ import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { useGeolocation } from '@/hooks/useGeolocation'
-// import SimpleMap from '@/components/SimpleMap'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
 interface SearchScreenProps {
@@ -41,16 +40,16 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
   
-  // Location permission handling
-  const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
+  // Location permission handling - only for map view transitions
+  const { permissionState, shouldShowPrompt, requestPermission, error, hasLocation } = useGeolocation()
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
 
-  // Show location prompt when switching to map view if permission is needed and not already prompted
+  // Show location prompt when switching to map view ONLY if never prompted and no location data
   useEffect(() => {
-    if (viewMode === 'map' && shouldShowPrompt) {
+    if (viewMode === 'map' && shouldShowPrompt && !hasLocation && permissionState === 'prompt') {
       setShowLocationPrompt(true)
     }
-  }, [viewMode, shouldShowPrompt])
+  }, [viewMode, shouldShowPrompt, hasLocation, permissionState])
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
