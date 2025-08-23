@@ -14,7 +14,7 @@ import {
   TreeEvergreen,
   Circle
 } from '@phosphor-icons/react'
-import { samplePlaces, getAllPOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
+import { samplePlaces, getAllPOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 
@@ -143,12 +143,16 @@ export default function MapScreen({}: MapScreenProps) {
       popup.current.remove()
     }
 
+    const designationText = place.designations && place.designations.length > 0 
+      ? getDesignationNames(place.designations).join(', ')
+      : 'Unknown'
+
     const popupContent = document.createElement('div')
     popupContent.className = 'p-3 min-w-72'
     popupContent.innerHTML = `
       <h3 class="font-semibold text-sm mb-1">${place.name}</h3>
       <div class="mb-2">
-        <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">${place.type}</span>
+        <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">${designationText}</span>
       </div>
       <p class="text-xs text-gray-600 mb-3 line-clamp-2">${place.description}</p>
       <div class="flex gap-2">
@@ -970,7 +974,12 @@ export default function MapScreen({}: MapScreenProps) {
                     <div className="flex-1">
                       <h3 className="font-semibold mb-1">{place.name}</h3>
                       <div className="flex items-center gap-2 mb-2">
-                        <Badge variant="secondary" className="text-xs">{place.type}</Badge>
+                        <Badge variant="secondary" className="text-xs">
+                          {place.designations && place.designations.length > 0 
+                            ? getDesignationNames(place.designations).join(', ')
+                            : 'Unknown'
+                          }
+                        </Badge>
                         <div className="flex items-center gap-1">
                           <Star size={14} className="text-yellow-500 fill-yellow-500" />
                           <span className="text-sm">{place.rating}</span>
@@ -1003,7 +1012,12 @@ export default function MapScreen({}: MapScreenProps) {
                 <div className="flex-1">
                   <h2 className="text-xl font-bold mb-1">{selectedPlace.name}</h2>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary">{selectedPlace.type}</Badge>
+                    <Badge variant="secondary">
+                      {selectedPlace.designations && selectedPlace.designations.length > 0 
+                        ? getDesignationNames(selectedPlace.designations).join(', ')
+                        : 'Unknown'
+                      }
+                    </Badge>
                     <div className="flex items-center gap-1">
                       <Star size={16} className="text-yellow-500 fill-yellow-500" />
                       <span className="font-medium">{selectedPlace.rating}</span>

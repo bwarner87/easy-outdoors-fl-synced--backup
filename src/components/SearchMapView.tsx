@@ -11,7 +11,7 @@ import {
   X,
   Circle
 } from '@phosphor-icons/react'
-import { samplePlaces, samplePOIs, getTaxonomyById, type Place, type POI } from '@/lib/data'
+import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { calculateDistance, formatDistance } from '@/lib/utils'
 
@@ -222,7 +222,11 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
       popup.current.remove()
     }
 
-    const itemType = isPlace(item) ? item.type : 'POI'
+    const itemType = isPlace(item) 
+      ? (item.designations && item.designations.length > 0 
+          ? getDesignationNames(item.designations).join(', ')
+          : 'Unknown') 
+      : 'POI'
     const taxonomyBadges = !isPlace(item) ? item.taxonomies.map(taxonomyId => {
       const taxonomy = getTaxonomyById(taxonomyId)
       return taxonomy ? `<span class="inline-flex items-center rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-600">${taxonomy.name}</span>` : ''
@@ -814,7 +818,12 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                   <h2 className="text-xl font-bold mb-1">{selectedItem.name}</h2>
                   <div className="flex items-center gap-2 mb-2">
                     <Badge variant="secondary">
-                      {isPlace(selectedItem) ? selectedItem.type : 'POI'}
+                      {isPlace(selectedItem) 
+                        ? (selectedItem.designations && selectedItem.designations.length > 0 
+                            ? getDesignationNames(selectedItem.designations).join(', ')
+                            : 'Unknown') 
+                        : 'POI'
+                      }
                     </Badge>
                     <div className="flex items-center gap-1">
                       <Star size={16} className="text-yellow-500 fill-yellow-500" />

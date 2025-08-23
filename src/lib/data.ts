@@ -32,7 +32,6 @@ export interface POI {
 export interface Place {
   id: string
   name: string
-  type: string
   description: string
   distance?: number
   rating: number
@@ -55,7 +54,6 @@ export const samplePlaces: Place[] = [
   {
     id: '1',
     name: 'Ichetucknee Springs State Park',
-    type: 'spring',
     description: 'Crystal clear spring with tubing and swimming opportunities in pristine natural setting.',
     distance: 12,
     rating: 4.8,
@@ -72,7 +70,6 @@ export const samplePlaces: Place[] = [
   {
     id: '2',
     name: 'Paynes Prairie Preserve State Park',
-    type: 'preserve',
     description: 'Vast savanna with incredible wildlife viewing including wild horses, bison, and over 270 bird species.',
     distance: 8,
     rating: 4.6,
@@ -89,7 +86,6 @@ export const samplePlaces: Place[] = [
   {
     id: '3',
     name: 'Devil\'s Den',
-    type: 'cave',
     description: 'Underground spring inside a dry cave, perfect for snorkeling and cave diving in crystal clear water.',
     distance: 45,
     rating: 4.7,
@@ -106,7 +102,6 @@ export const samplePlaces: Place[] = [
   {
     id: '4',
     name: 'Blue Spring State Park',
-    type: 'spring',
     description: 'Famous manatee sanctuary with boardwalk viewing and crystal spring swimming area.',
     distance: 35,
     rating: 4.9,
@@ -123,7 +118,6 @@ export const samplePlaces: Place[] = [
   {
     id: '5',
     name: 'Rainbow Springs State Park',
-    type: 'spring',
     description: 'One of Florida\'s largest springs with swimming, kayaking, and beautiful rainbow-colored reflections.',
     distance: 25,
     rating: 4.7,
@@ -140,7 +134,6 @@ export const samplePlaces: Place[] = [
   {
     id: '6',
     name: 'Ginnie Springs',
-    type: 'spring',
     description: 'Popular spring complex with multiple springs, excellent for swimming, snorkeling, and cave diving.',
     distance: 18,
     rating: 4.5,
@@ -415,8 +408,7 @@ export function searchPlaces(query: string): Place[] {
   return samplePlaces.filter(place => 
     place.name.toLowerCase().includes(lowercaseQuery) ||
     place.description.toLowerCase().includes(lowercaseQuery) ||
-    place.activities.some(activity => activity.toLowerCase().includes(lowercaseQuery)) ||
-    place.type.toLowerCase().includes(lowercaseQuery)
+    place.activities.some(activity => activity.toLowerCase().includes(lowercaseQuery))
   ).map(place => ({
     ...place,
     pois: getPOIsForPlace(place.id)
@@ -525,6 +517,12 @@ export function getDesignationsWithCounts(): (Designation & { count: number })[]
 
 export function getDesignationById(designationId: string): Designation | undefined {
   return sampleDesignations.find(designation => designation.id === designationId)
+}
+
+export function getDesignationNames(designationIds: string[]): string[] {
+  return designationIds
+    .map(id => getDesignationById(id)?.name)
+    .filter((name): name is string => Boolean(name))
 }
 
 export function getPlacesByDesignation(designationId: string): Place[] {

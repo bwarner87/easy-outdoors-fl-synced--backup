@@ -17,7 +17,7 @@ import {
   Edit,
   MapPin,
   Star
-} from '@phosphor-icons/react'
+import { getDesignationNames } from '@/lib/data'
 
 export default function ProfileScreen() {
   const [user, setUser] = useKV('currentUser', {
@@ -50,9 +50,9 @@ export default function ProfileScreen() {
   })
 
   const [favorites] = useKV('favoriteePlaces', [
-    { id: '1', name: 'Ichetucknee Springs State Park', type: 'spring' },
-    { id: '2', name: 'Paynes Prairie Preserve', type: 'preserve' },
-    { id: '3', name: 'Devil\'s Den', type: 'cave' }
+    { id: '1', name: 'Ichetucknee Springs State Park', designations: ['state_park'] },
+    { id: '2', name: 'Paynes Prairie Preserve', designations: ['state_park', 'national_wildlife_refuge'] },
+    { id: '3', name: 'Devil\'s Den', designations: ['historic_landmark'] }
   ])
 
   const [activeTab, setActiveTab] = useState('profile')
@@ -177,7 +177,10 @@ export default function ProfileScreen() {
                     <span className="text-sm">{place.name}</span>
                   </div>
                   <Badge variant="outline" className="text-xs capitalize">
-                    {place.type}
+                    {place.designations && place.designations.length > 0 
+                      ? getDesignationNames(place.designations).join(', ')
+                      : 'Unknown'
+                    }
                   </Badge>
                 </div>
               ))}

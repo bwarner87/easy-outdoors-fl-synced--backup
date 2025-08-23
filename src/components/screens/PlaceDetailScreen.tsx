@@ -15,7 +15,7 @@ import {
   AlertTriangle,
   TreeEvergreen
 } from '@phosphor-icons/react'
-import { type Place, type POI } from '@/lib/data'
+import { type Place, type POI, getDesignationNames } from '@/lib/data'
 import { useKV } from '@github/spark/hooks'
 import { formatDistance } from '@/lib/utils'
 import POICard from '@/components/POICard'
@@ -69,7 +69,11 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
           <div className="flex-1">
             <h1 className="font-bold text-base truncate">{place.name}</h1>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs h-4">{place.type}</Badge>
+              {place.designations && place.designations.length > 0 && (
+                <Badge variant="secondary" className="text-xs h-4">
+                  {getDesignationNames(place.designations).join(', ')}
+                </Badge>
+              )}
               <div className="flex items-center gap-1">
                 <Star size={12} className="text-yellow-500 fill-yellow-500" />
                 <span className="text-xs text-muted-foreground">{place.rating}</span>

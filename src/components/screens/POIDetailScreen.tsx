@@ -11,7 +11,7 @@ import {
   Info,
   Share
 } from '@phosphor-icons/react'
-import { type POI, getTaxonomyById, getPlaceById } from '@/lib/data'
+import { type POI, getTaxonomyById, getPlaceById, getDesignationNames } from '@/lib/data'
 import { useKV } from '@github/spark/hooks'
 
 interface POIDetailScreenProps {
@@ -67,7 +67,11 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
             <div className="flex-1">
               <h1 className="font-bold text-base truncate">{poi.name}</h1>
               <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="text-xs h-4">{poi.type}</Badge>
+                {poi.taxonomies && poi.taxonomies.length > 0 && (
+                  <Badge variant="secondary" className="text-xs h-4">
+                    {poi.taxonomies.map(taxonomyId => getTaxonomyById(taxonomyId)?.name).filter(Boolean).join(', ')}
+                  </Badge>
+                )}
               </div>
             </div>
             <div className="flex gap-1">
@@ -158,7 +162,12 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               >
                 <div>
                   <h3 className="font-medium">{associatedPlace.name}</h3>
-                  <p className="text-sm text-muted-foreground">{associatedPlace.type}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {associatedPlace.designations && associatedPlace.designations.length > 0 
+                      ? getDesignationNames(associatedPlace.designations).join(', ')
+                      : 'Unknown designation'
+                    }
+                  </p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Star size={14} weight="fill" className="text-yellow-500" />
