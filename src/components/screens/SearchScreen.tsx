@@ -122,7 +122,8 @@ export default function SearchScreen({
   const totalResults = searchResults.places.length + searchResults.pois.length
 
   return (
-    <div className="flex flex-col h-full">
+    <>
+      <div className="flex flex-col h-full">
       {/* Search Header */}
       <div className="p-2 bg-card border-b border-border">
         <div className="flex gap-2 mb-2">
@@ -308,6 +309,6 @@ export default function SearchScreen({
         permissionState={permissionState}
         error={locationError}
       />
-    </div>
+    </>
   )
 }
