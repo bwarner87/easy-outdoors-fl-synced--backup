@@ -15,6 +15,8 @@ import {
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
+import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
+import { useGeolocation } from '@/hooks/useGeolocation'
 // import SimpleMap from '@/components/SimpleMap'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
@@ -38,6 +40,17 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
+  
+  // Location permission handling
+  const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
+  const [showLocationPrompt, setShowLocationPrompt] = useState(false)
+
+  // Show location prompt when switching to map view for first time
+  useEffect(() => {
+    if (viewMode === 'map' && shouldShowPrompt) {
+      setShowLocationPrompt(true)
+    }
+  }, [viewMode, shouldShowPrompt])
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
@@ -271,6 +284,18 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* Location Permission Prompt */}
+      <LocationPermissionPrompt
+        isOpen={showLocationPrompt}
+        onClose={() => setShowLocationPrompt(false)}
+        onEnableLocation={() => {
+          requestPermission()
+          setShowLocationPrompt(false)
+        }}
+        permissionState={permissionState}
+        error={error}
+      />
     </div>
   )
 }

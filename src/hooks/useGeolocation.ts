@@ -1,12 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
 
+type PermissionState = 'prompt' | 'granted' | 'denied' | 'unsupported'
+
 interface GeolocationState {
   latitude: number | null
   longitude: number | null
   accuracy: number | null
   error: GeolocationPositionError | null
   loading: boolean
+  permissionState: PermissionState
+  hasPrompted: boolean
 }
 
 interface GeolocationOptions {
@@ -35,12 +39,17 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     timestamp: number
   } | null>('user-location', null)
 
+  // Track if we've shown the permission prompt
+  const [hasShownPermissionPrompt, setHasShownPermissionPrompt] = useKV('location-permission-prompted', false)
+
   const [state, setState] = useState<GeolocationState>({
     latitude: lastKnownLocation?.latitude || null,
     longitude: lastKnownLocation?.longitude || null,
     accuracy: null,
     error: null,
-    loading: false
+    loading: false,
+    permissionState: 'geolocation' in navigator ? 'prompt' : 'unsupported',
+    hasPrompted: hasShownPermissionPrompt
   })
 
   const [watchId, setWatchId] = useState<number | null>(null)
@@ -48,13 +57,15 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   const handleSuccess = useCallback((position: GeolocationPosition) => {
     const { latitude, longitude, accuracy } = position.coords
     
-    setState({
+    setState(prev => ({
+      ...prev,
       latitude,
       longitude,
       accuracy,
       error: null,
-      loading: false
-    })
+      loading: false,
+      permissionState: 'granted'
+    }))
 
     // Store the location for future use
     setLastKnownLocation({
@@ -65,10 +76,14 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   }, [setLastKnownLocation])
 
   const handleError = useCallback((error: GeolocationPositionError) => {
+    const permissionState: PermissionState = 
+      error.code === error.PERMISSION_DENIED ? 'denied' : 'prompt'
+    
     setState(prev => ({
       ...prev,
       error,
-      loading: false
+      loading: false,
+      permissionState
     }))
     
     // If we have a cached location and it's recent (within 24 hours), use it
@@ -77,14 +92,19 @@ export function useGeolocation(options: GeolocationOptions = {}) {
         ...prev,
         latitude: lastKnownLocation.latitude,
         longitude: lastKnownLocation.longitude,
-        error
+        error,
+        permissionState
       }))
     }
   }, [lastKnownLocation])
 
   const getCurrentPosition = useCallback(() => {
     if (!navigator.geolocation) {
-      handleError(new GeolocationPositionError())
+      setState(prev => ({
+        ...prev,
+        permissionState: 'unsupported',
+        error: new GeolocationPositionError()
+      }))
       return
     }
 
@@ -112,6 +132,12 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     }
   }, [enableHighAccuracy, timeout, maximumAge, watchPosition, handleSuccess, handleError])
 
+  const requestPermission = useCallback(() => {
+    setHasShownPermissionPrompt(true)
+    setState(prev => ({ ...prev, hasPrompted: true }))
+    getCurrentPosition()
+  }, [getCurrentPosition, setHasShownPermissionPrompt])
+
   const clearWatch = useCallback(() => {
     if (watchId !== null) {
       navigator.geolocation.clearWatch(watchId)
@@ -119,14 +145,17 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     }
   }, [watchId])
 
-  // Start geolocation on mount
+  // Don't automatically start geolocation - wait for permission request
   useEffect(() => {
-    getCurrentPosition()
+    // Check if we already have permission or if location was previously granted
+    if (hasShownPermissionPrompt && navigator.geolocation) {
+      getCurrentPosition()
+    }
     
     return () => {
       clearWatch()
     }
-  }, [getCurrentPosition, clearWatch])
+  }, [hasShownPermissionPrompt, getCurrentPosition, clearWatch])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -139,10 +168,12 @@ export function useGeolocation(options: GeolocationOptions = {}) {
 
   return {
     ...state,
+    requestPermission,
     getCurrentPosition,
     clearWatch,
     isSupported: 'geolocation' in navigator,
-    hasLocation: state.latitude !== null && state.longitude !== null
+    hasLocation: state.latitude !== null && state.longitude !== null,
+    shouldShowPrompt: !state.hasPrompted && state.permissionState === 'prompt'
   }
 }
 
@@ -151,6 +182,6 @@ class GeolocationPositionError implements GeolocationPositionError {
   readonly PERMISSION_DENIED = 1
   readonly POSITION_UNAVAILABLE = 2
   readonly TIMEOUT = 3
-  readonly code = this.PERMISSION_DENIED
+  readonly code = this.POSITION_UNAVAILABLE
   readonly message = 'Geolocation is not supported by this browser'
 }

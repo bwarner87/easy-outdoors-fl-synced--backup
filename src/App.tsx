@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { 
@@ -13,6 +13,8 @@ import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
+import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
+import { useGeolocation } from '@/hooks/useGeolocation'
 import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } from '@/lib/data'
 
 export default function App() {
@@ -27,6 +29,22 @@ export default function App() {
     avatar: null,
     joinDate: '2024-01-01'
   })
+
+  // Location permission handling - only show prompt for new users
+  const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
+  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useKV('has-seen-welcome-location-prompt', false)
+  const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
+
+  // Show welcome location prompt for new users after a short delay
+  useEffect(() => {
+    if (shouldShowPrompt && !hasSeenWelcomePrompt) {
+      const timer = setTimeout(() => {
+        setShowWelcomeLocationPrompt(true)
+        setHasSeenWelcomePrompt(true)
+      }, 2000) // Show after 2 seconds
+      return () => clearTimeout(timer)
+    }
+  }, [shouldShowPrompt, hasSeenWelcomePrompt, setHasSeenWelcomePrompt])
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)
@@ -159,6 +177,18 @@ export default function App() {
       <div className="flex-shrink-0">
         <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} onNavigate={handleNavigation} />
       </div>
+
+      {/* Welcome Location Permission Prompt */}
+      <LocationPermissionPrompt
+        isOpen={showWelcomeLocationPrompt}
+        onClose={() => setShowWelcomeLocationPrompt(false)}
+        onEnableLocation={() => {
+          requestPermission()
+          setShowWelcomeLocationPrompt(false)
+        }}
+        permissionState={permissionState}
+        error={error}
+      />
     </div>
   )
 }
