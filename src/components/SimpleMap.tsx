@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Map, Marker, NavigationControl } from 'react-map-gl/maplibre'
 import type { ViewState } from 'react-map-gl/maplibre'
-import { MapPin } from '@phosphor-icons/react'
+import { MapPin, NavigationArrow } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { useGeolocation } from '@/hooks/useGeolocation'
 
 interface SimpleMapProps {
   places: Array<{ id: string; name: string; lat: number; lon: number }>
@@ -15,8 +17,35 @@ export default function SimpleMap({ places, pois }: SimpleMapProps) {
     zoom: 9
   })
 
+  // Get user's actual location using geolocation API
+  const { latitude, longitude, loading: locationLoading, hasLocation } = useGeolocation({
+    enableHighAccuracy: true,
+    timeout: 10000,
+    maximumAge: 60000 // Cache for 1 minute
+  })
+  
+  // Use actual location or fallback to Jacksonville, FL for demo
+  const userLocation = hasLocation ? {
+    longitude: longitude!,
+    latitude: latitude!
+  } : {
+    longitude: -81.6557, // Jacksonville, FL fallback
+    latitude: 30.3322
+  }
+
+  const handleCenterOnLocation = () => {
+    if (hasLocation || userLocation) {
+      setViewState({
+        ...viewState,
+        longitude: userLocation.longitude,
+        latitude: userLocation.latitude,
+        zoom: Math.max(viewState.zoom, 12)
+      })
+    }
+  }
+
   return (
-    <div className="w-full h-full">
+    <div className="relative w-full h-full">
       <Map
         {...viewState}
         onMove={evt => setViewState(evt.viewState)}
@@ -24,6 +53,28 @@ export default function SimpleMap({ places, pois }: SimpleMapProps) {
         mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
       >
         <NavigationControl position="bottom-right" />
+        
+        {/* User location marker */}
+        {userLocation && (
+          <Marker
+            longitude={userLocation.longitude}
+            latitude={userLocation.latitude}
+          >
+            <div className="relative">
+              <div 
+                className="w-4 h-4 rounded-full shadow-lg"
+                style={{ 
+                  backgroundColor: '#0D3F5F',
+                  animation: locationLoading ? 'pulse 2s infinite' : hasLocation ? 'pulse 2s infinite' : 'none'
+                }}
+              />
+              <div 
+                className="absolute inset-0 w-4 h-4 rounded-full animate-ping"
+                style={{ backgroundColor: '#0D3F5F', opacity: 0.3 }}
+              />
+            </div>
+          </Marker>
+        )}
         
         {/* Render places */}
         {places.map((place) => (
@@ -51,6 +102,36 @@ export default function SimpleMap({ places, pois }: SimpleMapProps) {
           </Marker>
         ))}
       </Map>
+
+      {/* Location Center Button */}
+      <div className="absolute top-4 right-4 z-10">
+        <Button
+          size="sm"
+          onClick={handleCenterOnLocation}
+          disabled={!userLocation || locationLoading}
+          className="w-10 h-10 p-0 shadow-lg"
+          style={{
+            backgroundColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
+            borderColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
+            opacity: locationLoading ? 0.6 : 1
+          }}
+          title={
+            locationLoading ? 'Getting your location...' :
+            hasLocation ? 'Center on your location' :
+            'Center on fallback location'
+          }
+        >
+          <NavigationArrow 
+            size={18} 
+            className={
+              (hasLocation || userLocation) && !locationLoading ? 'text-white' : ''
+            }
+            style={{
+              animation: locationLoading ? 'spin 1s linear infinite' : 'none'
+            }}
+          />
+        </Button>
+      </div>
     </div>
   )
 }

@@ -12,6 +12,7 @@ import {
   NavigationArrow
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
+import { useGeolocation } from '@/hooks/useGeolocation'
 
 interface SearchMapViewProps {
   searchResults: { places: Place[], pois: POI[] }
@@ -54,9 +55,19 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
   
-  // Jacksonville, FL coordinates for demo purposes
-  const userLocation = {
-    longitude: -81.6557,
+  // Get user's actual location using geolocation API
+  const { latitude, longitude, loading: locationLoading, error: locationError, hasLocation } = useGeolocation({
+    enableHighAccuracy: true,
+    timeout: 10000,
+    maximumAge: 60000 // Cache for 1 minute
+  })
+  
+  // Use actual location or fallback to Jacksonville, FL for demo
+  const userLocation = hasLocation ? {
+    longitude: longitude!,
+    latitude: latitude!
+  } : {
+    longitude: -81.6557, // Jacksonville, FL fallback
     latitude: 30.3322
   }
   
@@ -161,7 +172,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   }
 
   const handleCenterOnLocation = () => {
-    if (userLocation) {
+    if (hasLocation || userLocation) {
       setViewState({
         ...viewState,
         longitude: userLocation.longitude,
@@ -283,8 +294,11 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
             >
               <div className="relative">
                 <div 
-                  className="w-4 h-4 rounded-full shadow-lg animate-pulse"
-                  style={{ backgroundColor: '#0D3F5F' }}
+                  className="w-4 h-4 rounded-full shadow-lg"
+                  style={{ 
+                    backgroundColor: '#0D3F5F',
+                    animation: locationLoading ? 'pulse 2s infinite' : hasLocation ? 'pulse 2s infinite' : 'none'
+                  }}
                 />
                 <div 
                   className="absolute inset-0 w-4 h-4 rounded-full animate-ping"
@@ -383,14 +397,29 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         <Button
           size="sm"
           onClick={handleCenterOnLocation}
-          disabled={!userLocation}
+          disabled={!userLocation || locationLoading}
           className="w-10 h-10 p-0 shadow-lg"
           style={{
-            backgroundColor: userLocation ? '#0D3F5F' : undefined,
-            borderColor: userLocation ? '#0D3F5F' : undefined
+            backgroundColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
+            borderColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
+            opacity: locationLoading ? 0.6 : 1
           }}
+          title={
+            locationLoading ? 'Getting your location...' :
+            locationError ? 'Location unavailable (using fallback)' :
+            hasLocation ? 'Center on your location' :
+            'Center on fallback location'
+          }
         >
-          <NavigationArrow size={18} className={userLocation ? 'text-white' : ''} />
+          <NavigationArrow 
+            size={18} 
+            className={
+              (hasLocation || userLocation) && !locationLoading ? 'text-white' : ''
+            }
+            style={{
+              animation: locationLoading ? 'spin 1s linear infinite' : 'none'
+            }}
+          />
         </Button>
       </div>
 

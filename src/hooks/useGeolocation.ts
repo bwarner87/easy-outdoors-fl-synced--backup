@@ -1,81 +1,156 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { useKV } from '@github/spark/hooks'
 
 interface GeolocationState {
-  location: [number, number] | null
-  error: string | null
+  latitude: number | null
+  longitude: number | null
+  accuracy: number | null
+  error: GeolocationPositionError | null
   loading: boolean
 }
 
-export function useGeolocation() {
+interface GeolocationOptions {
+  enableHighAccuracy?: boolean
+  timeout?: number
+  maximumAge?: number
+  watchPosition?: boolean
+}
+
+/**
+ * Custom hook for managing geolocation with fallback to stored location
+ * Provides the user's current location with error handling and loading states
+ */
+export function useGeolocation(options: GeolocationOptions = {}) {
+  const {
+    enableHighAccuracy = true,
+    timeout = 10000,
+    maximumAge = 60000, // Cache for 1 minute
+    watchPosition = false
+  } = options
+
+  // Store last known location in persistent storage
+  const [lastKnownLocation, setLastKnownLocation] = useKV<{
+    latitude: number
+    longitude: number
+    timestamp: number
+  } | null>('user-location', null)
+
   const [state, setState] = useState<GeolocationState>({
-    location: null,
+    latitude: lastKnownLocation?.latitude || null,
+    longitude: lastKnownLocation?.longitude || null,
+    accuracy: null,
     error: null,
-    loading: true
+    loading: false
   })
 
-  useEffect(() => {
+  const [watchId, setWatchId] = useState<number | null>(null)
+
+  const handleSuccess = useCallback((position: GeolocationPosition) => {
+    const { latitude, longitude, accuracy } = position.coords
+    
+    setState({
+      latitude,
+      longitude,
+      accuracy,
+      error: null,
+      loading: false
+    })
+
+    // Store the location for future use
+    setLastKnownLocation({
+      latitude,
+      longitude,
+      timestamp: Date.now()
+    })
+  }, [setLastKnownLocation])
+
+  const handleError = useCallback((error: GeolocationPositionError) => {
+    setState(prev => ({
+      ...prev,
+      error,
+      loading: false
+    }))
+    
+    // If we have a cached location and it's recent (within 24 hours), use it
+    if (lastKnownLocation && (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000) {
+      setState(prev => ({
+        ...prev,
+        latitude: lastKnownLocation.latitude,
+        longitude: lastKnownLocation.longitude,
+        error
+      }))
+    }
+  }, [lastKnownLocation])
+
+  const getCurrentPosition = useCallback(() => {
     if (!navigator.geolocation) {
-      setState({
-        location: [29.6516, -82.3248], // Default to Gainesville, FL
-        error: 'Geolocation not supported',
-        loading: false
-      })
+      handleError(new GeolocationPositionError())
       return
     }
 
-    const success = (position: GeolocationPosition) => {
-      setState({
-        location: [position.coords.latitude, position.coords.longitude],
-        error: null,
-        loading: false
-      })
+    setState(prev => ({ ...prev, loading: true, error: null }))
+
+    const positionOptions: PositionOptions = {
+      enableHighAccuracy,
+      timeout,
+      maximumAge
     }
 
-    const error = (error: GeolocationPositionError) => {
-      setState({
-        location: [29.6516, -82.3248], // Default to Gainesville, FL
-        error: error.message,
-        loading: false
-      })
+    if (watchPosition) {
+      const id = navigator.geolocation.watchPosition(
+        handleSuccess,
+        handleError,
+        positionOptions
+      )
+      setWatchId(id)
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        handleSuccess,
+        handleError,
+        positionOptions
+      )
     }
+  }, [enableHighAccuracy, timeout, maximumAge, watchPosition, handleSuccess, handleError])
 
-    navigator.geolocation.getCurrentPosition(success, error, {
-      enableHighAccuracy: true,
-      timeout: 5000,
-      maximumAge: 0
-    })
-  }, [])
-
-  const refreshLocation = () => {
-    if (!navigator.geolocation) return
-
-    setState(prev => ({ ...prev, loading: true }))
-
-    const success = (position: GeolocationPosition) => {
-      setState({
-        location: [position.coords.latitude, position.coords.longitude],
-        error: null,
-        loading: false
-      })
+  const clearWatch = useCallback(() => {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId)
+      setWatchId(null)
     }
+  }, [watchId])
 
-    const error = (error: GeolocationPositionError) => {
-      setState(prev => ({
-        ...prev,
-        error: error.message,
-        loading: false
-      }))
+  // Start geolocation on mount
+  useEffect(() => {
+    getCurrentPosition()
+    
+    return () => {
+      clearWatch()
     }
+  }, [getCurrentPosition, clearWatch])
 
-    navigator.geolocation.getCurrentPosition(success, error, {
-      enableHighAccuracy: true,
-      timeout: 5000,
-      maximumAge: 0
-    })
-  }
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId)
+      }
+    }
+  }, [watchId])
 
   return {
     ...state,
-    refreshLocation
+    getCurrentPosition,
+    clearWatch,
+    isSupported: 'geolocation' in navigator,
+    hasLocation: state.latitude !== null && state.longitude !== null
   }
+}
+
+// Create a mock GeolocationPositionError for when geolocation is not supported
+class GeolocationPositionError implements GeolocationPositionError {
+  readonly PERMISSION_DENIED = 1
+  readonly POSITION_UNAVAILABLE = 2
+  readonly TIMEOUT = 3
+  readonly code = this.PERMISSION_DENIED
+  readonly message = 'Geolocation is not supported by this browser'
 }
