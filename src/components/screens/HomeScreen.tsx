@@ -135,21 +135,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             {/* Title */}
             <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
             
-            {/* Designations */}
-            {placeDesignations.length > 0 && (
-              <div className="flex gap-1 mb-2 flex-wrap">
-                {placeDesignations.slice(0, 2).map((designationId) => (
-                  <Badge key={designationId} variant="secondary" className="text-xs py-0 px-1 h-4">
-                    {designationId.replace('_', ' ')}
-                  </Badge>
-                ))}
-                {placeDesignations.length > 2 && (
-                  <Badge variant="secondary" className="text-xs py-0 px-1 h-4">
-                    +{placeDesignations.length - 2}
-                  </Badge>
-                )}
-              </div>
-            )}
+            {/* Place Name */}
+            <p className="text-xs text-muted-foreground mb-2">{place.name}</p>
 
             {/* Bottom Section */}
             <div className="mt-auto">
@@ -158,7 +145,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                 <div className="flex gap-2 text-xs text-muted-foreground">
                   <span>POIs {poiCount}</span>
                   <span>|</span>
-                  <span>Features {taxonomyCount}</span>
+                  <span>Designations {taxonomyCount}</span>
                   <span>|</span>
                   <span>Activities {activityCount}</span>
                 </div>
