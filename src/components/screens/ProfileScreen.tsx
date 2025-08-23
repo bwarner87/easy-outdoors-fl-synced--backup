@@ -17,6 +17,7 @@ import {
   Edit,
   MapPin,
   Star
+} from '@phosphor-icons/react'
 import { getDesignationNames } from '@/lib/data'
 
 export default function ProfileScreen() {
