@@ -169,8 +169,8 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         // Places only - primary color (green)
         clusterColor = 'bg-primary text-primary-foreground'
       } else if (poiCount && !placeCount) {
-        // POIs only - accent color
-        clusterColor = 'bg-accent text-accent-foreground'
+        // POIs only - lime green color to match individual POI markers
+        clusterColor = 'text-white'
         clusterSize = Math.max(26, Math.min(46, 18 + Math.log(point_count) * 6))
       }
 
@@ -184,7 +184,8 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
             className={`cursor-pointer flex items-center justify-center rounded-full border-2 border-white shadow-lg font-bold ${clusterColor}`}
             style={{
               width: clusterSize,
-              height: clusterSize
+              height: clusterSize,
+              backgroundColor: poiCount && !placeCount ? '#66C800' : undefined
             }}
             onClick={() => handleClusterClick(cluster_id, longitude, latitude)}
           >
