@@ -23,6 +23,7 @@ interface SearchMapViewProps {
   locationError?: any
   hasLocation?: boolean
   onCenterOnLocation?: () => void
+  visible?: boolean
 }
 
 interface ClusterFeature {
@@ -58,7 +59,8 @@ export default function SearchMapView({
   locationLoading = false, 
   locationError, 
   hasLocation = false,
-  onCenterOnLocation 
+  onCenterOnLocation,
+  visible = true
 }: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
   const [viewState, setViewState] = useState<ViewState>({
@@ -276,7 +278,10 @@ export default function SearchMapView({
   }
 
   return (
-    <div className="relative w-full h-full">
+    <div 
+      className="relative w-full h-full"
+      style={{ display: visible ? 'block' : 'none' }}
+    >
       {/* Map Container */}
       <div className="absolute inset-0 w-full h-full">
         <Map

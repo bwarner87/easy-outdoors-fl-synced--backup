@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -14,7 +14,6 @@ import {
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
-import SearchMapView from '@/components/SearchMapView'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
@@ -30,6 +29,12 @@ interface SearchScreenProps {
   permissionState?: string
   shouldShowPrompt?: boolean
   requestPermission?: () => void
+  searchResults: { places: Place[], pois: POI[] }
+  setSearchResults: (results: { places: Place[], pois: POI[] }) => void
+  searchQuery: string
+  setSearchQuery: (query: string) => void
+  searchViewMode: 'list' | 'map'
+  setSearchViewMode: (mode: 'list' | 'map') => void
 }
 
 export default function SearchScreen({ 
@@ -43,10 +48,14 @@ export default function SearchScreen({
   hasLocation = false,
   permissionState = 'prompt',
   shouldShowPrompt = false,
-  requestPermission
+  requestPermission,
+  searchResults,
+  setSearchResults,
+  searchQuery,
+  setSearchQuery,
+  searchViewMode,
+  setSearchViewMode
 }: SearchScreenProps) {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<{ places: Place[], pois: POI[] }>({ places: [], pois: [] })
   const [recentSearches] = useKV('recentSearches', [
     'Springs near Gainesville',
     'Easy hiking trails',
@@ -54,22 +63,16 @@ export default function SearchScreen({
     'Waterfalls'
   ])
   const [showFilters, setShowFilters] = useState(false)
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
 
   // Show location prompt when switching to map view ONLY if never prompted and no location data
   useEffect(() => {
-    if (viewMode === 'map' && shouldShowPrompt && !hasLocation && permissionState === 'prompt') {
+    if (searchViewMode === 'map' && shouldShowPrompt && !hasLocation && permissionState === 'prompt') {
       setShowLocationPrompt(true)
     }
-  }, [viewMode, shouldShowPrompt, hasLocation, permissionState])
-
-  const handleCenterOnLocation = useCallback(() => {
-    // This function can be used to trigger any additional logic when centering on location
-    console.log('Centering on user location')
-  }, [])
+  }, [searchViewMode, shouldShowPrompt, hasLocation, permissionState])
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
@@ -146,7 +149,7 @@ export default function SearchScreen({
         </div>
 
         {/* View Toggle and Content */}
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
+        <Tabs value={searchViewMode} onValueChange={(value) => setSearchViewMode(value as 'list' | 'map')}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="list" className="flex items-center gap-2">
               <List size={16} />
@@ -176,10 +179,10 @@ export default function SearchScreen({
         </div>
       )}
 
-      {/* Content */}
+      {/* Content - Only show list view content, map is handled at app level */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')} className="flex-1 flex flex-col h-full">
-          <TabsContent value="list" className="m-0 flex-1 overflow-auto">
+        {searchViewMode === 'list' && (
+          <div className="flex-1 overflow-auto">
             {searchQuery || activeTaxonomy || activeDesignation ? (
               <div className="p-3">
               {totalResults > 0 ? (
@@ -291,22 +294,7 @@ export default function SearchScreen({
               </section>
             </div>
           )}
-        </TabsContent>
-
-          <TabsContent value="map" className="m-0 flex-1 h-full">
-            <SearchMapView 
-              searchResults={searchResults} 
-              searchQuery={searchQuery}
-              onPlaceSelect={onPlaceSelect}
-              onPOISelect={onPOISelect}
-              userLocation={userLocation}
-              locationLoading={locationLoading}
-              locationError={locationError}
-              hasLocation={hasLocation}
-              onCenterOnLocation={handleCenterOnLocation}
-            />
-          </TabsContent>
-        </Tabs>
+        </div>
       </div>
 
       {/* Location Permission Prompt */}

@@ -8,6 +8,7 @@ import {
 import Navigation from '@/components/Navigation'
 import HomeScreen from '@/components/screens/HomeScreen'
 import SearchScreen from '@/components/screens/SearchScreen'
+import SearchMapView from '@/components/SearchMapView'
 import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
@@ -29,6 +30,11 @@ export default function App() {
     avatar: null,
     joinDate: '2024-01-01'
   })
+
+  // Search-related state at app level for persistence
+  const [searchResults, setSearchResults] = useKV('searchResults', { places: [], pois: [] })
+  const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
+  const [searchViewMode, setSearchViewMode] = useKV('searchViewMode', 'list')
 
   // Location permission handling - centralized for the entire app
   const { 
@@ -120,6 +126,11 @@ export default function App() {
     }
   }
 
+  const handleMapCenterOnLocation = useCallback(() => {
+    // This function can be used to trigger any additional logic when centering on location
+    console.log('Centering on user location')
+  }, [])
+
   const handlePlaceSelectFromPOI = (placeId: string) => {
     const place = getPlaceById(placeId)
     if (place) {
@@ -151,6 +162,12 @@ export default function App() {
           permissionState={permissionState}
           shouldShowPrompt={shouldShowPrompt}
           requestPermission={requestPermission}
+          searchResults={searchResults}
+          setSearchResults={setSearchResults}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          searchViewMode={searchViewMode}
+          setSearchViewMode={setSearchViewMode}
         />
       case 'gear':
         return <GearScreen />
@@ -215,8 +232,24 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full max-w-md mx-auto ${currentScreen === 'search' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+      <main className={`flex-1 w-full max-w-md mx-auto ${currentScreen === 'search' ? 'overflow-hidden' : 'overflow-y-auto'} relative`}>
         {renderScreen()}
+        
+        {/* Always-mounted SearchMapView - positioned absolutely to overlay content when visible */}
+        <div className={`absolute inset-0 z-20 ${currentScreen === 'search' && searchViewMode === 'map' ? 'block' : 'hidden'}`}>
+          <SearchMapView
+            searchResults={searchResults}
+            searchQuery={searchQuery}
+            onPlaceSelect={handlePlaceSelect}
+            onPOISelect={handlePOISelect}
+            userLocation={userLocation}
+            locationLoading={locationLoading}
+            locationError={locationError}
+            hasLocation={hasLocation}
+            onCenterOnLocation={handleMapCenterOnLocation}
+            visible={currentScreen === 'search' && searchViewMode === 'map'}
+          />
+        </div>
       </main>
 
       {/* Bottom Navigation */}
