@@ -31,7 +31,7 @@ export default function App() {
   })
 
   // Location permission handling - prompt on app start
-  const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
+  const { permissionState, shouldShowPrompt, requestPermission, error, hasLocation } = useGeolocation()
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(() => {
     // Check session storage for this session's prompt state
     return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
@@ -40,14 +40,14 @@ export default function App() {
 
   // Show welcome location prompt immediately on app start for new users
   useEffect(() => {
-    if (shouldShowPrompt && !hasSeenWelcomePrompt) {
-      // Show immediately when app starts on the home screen
+    if (shouldShowPrompt && !hasSeenWelcomePrompt && !hasLocation) {
+      // Only show if we don't already have location data
       setShowWelcomeLocationPrompt(true)
       setHasSeenWelcomePrompt(true)
       // Store in session storage so it persists only for this session
       sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     }
-  }, [shouldShowPrompt, hasSeenWelcomePrompt])
+  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation])
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)

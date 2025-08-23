@@ -45,14 +45,21 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   // Check if we've shown the welcome prompt this session (should only show once per session)
   const hasSeenWelcomePromptThisSession = sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
 
+  // Determine if we have a valid cached location (within 24 hours)
+  const hasValidCachedLocation = lastKnownLocation && 
+    (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000
+
+  // If we have both prompted before AND have a valid cached location, consider permission granted
+  const hasEffectivePermission = hasShownPermissionPrompt && hasValidCachedLocation
+
   const [state, setState] = useState<GeolocationState>({
-    latitude: null, // Don't show cached location initially to avoid confusion
-    longitude: null,
+    latitude: hasEffectivePermission ? lastKnownLocation!.latitude : null,
+    longitude: hasEffectivePermission ? lastKnownLocation!.longitude : null,
     accuracy: null,
     error: null,
     loading: false,
-    permissionState: 'geolocation' in navigator ? 'prompt' : 'unsupported',
-    hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
+    permissionState: hasEffectivePermission ? 'granted' : ('geolocation' in navigator ? 'prompt' : 'unsupported'),
+    hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession || hasEffectivePermission
   })
 
   const [watchId, setWatchId] = useState<number | null>(null)
@@ -154,26 +161,34 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   useEffect(() => {
     if (lastKnownLocation && hasShownPermissionPrompt && !state.latitude) {
       // Only use cached location if we've previously prompted and don't have current location
-      setState(prev => ({
-        ...prev,
-        latitude: lastKnownLocation.latitude,
-        longitude: lastKnownLocation.longitude
-      }))
+      const isLocationRecent = (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000
+      if (isLocationRecent) {
+        setState(prev => ({
+          ...prev,
+          latitude: lastKnownLocation.latitude,
+          longitude: lastKnownLocation.longitude,
+          permissionState: 'granted'
+        }))
+      }
     }
   }, [lastKnownLocation, hasShownPermissionPrompt, state.latitude])
 
   // Don't automatically start geolocation - wait for permission request
   useEffect(() => {
-    // Check if we already have permission or if location was previously granted
+    // Only automatically get position if we have both prompted before AND have recent cached location
     const hasPromptedBefore = hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
-    if (hasPromptedBefore && navigator.geolocation) {
+    const shouldAutoRequest = hasPromptedBefore && 
+      lastKnownLocation && 
+      (Date.now() - lastKnownLocation.timestamp) < 24 * 60 * 60 * 1000
+    
+    if (shouldAutoRequest && navigator.geolocation && !state.loading) {
       getCurrentPosition()
     }
     
     return () => {
       clearWatch()
     }
-  }, [hasShownPermissionPrompt, hasSeenWelcomePromptThisSession, getCurrentPosition, clearWatch])
+  }, [hasShownPermissionPrompt, hasSeenWelcomePromptThisSession, lastKnownLocation, getCurrentPosition, clearWatch, state.loading])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -191,7 +206,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     clearWatch,
     isSupported: 'geolocation' in navigator,
     hasLocation: state.latitude !== null && state.longitude !== null,
-    shouldShowPrompt: !state.hasPrompted && state.permissionState === 'prompt' && !hasSeenWelcomePromptThisSession
+    shouldShowPrompt: !state.hasPrompted && state.permissionState === 'prompt' && !hasSeenWelcomePromptThisSession && !hasEffectivePermission
   }
 }
 
