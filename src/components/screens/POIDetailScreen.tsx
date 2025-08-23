@@ -8,7 +8,8 @@ import {
   Heart, 
   NavigationArrow,
   Camera,
-  Info
+  Info,
+  Share
 } from '@phosphor-icons/react'
 import { type POI, getTaxonomyById, getPlaceById } from '@/lib/data'
 import { useKV } from '@github/spark/hooks'
@@ -41,34 +42,46 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
     if (onNavigate) onNavigate()
   }
 
+  const handleShare = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: poi.name,
+        text: poi.description,
+        url: window.location.href
+      })
+    } else {
+      // Fallback for browsers without Web Share API
+      navigator.clipboard.writeText(window.location.href)
+    }
+  }
+
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
-      <div className="flex-shrink-0 bg-card p-2 border-b">
-        <div className="flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onBack}
-            className="h-8 w-8 p-0"
-          >
-            <ArrowLeft size={16} />
-          </Button>
-          <h1 className="text-base font-semibold flex-1 text-center px-3 truncate">
-            Point of Interest
-          </h1>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleFavorite}
-            className="h-8 w-8 p-0"
-          >
-            <Heart 
-              size={16} 
-              weight={isFavorite ? "fill" : "regular"}
-              className={isFavorite ? "text-red-500" : "text-muted-foreground"}
-            />
-          </Button>
+      <div className="flex-shrink-0 p-2">
+        <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-3">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8">
+              <ArrowLeft size={18} />
+            </Button>
+            <div className="flex-1">
+              <h1 className="font-bold text-base truncate">{poi.name}</h1>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs h-4">{poi.type}</Badge>
+              </div>
+            </div>
+            <div className="flex gap-1">
+              <Button variant="ghost" size="icon" onClick={toggleFavorite} className="h-8 w-8">
+                <Heart 
+                  size={16} 
+                  className={isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground"} 
+                />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
+                <Share size={16} />
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
 
