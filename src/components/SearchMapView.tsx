@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { 
   MapPin, 
   Navigation as DirectionsIcon,
-  X
+  X,
+  NavigationArrow
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 
@@ -52,6 +53,12 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   })
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
+  
+  // Jacksonville, FL coordinates for demo purposes
+  const userLocation = {
+    longitude: -81.6557,
+    latitude: 30.3322
+  }
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
@@ -151,6 +158,17 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
       longitude: item.lon,
       latitude: item.lat
     })
+  }
+
+  const handleCenterOnLocation = () => {
+    if (userLocation) {
+      setViewState({
+        ...viewState,
+        longitude: userLocation.longitude,
+        latitude: userLocation.latitude,
+        zoom: Math.max(viewState.zoom, 12)
+      })
+    }
   }
 
   const renderMarker = (feature: ClusterFeature, index: number) => {
@@ -257,6 +275,25 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         >
           <NavigationControl position="bottom-right" />
           
+          {/* User location marker */}
+          {userLocation && (
+            <Marker
+              longitude={userLocation.longitude}
+              latitude={userLocation.latitude}
+            >
+              <div className="relative">
+                <div 
+                  className="w-4 h-4 rounded-full shadow-lg animate-pulse"
+                  style={{ backgroundColor: '#0D3F5F' }}
+                />
+                <div 
+                  className="absolute inset-0 w-4 h-4 rounded-full animate-ping"
+                  style={{ backgroundColor: '#0D3F5F', opacity: 0.3 }}
+                />
+              </div>
+            </Marker>
+          )}
+          
           {/* Render unified clusters and individual markers */}
           {visibleItems && visibleItems.length > 0 && visibleItems.map((feature, index) => renderMarker(feature, index))}
 
@@ -339,6 +376,22 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
             </Popup>
           )}
         </Map>
+      </div>
+
+      {/* Location Center Button */}
+      <div className="absolute top-4 right-4 z-10">
+        <Button
+          size="sm"
+          onClick={handleCenterOnLocation}
+          disabled={!userLocation}
+          className="w-10 h-10 p-0 shadow-lg"
+          style={{
+            backgroundColor: userLocation ? '#0D3F5F' : undefined,
+            borderColor: userLocation ? '#0D3F5F' : undefined
+          }}
+        >
+          <NavigationArrow size={18} className={userLocation ? 'text-white' : ''} />
+        </Button>
       </div>
 
       {/* Search Info */}
