@@ -51,6 +51,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
     zoom: 9
   })
   const [popupData, setPopupData] = useState<PopupData | null>(null)
+  const [mapLoaded, setMapLoaded] = useState(false)
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
@@ -59,79 +60,105 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
 
   // Create separate cluster instances for places and POIs
   const placeClusters = useMemo(() => {
-    const cluster = new Supercluster({
-      radius: 40,
-      maxZoom: 16,
-      minZoom: 3,
-      minPoints: 2
-    })
+    try {
+      const cluster = new Supercluster({
+        radius: 40,
+        maxZoom: 16,
+        minZoom: 3,
+        minPoints: 2
+      })
 
-    const features: ClusterFeature[] = placesToShow.map(place => ({
-      type: 'Feature',
-      properties: {
-        cluster: false,
-        item: place,
-        itemType: 'place'
-      },
-      geometry: {
-        type: 'Point',
-        coordinates: [place.lon, place.lat]
+      const features: ClusterFeature[] = placesToShow.map(place => ({
+        type: 'Feature',
+        properties: {
+          cluster: false,
+          item: place,
+          itemType: 'place'
+        },
+        geometry: {
+          type: 'Point',
+          coordinates: [place.lon, place.lat]
+        }
+      }))
+
+      if (features.length > 0) {
+        cluster.load(features)
       }
-    }))
-
-    cluster.load(features)
-    return cluster
+      return cluster
+    } catch (error) {
+      console.warn('Error creating place clusters:', error)
+      return new Supercluster()
+    }
   }, [placesToShow])
 
   const poiClusters = useMemo(() => {
-    const cluster = new Supercluster({
-      radius: 40,
-      maxZoom: 16,
-      minZoom: 3,
-      minPoints: 2
-    })
+    try {
+      const cluster = new Supercluster({
+        radius: 40,
+        maxZoom: 16,
+        minZoom: 3,
+        minPoints: 2
+      })
 
-    const features: ClusterFeature[] = poisToShow.map(poi => ({
-      type: 'Feature',
-      properties: {
-        cluster: false,
-        item: poi,
-        itemType: 'poi'
-      },
-      geometry: {
-        type: 'Point',
-        coordinates: [poi.lon, poi.lat]
+      const features: ClusterFeature[] = poisToShow.map(poi => ({
+        type: 'Feature',
+        properties: {
+          cluster: false,
+          item: poi,
+          itemType: 'poi'
+        },
+        geometry: {
+          type: 'Point',
+          coordinates: [poi.lon, poi.lat]
+        }
+      }))
+
+      if (features.length > 0) {
+        cluster.load(features)
       }
-    }))
-
-    cluster.load(features)
-    return cluster
+      return cluster
+    } catch (error) {
+      console.warn('Error creating POI clusters:', error)
+      return new Supercluster()
+    }
   }, [poisToShow])
 
   // Get visible clusters and markers for current viewport
   const visiblePlaces = useMemo(() => {
-    if (!mapRef.current) return []
+    if (!mapRef.current || !mapLoaded) return []
     
-    const bounds = mapRef.current.getBounds()
-    if (!bounds) return []
+    try {
+      const bounds = mapRef.current.getBounds()
+      if (!bounds) return []
 
-    return placeClusters.getClusters(
-      [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
-      Math.floor(viewState.zoom)
-    )
-  }, [placeClusters, viewState.zoom, viewState.longitude, viewState.latitude])
+      const clusters = placeClusters.getClusters(
+        [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
+        Math.floor(viewState.zoom)
+      )
+      return clusters || []
+    } catch (error) {
+      console.warn('Error getting place clusters:', error)
+      return []
+    }
+  }, [placeClusters, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
 
   const visiblePOIs = useMemo(() => {
-    if (!mapRef.current) return []
+    if (!mapRef.current || !mapLoaded) return []
     
-    const bounds = mapRef.current.getBounds()
-    if (!bounds) return []
+    try {
+      const bounds = mapRef.current.getBounds()
+      if (!bounds) return []
 
-    return poiClusters.getClusters(
-      [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
-      Math.floor(viewState.zoom)
-    )
-  }, [poiClusters, viewState.zoom, viewState.longitude, viewState.latitude])
+      const clusters = poiClusters.getClusters(
+        [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
+        Math.floor(viewState.zoom)
+      )
+      return clusters || []
+    } catch (error) {
+      console.warn('Error getting POI clusters:', error)
+      return []
+    }
+  }, [poiClusters, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
 
   const handleClusterClick = (clusterId: number, longitude: number, latitude: number, clusterType: 'place' | 'poi') => {
     const cluster = clusterType === 'place' ? placeClusters : poiClusters
@@ -254,23 +281,24 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   }
 
   return (
-    <div className="relative w-full h-full bg-gray-100">
+    <div className="relative w-full h-full">
       {/* Map Container */}
-      <div className="h-full w-full relative">
+      <div className="absolute inset-0 w-full h-full">
         <Map
           ref={mapRef}
           {...viewState}
           onMove={evt => setViewState(evt.viewState)}
+          onLoad={() => setMapLoaded(true)}
           style={{ width: '100%', height: '100%' }}
           mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
         >
           <NavigationControl position="bottom-right" />
           
           {/* Render clustered places */}
-          {visiblePlaces.map((feature, index) => renderPlaceMarker(feature, index))}
+          {visiblePlaces && visiblePlaces.length > 0 && visiblePlaces.map((feature, index) => renderPlaceMarker(feature, index))}
           
           {/* Render clustered POIs */}
-          {visiblePOIs.map((feature, index) => renderPOIMarker(feature, index))}
+          {visiblePOIs && visiblePOIs.length > 0 && visiblePOIs.map((feature, index) => renderPOIMarker(feature, index))}
 
           {/* Popup for individual markers */}
           {popupData && (
@@ -300,7 +328,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
                 {popupData.itemType === 'place' && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap gap-1">
-                      {getDesignationNames((popupData.item as Place).designations).map((designation) => (
+                      {getDesignationNames((popupData.item as Place).designations || []).map((designation) => (
                         <Badge key={designation} variant="secondary" className="text-xs">
                           {designation}
                         </Badge>
@@ -314,7 +342,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
 
                 {popupData.itemType === 'poi' && (
                   <div className="space-y-2">
-                    {(popupData.item as POI).taxonomy.map((tax) => {
+                    {((popupData.item as POI).taxonomies || []).map((tax) => {
                       const taxonomy = getTaxonomyById(tax)
                       return taxonomy ? (
                         <Badge key={taxonomy.id} variant="outline" className="text-xs">

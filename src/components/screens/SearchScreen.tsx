@@ -145,10 +145,11 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
       )}
 
       {/* Content */}
-      <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')} className="flex-1 flex flex-col">
-        <TabsContent value="list" className="m-0 flex-1 overflow-auto">
-          {searchQuery || activeTaxonomy || activeDesignation ? (
-            <div className="p-3">
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')} className="flex-1 flex flex-col h-full">
+          <TabsContent value="list" className="m-0 flex-1 overflow-auto">
+            {searchQuery || activeTaxonomy || activeDesignation ? (
+              <div className="p-3">
               {totalResults > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
@@ -260,15 +261,16 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
           )}
         </TabsContent>
 
-        <TabsContent value="map" className="m-0 flex-1">
-          <SearchMapView 
-            searchResults={searchResults} 
-            searchQuery={searchQuery}
-            onPlaceSelect={onPlaceSelect}
-            onPOISelect={onPOISelect}
-          />
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="map" className="m-0 flex-1 h-full">
+            <SearchMapView 
+              searchResults={searchResults} 
+              searchQuery={searchQuery}
+              onPlaceSelect={onPlaceSelect}
+              onPOISelect={onPOISelect}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   )
 }
