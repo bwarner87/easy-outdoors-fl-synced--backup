@@ -127,12 +127,30 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
 
   // Load data into supercluster
   useEffect(() => {
-    supercluster.load(clusterData)
+    if (clusterData.length > 0) {
+      try {
+        supercluster.load(clusterData)
+      } catch (error) {
+        console.error('Error loading cluster data:', error)
+      }
+    }
   }, [supercluster, clusterData])
 
   // Get clusters for current viewport
   const clusters = useMemo(() => {
     if (!clusterData.length) return []
+    
+    // Validate viewState has valid numbers
+    if (!viewState || 
+        typeof viewState.longitude !== 'number' || 
+        typeof viewState.latitude !== 'number' || 
+        typeof viewState.zoom !== 'number' ||
+        isNaN(viewState.longitude) ||
+        isNaN(viewState.latitude) ||
+        isNaN(viewState.zoom)) {
+      console.warn('Invalid view state for clustering')
+      return []
+    }
     
     const bbox: [number, number, number, number] = [
       viewState.longitude - 1,
@@ -141,7 +159,13 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
       viewState.latitude + 1
     ]
     
-    return supercluster.getClusters(bbox, Math.floor(viewState.zoom))
+    try {
+      const zoom = Math.max(0, Math.min(16, Math.floor(viewState.zoom)))
+      return supercluster.getClusters(bbox, zoom)
+    } catch (error) {
+      console.error('Error getting clusters:', error)
+      return []
+    }
   }, [supercluster, viewState, clusterData])
 
   // Type guard to check if selected item is a Place
@@ -155,24 +179,41 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
   }
 
   const handleMarkerClick = (cluster: any) => {
+    if (!cluster || !cluster.properties) {
+      console.warn('Invalid cluster object')
+      return
+    }
+    
     if (cluster.properties.cluster) {
       // Handle cluster click - get cluster points
-      const clusterItems = supercluster.getLeaves(
-        cluster.properties.cluster_id,
-        Infinity
-      ).map((leaf: any) => ({
-        item: leaf.properties.item,
-        itemType: leaf.properties.itemType
-      }))
-      
-      setClusterPopupInfo({
-        longitude: cluster.geometry.coordinates[0],
-        latitude: cluster.geometry.coordinates[1],
-        items: clusterItems
-      })
-      setPopupInfo(null)
+      try {
+        const clusterId = cluster.properties.cluster_id
+        if (clusterId === undefined || clusterId === null) {
+          console.warn('Cluster ID is undefined')
+          return
+        }
+        
+        const clusterItems = supercluster.getLeaves(clusterId, Infinity).map((leaf: any) => ({
+          item: leaf.properties.item,
+          itemType: leaf.properties.itemType
+        }))
+        
+        setClusterPopupInfo({
+          longitude: cluster.geometry.coordinates[0],
+          latitude: cluster.geometry.coordinates[1],
+          items: clusterItems
+        })
+        setPopupInfo(null)
+      } catch (error) {
+        console.error('Error getting cluster leaves:', error)
+      }
     } else {
       // Handle individual marker click
+      if (!cluster.properties.item || !cluster.properties.itemType) {
+        console.warn('Invalid marker properties')
+        return
+      }
+      
       setPopupInfo({
         longitude: cluster.geometry.coordinates[0],
         latitude: cluster.geometry.coordinates[1],
@@ -184,18 +225,36 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
   }
 
   const handleZoomToCluster = (cluster: any) => {
-    const expansionZoom = Math.min(
-      supercluster.getClusterExpansionZoom(cluster.properties.cluster_id),
-      16
-    )
+    if (!cluster || !cluster.properties || cluster.properties.cluster_id === undefined) {
+      console.warn('Invalid cluster for zooming')
+      return
+    }
     
-    setViewState({
-      ...viewState,
-      longitude: cluster.geometry.coordinates[0],
-      latitude: cluster.geometry.coordinates[1],
-      zoom: expansionZoom
-    })
-    setClusterPopupInfo(null)
+    try {
+      const clusterId = cluster.properties.cluster_id
+      const expansionZoom = Math.min(
+        supercluster.getClusterExpansionZoom(clusterId),
+        16
+      )
+      
+      setViewState({
+        ...viewState,
+        longitude: cluster.geometry.coordinates[0],
+        latitude: cluster.geometry.coordinates[1],
+        zoom: expansionZoom
+      })
+      setClusterPopupInfo(null)
+    } catch (error) {
+      console.error('Error getting cluster expansion zoom:', error)
+      // Fallback to manual zoom increase
+      setViewState({
+        ...viewState,
+        longitude: cluster.geometry.coordinates[0],
+        latitude: cluster.geometry.coordinates[1],
+        zoom: Math.min(viewState.zoom + 2, 16)
+      })
+      setClusterPopupInfo(null)
+    }
   }
 
   const handleCenterOnLocation = () => {
@@ -340,13 +399,18 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
           
           {/* Render clusters and markers */}
           {clusters.map((cluster: any) => {
+            // Safety check for cluster structure
+            if (!cluster || !cluster.geometry || !cluster.geometry.coordinates || !cluster.properties) {
+              return null
+            }
+            
             const [longitude, latitude] = cluster.geometry.coordinates
-            const { cluster: isCluster, point_count: pointCount } = cluster.properties
+            const { cluster: isCluster, point_count: pointCount, cluster_id } = cluster.properties
 
-            if (isCluster) {
+            if (isCluster && cluster_id !== undefined) {
               return (
                 <Marker
-                  key={`cluster-${cluster.properties.cluster_id}`}
+                  key={`cluster-${cluster_id}`}
                   longitude={longitude}
                   latitude={latitude}
                   onClick={(e) => {
@@ -354,12 +418,16 @@ export default function SearchMapView({ searchResults, searchQuery }: SearchMapV
                     handleMarkerClick(cluster)
                   }}
                 >
-                  <ClusterMarker pointCount={pointCount} />
+                  <ClusterMarker pointCount={pointCount || 0} />
                 </Marker>
               )
             }
 
             const { item, itemType } = cluster.properties
+            if (!item || !itemType) {
+              return null
+            }
+            
             return (
               <Marker
                 key={`${itemType}-${item.id}`}
