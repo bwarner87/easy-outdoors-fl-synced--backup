@@ -296,9 +296,10 @@ export default function SearchScreen({
             </div>
           )}
         </div>
+      )}
 
-        {/* Location Permission Prompt */}
-        <LocationPermissionPrompt
+      {/* Location Permission Prompt */}
+      <LocationPermissionPrompt
           isOpen={showLocationPrompt}
           onClose={() => setShowLocationPrompt(false)}
           onEnableLocation={() => {
