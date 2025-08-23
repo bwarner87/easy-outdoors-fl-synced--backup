@@ -39,8 +39,11 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     timestamp: number
   } | null>('user-location', null)
 
-  // Track if we've shown the permission prompt
+  // Track if we've shown the permission prompt (check both persistent and session storage)
   const [hasShownPermissionPrompt, setHasShownPermissionPrompt] = useKV('location-permission-prompted', false)
+  
+  // Check if we've shown the welcome prompt this session (should only show once per session)
+  const hasSeenWelcomePromptThisSession = sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
 
   const [state, setState] = useState<GeolocationState>({
     latitude: lastKnownLocation?.latitude || null,
@@ -49,7 +52,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     error: null,
     loading: false,
     permissionState: 'geolocation' in navigator ? 'prompt' : 'unsupported',
-    hasPrompted: hasShownPermissionPrompt
+    hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
   })
 
   const [watchId, setWatchId] = useState<number | null>(null)
@@ -135,6 +138,8 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   const requestPermission = useCallback(() => {
     setHasShownPermissionPrompt(true)
     setState(prev => ({ ...prev, hasPrompted: true }))
+    // Also set session storage to prevent re-prompting this session
+    sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     getCurrentPosition()
   }, [getCurrentPosition, setHasShownPermissionPrompt])
 
@@ -148,14 +153,15 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   // Don't automatically start geolocation - wait for permission request
   useEffect(() => {
     // Check if we already have permission or if location was previously granted
-    if (hasShownPermissionPrompt && navigator.geolocation) {
+    const hasPromptedBefore = hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
+    if (hasPromptedBefore && navigator.geolocation) {
       getCurrentPosition()
     }
     
     return () => {
       clearWatch()
     }
-  }, [hasShownPermissionPrompt, getCurrentPosition, clearWatch])
+  }, [hasShownPermissionPrompt, hasSeenWelcomePromptThisSession, getCurrentPosition, clearWatch])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -173,7 +179,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     clearWatch,
     isSupported: 'geolocation' in navigator,
     hasLocation: state.latitude !== null && state.longitude !== null,
-    shouldShowPrompt: !state.hasPrompted && state.permissionState === 'prompt'
+    shouldShowPrompt: !state.hasPrompted && state.permissionState === 'prompt' && !hasSeenWelcomePromptThisSession
   }
 }
 
