@@ -309,6 +309,7 @@ export default function SearchScreen({
           permissionState={permissionState}
           error={locationError}
         />
+      </div>
     </>
   )
 }
