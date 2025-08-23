@@ -45,12 +45,12 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
   const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
 
-  // Show location prompt when switching to map view for first time
+  // Show location prompt when switching to map view for first time (only if permission is still needed)
   useEffect(() => {
-    if (viewMode === 'map' && shouldShowPrompt) {
+    if (viewMode === 'map' && shouldShowPrompt && permissionState === 'prompt') {
       setShowLocationPrompt(true)
     }
-  }, [viewMode, shouldShowPrompt])
+  }, [viewMode, shouldShowPrompt, permissionState])
 
   // Handle taxonomy filtering on mount or when taxonomyFilter changes
   useEffect(() => {
