@@ -30,7 +30,7 @@ export default function App() {
     joinDate: '2024-01-01'
   })
 
-  // Location permission handling - only show prompt once per session
+  // Location permission handling - prompt on app start
   const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(() => {
     // Check session storage for this session's prompt state
@@ -38,16 +38,14 @@ export default function App() {
   })
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
 
-  // Show welcome location prompt for new users after a short delay
+  // Show welcome location prompt immediately on app start for new users
   useEffect(() => {
     if (shouldShowPrompt && !hasSeenWelcomePrompt) {
-      const timer = setTimeout(() => {
-        setShowWelcomeLocationPrompt(true)
-        setHasSeenWelcomePrompt(true)
-        // Store in session storage so it persists only for this session
-        sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
-      }, 2000) // Show after 2 seconds
-      return () => clearTimeout(timer)
+      // Show immediately when app starts on the home screen
+      setShowWelcomeLocationPrompt(true)
+      setHasSeenWelcomePrompt(true)
+      // Store in session storage so it persists only for this session
+      sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     }
   }, [shouldShowPrompt, hasSeenWelcomePrompt])
 

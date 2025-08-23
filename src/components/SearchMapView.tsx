@@ -56,20 +56,23 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   const [mapLoaded, setMapLoaded] = useState(false)
   
   // Get user's actual location using geolocation API
-  const { latitude, longitude, loading: locationLoading, error: locationError, hasLocation } = useGeolocation({
+  const { latitude, longitude, loading: locationLoading, error: locationError, hasLocation, permissionState } = useGeolocation({
     enableHighAccuracy: true,
     timeout: 10000,
     maximumAge: 60000 // Cache for 1 minute
   })
   
-  // Use actual location or fallback to Jacksonville, FL for demo
+  // Only use fallback if permission was explicitly denied or geolocation is unavailable
+  const shouldUseFallback = permissionState === 'denied' || permissionState === 'unsupported' || locationError
+  
+  // Use actual location or fallback to Jacksonville, FL only when appropriate
   const userLocation = hasLocation ? {
     longitude: longitude!,
     latitude: latitude!
-  } : {
+  } : shouldUseFallback ? {
     longitude: -81.6557, // Jacksonville, FL fallback
     latitude: 30.3322
-  }
+  } : null
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
@@ -172,7 +175,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   }
 
   const handleCenterOnLocation = () => {
-    if (hasLocation || userLocation) {
+    if (userLocation) {
       setViewState({
         ...viewState,
         longitude: userLocation.longitude,
@@ -400,21 +403,22 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
           disabled={!userLocation || locationLoading}
           className="w-10 h-10 p-0 shadow-lg"
           style={{
-            backgroundColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
-            borderColor: (hasLocation || userLocation) && !locationLoading ? '#0D3F5F' : undefined,
+            backgroundColor: userLocation && !locationLoading ? '#0D3F5F' : undefined,
+            borderColor: userLocation && !locationLoading ? '#0D3F5F' : undefined,
             opacity: locationLoading ? 0.6 : 1
           }}
           title={
             locationLoading ? 'Getting your location...' :
-            locationError ? 'Location unavailable (using fallback)' :
+            locationError ? 'Location unavailable' :
             hasLocation ? 'Center on your location' :
-            'Center on fallback location'
+            shouldUseFallback ? 'Center on fallback location' :
+            'Location not available'
           }
         >
           <NavigationArrow 
             size={18} 
             className={
-              (hasLocation || userLocation) && !locationLoading ? 'text-white' : ''
+              userLocation && !locationLoading ? 'text-white' : ''
             }
             style={{
               animation: locationLoading ? 'spin 1s linear infinite' : 'none'

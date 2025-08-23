@@ -33,13 +33,13 @@ export default function LocationPermissionPrompt({
     switch (permissionState) {
       case 'prompt':
         return {
-          title: 'Enable Location Services',
-          description: 'Allow Easy Outdoors FL to access your location for a better experience',
+          title: 'Welcome to Easy Outdoors FL!',
+          description: 'Enable location services to discover outdoor adventures near you',
           icon: <MapPin size={24} className="text-primary" />,
           content: (
             <div className="space-y-4">
               <div className="space-y-3">
-                <h4 className="font-semibold text-sm">Why we need your location:</h4>
+                <h4 className="font-semibold text-sm">Get the most out of your experience:</h4>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <CheckCircle size={16} className="text-green-600 flex-shrink-0" />
@@ -72,10 +72,15 @@ export default function LocationPermissionPrompt({
                   <MapPin size={16} className="mr-2" />
                   Allow Location Access
                 </Button>
-                <Button variant="outline" onClick={() => setShowDetails(true)} size="sm">
-                  <Info size={16} />
+                <Button variant="outline" onClick={onClose} size="sm">
+                  Skip
                 </Button>
               </div>
+              
+              <Button variant="ghost" onClick={() => setShowDetails(true)} size="sm" className="w-full text-xs">
+                <Info size={14} className="mr-1" />
+                Privacy Details
+              </Button>
             </div>
           )
         }

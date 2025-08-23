@@ -46,8 +46,8 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   const hasSeenWelcomePromptThisSession = sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
 
   const [state, setState] = useState<GeolocationState>({
-    latitude: lastKnownLocation?.latitude || null,
-    longitude: lastKnownLocation?.longitude || null,
+    latitude: null, // Don't show cached location initially to avoid confusion
+    longitude: null,
     accuracy: null,
     error: null,
     loading: false,
@@ -149,6 +149,18 @@ export function useGeolocation(options: GeolocationOptions = {}) {
       setWatchId(null)
     }
   }, [watchId])
+
+  // Check for cached location on mount and set if permission was previously granted
+  useEffect(() => {
+    if (lastKnownLocation && hasShownPermissionPrompt && !state.latitude) {
+      // Only use cached location if we've previously prompted and don't have current location
+      setState(prev => ({
+        ...prev,
+        latitude: lastKnownLocation.latitude,
+        longitude: lastKnownLocation.longitude
+      }))
+    }
+  }, [lastKnownLocation, hasShownPermissionPrompt, state.latitude])
 
   // Don't automatically start geolocation - wait for permission request
   useEffect(() => {
