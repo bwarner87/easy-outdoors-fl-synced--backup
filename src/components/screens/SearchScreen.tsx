@@ -15,6 +15,7 @@ import {
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import SearchMapView from '@/components/SearchMapView'
+// import SimpleMap from '@/components/SimpleMap'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 
 interface SearchScreenProps {
@@ -144,126 +145,124 @@ export default function SearchScreen({ onPlaceSelect, onPOISelect, taxonomyFilte
       )}
 
       {/* Content */}
-      <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')}>
-        <div className="flex-1 overflow-auto">
-          <TabsContent value="list" className="m-0">
-            {searchQuery || activeTaxonomy || activeDesignation ? (
-              <div className="p-3">
-                {totalResults > 0 ? (
-                  <>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      {activeTaxonomy ? (
-                        <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
-                      ) : activeDesignation ? (
-                        <>Found {totalResults} {activeDesignation.name.toLowerCase()} places</>
-                      ) : (
-                        <>Found {totalResults} results for "{searchQuery}"</>
-                      )}
-                    </p>
-                    
-                    {/* Places Results */}
-                    {searchResults.places.length > 0 && (
-                      <div className="mb-4">
-                        <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                          Places ({searchResults.places.length})
-                        </h3>
-                        <div className="space-y-3">
-                          {searchResults.places.map((place) => (
-                            <PlaceCard 
-                              key={place.id} 
-                              place={place} 
-                              showDistance 
-                              onSelect={() => onPlaceSelect?.(place)}
-                            />
-                          ))}
-                        </div>
-                      </div>
+      <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as 'list' | 'map')} className="flex-1 flex flex-col">
+        <TabsContent value="list" className="m-0 flex-1 overflow-auto">
+          {searchQuery || activeTaxonomy || activeDesignation ? (
+            <div className="p-3">
+              {totalResults > 0 ? (
+                <>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    {activeTaxonomy ? (
+                      <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
+                    ) : activeDesignation ? (
+                      <>Found {totalResults} {activeDesignation.name.toLowerCase()} places</>
+                    ) : (
+                      <>Found {totalResults} results for "{searchQuery}"</>
                     )}
-
-                    {/* POIs Results */}
-                    {searchResults.pois.length > 0 && (
-                      <div>
-                        <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                          Points of Interest ({searchResults.pois.length})
-                        </h3>
-                        <div className="space-y-3">
-                          {searchResults.pois.map((poi) => (
-                            <POICard 
-                              key={poi.id} 
-                              poi={poi} 
-                              onSelect={() => onPOISelect?.(poi)}
-                            />
-                          ))}
-                        </div>
+                  </p>
+                  
+                  {/* Places Results */}
+                  {searchResults.places.length > 0 && (
+                    <div className="mb-4">
+                      <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
+                        Places ({searchResults.places.length})
+                      </h3>
+                      <div className="space-y-3">
+                        {searchResults.places.map((place) => (
+                          <PlaceCard 
+                            key={place.id} 
+                            place={place} 
+                            showDistance 
+                            onSelect={() => onPlaceSelect?.(place)}
+                          />
+                        ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* POIs Results */}
+                  {searchResults.pois.length > 0 && (
+                    <div>
+                      <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
+                        Points of Interest ({searchResults.pois.length})
+                      </h3>
+                      <div className="space-y-3">
+                        {searchResults.pois.map((poi) => (
+                          <POICard 
+                            key={poi.id} 
+                            poi={poi} 
+                            onSelect={() => onPOISelect?.(poi)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="text-center py-8">
+                  <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-4" />
+                  <h3 className="font-semibold mb-2">No results found</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {activeTaxonomy ? (
+                      <>No {activeTaxonomy.name.toLowerCase()} features found</>
+                    ) : activeDesignation ? (
+                      <>No {activeDesignation.name.toLowerCase()} places found</>
+                    ) : (
+                      <>Try adjusting your search or filters</>
                     )}
-                  </>
-                ) : (
-                  <div className="text-center py-8">
-                    <MagnifyingGlass size={48} className="mx-auto text-muted-foreground mb-4" />
-                    <h3 className="font-semibold mb-2">No results found</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {activeTaxonomy ? (
-                        <>No {activeTaxonomy.name.toLowerCase()} features found</>
-                      ) : activeDesignation ? (
-                        <>No {activeDesignation.name.toLowerCase()} places found</>
-                      ) : (
-                        <>Try adjusting your search or filters</>
-                      )}
-                    </p>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="p-3">
-                {/* Recent Searches */}
-                <section className="mb-4">
-                  <h3 className="font-semibold mb-2">Recent Searches</h3>
-                  <div className="space-y-2">
-                    {recentSearches.map((search, index) => (
-                      <Button
-                        key={index}
-                        variant="ghost"
-                        className="w-full justify-start text-left h-auto p-3"
-                        onClick={() => handleSearch(search)}
-                      >
-                        <MagnifyingGlass size={16} className="mr-3 text-muted-foreground" />
-                        {search}
-                      </Button>
-                    ))}
-                  </div>
-                </section>
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-3">
+              {/* Recent Searches */}
+              <section className="mb-4">
+                <h3 className="font-semibold mb-2">Recent Searches</h3>
+                <div className="space-y-2">
+                  {recentSearches.map((search, index) => (
+                    <Button
+                      key={index}
+                      variant="ghost"
+                      className="w-full justify-start text-left h-auto p-3"
+                      onClick={() => handleSearch(search)}
+                    >
+                      <MagnifyingGlass size={16} className="mr-3 text-muted-foreground" />
+                      {search}
+                    </Button>
+                  ))}
+                </div>
+              </section>
 
-                {/* Popular Searches */}
-                <section>
-                  <h3 className="font-semibold mb-3">Popular This Week</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      'Ichetucknee Springs',
-                      'Easy trails',
-                      'Swimming holes',
-                      'Dog parks',
-                      'Birding spots'
-                    ].map((tag) => (
-                      <Badge 
-                        key={tag} 
-                        variant="secondary" 
-                        className="cursor-pointer hover:bg-secondary/80"
-                        onClick={() => handleSearch(tag)}
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </section>
-              </div>
-            )}
-          </TabsContent>
+              {/* Popular Searches */}
+              <section>
+                <h3 className="font-semibold mb-3">Popular This Week</h3>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'Ichetucknee Springs',
+                    'Easy trails',
+                    'Swimming holes',
+                    'Dog parks',
+                    'Birding spots'
+                  ].map((tag) => (
+                    <Badge 
+                      key={tag} 
+                      variant="secondary" 
+                      className="cursor-pointer hover:bg-secondary/80"
+                      onClick={() => handleSearch(tag)}
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+        </TabsContent>
 
-          <TabsContent value="map" className="m-0 h-full">
-            <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
-          </TabsContent>
-        </div>
+        <TabsContent value="map" className="m-0 flex-1">
+          <SearchMapView searchResults={searchResults} searchQuery={searchQuery} />
+        </TabsContent>
       </Tabs>
     </div>
   )

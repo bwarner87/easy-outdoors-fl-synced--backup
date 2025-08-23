@@ -151,7 +151,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full max-w-md mx-auto overflow-y-auto`}>
+      <main className={`flex-1 w-full max-w-md mx-auto ${currentScreen === 'search' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
         {renderScreen()}
       </main>
 
