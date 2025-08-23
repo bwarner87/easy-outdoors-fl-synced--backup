@@ -30,9 +30,12 @@ export default function App() {
     joinDate: '2024-01-01'
   })
 
-  // Location permission handling - only show prompt for new users
+  // Location permission handling - only show prompt once per session
   const { permissionState, shouldShowPrompt, requestPermission, error } = useGeolocation()
-  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useKV('has-seen-welcome-location-prompt', false)
+  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(() => {
+    // Check session storage for this session's prompt state
+    return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
+  })
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
 
   // Show welcome location prompt for new users after a short delay
@@ -41,10 +44,12 @@ export default function App() {
       const timer = setTimeout(() => {
         setShowWelcomeLocationPrompt(true)
         setHasSeenWelcomePrompt(true)
+        // Store in session storage so it persists only for this session
+        sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
       }, 2000) // Show after 2 seconds
       return () => clearTimeout(timer)
     }
-  }, [shouldShowPrompt, hasSeenWelcomePrompt, setHasSeenWelcomePrompt])
+  }, [shouldShowPrompt, hasSeenWelcomePrompt])
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     setSelectedTaxonomy(taxonomy.id)
