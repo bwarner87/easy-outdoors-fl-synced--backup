@@ -58,17 +58,25 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
   const placesToShow = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
   const poisToShow = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
 
-  // Create separate cluster instances for places and POIs
-  const placeClusters = useMemo(() => {
+  // Create unified cluster instance for both places and POIs
+  const unifiedCluster = useMemo(() => {
     try {
       const cluster = new Supercluster({
         radius: 40,
         maxZoom: 16,
         minZoom: 3,
-        minPoints: 2
+        minPoints: 2,
+        map: (props) => ({
+          placeCount: props.itemType === 'place' ? 1 : 0,
+          poiCount: props.itemType === 'poi' ? 1 : 0
+        }),
+        reduce: (accumulated, props) => {
+          accumulated.placeCount += props.placeCount
+          accumulated.poiCount += props.poiCount
+        }
       })
 
-      const features: ClusterFeature[] = placesToShow.map(place => ({
+      const placeFeatures: ClusterFeature[] = placesToShow.map(place => ({
         type: 'Feature',
         properties: {
           cluster: false,
@@ -81,26 +89,7 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         }
       }))
 
-      if (features.length > 0) {
-        cluster.load(features)
-      }
-      return cluster
-    } catch (error) {
-      console.warn('Error creating place clusters:', error)
-      return new Supercluster()
-    }
-  }, [placesToShow])
-
-  const poiClusters = useMemo(() => {
-    try {
-      const cluster = new Supercluster({
-        radius: 40,
-        maxZoom: 16,
-        minZoom: 3,
-        minPoints: 2
-      })
-
-      const features: ClusterFeature[] = poisToShow.map(poi => ({
+      const poiFeatures: ClusterFeature[] = poisToShow.map(poi => ({
         type: 'Feature',
         properties: {
           cluster: false,
@@ -113,56 +102,39 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         }
       }))
 
-      if (features.length > 0) {
-        cluster.load(features)
+      const allFeatures = [...placeFeatures, ...poiFeatures]
+      
+      if (allFeatures.length > 0) {
+        cluster.load(allFeatures)
       }
       return cluster
     } catch (error) {
-      console.warn('Error creating POI clusters:', error)
+      console.warn('Error creating unified clusters:', error)
       return new Supercluster()
     }
-  }, [poisToShow])
+  }, [placesToShow, poisToShow])
 
   // Get visible clusters and markers for current viewport
-  const visiblePlaces = useMemo(() => {
+  const visibleItems = useMemo(() => {
     if (!mapRef.current || !mapLoaded) return []
     
     try {
       const bounds = mapRef.current.getBounds()
       if (!bounds) return []
 
-      const clusters = placeClusters.getClusters(
+      const clusters = unifiedCluster.getClusters(
         [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
         Math.floor(viewState.zoom)
       )
       return clusters || []
     } catch (error) {
-      console.warn('Error getting place clusters:', error)
+      console.warn('Error getting unified clusters:', error)
       return []
     }
-  }, [placeClusters, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
+  }, [unifiedCluster, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
 
-  const visiblePOIs = useMemo(() => {
-    if (!mapRef.current || !mapLoaded) return []
-    
-    try {
-      const bounds = mapRef.current.getBounds()
-      if (!bounds) return []
-
-      const clusters = poiClusters.getClusters(
-        [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
-        Math.floor(viewState.zoom)
-      )
-      return clusters || []
-    } catch (error) {
-      console.warn('Error getting POI clusters:', error)
-      return []
-    }
-  }, [poiClusters, viewState.zoom, viewState.longitude, viewState.latitude, mapLoaded])
-
-  const handleClusterClick = (clusterId: number, longitude: number, latitude: number, clusterType: 'place' | 'poi') => {
-    const cluster = clusterType === 'place' ? placeClusters : poiClusters
-    const expansionZoom = cluster.getClusterExpansionZoom(clusterId)
+  const handleClusterClick = (clusterId: number, longitude: number, latitude: number) => {
+    const expansionZoom = unifiedCluster.getClusterExpansionZoom(clusterId)
     
     setViewState({
       ...viewState,
@@ -181,101 +153,91 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
     })
   }
 
-  const renderPlaceMarker = (feature: ClusterFeature, index: number) => {
+  const renderMarker = (feature: ClusterFeature, index: number) => {
     const [longitude, latitude] = feature.geometry.coordinates
-    const { cluster, cluster_id, point_count, item } = feature.properties
+    const { cluster, cluster_id, point_count, item, placeCount, poiCount } = feature.properties
 
     if (cluster && cluster_id !== undefined && point_count !== undefined) {
-      // Render place cluster
+      // Determine cluster type and styling based on composition
+      let clusterColor = ''
+      let clusterSize = Math.max(30, Math.min(50, 20 + Math.log(point_count) * 8))
+      
+      if (placeCount && poiCount) {
+        // Mixed cluster - black
+        clusterColor = 'bg-black text-white'
+      } else if (placeCount && !poiCount) {
+        // Places only - primary color (green)
+        clusterColor = 'bg-primary text-primary-foreground'
+      } else if (poiCount && !placeCount) {
+        // POIs only - accent color
+        clusterColor = 'bg-accent text-accent-foreground'
+        clusterSize = Math.max(26, Math.min(46, 18 + Math.log(point_count) * 6))
+      }
+
       return (
         <Marker
-          key={`place-cluster-${cluster_id}`}
+          key={`cluster-${cluster_id}`}
           longitude={longitude}
           latitude={latitude}
         >
           <div 
-            className="cursor-pointer flex items-center justify-center bg-primary text-primary-foreground rounded-full border-2 border-white shadow-lg font-bold"
+            className={`cursor-pointer flex items-center justify-center rounded-full border-2 border-white shadow-lg font-bold ${clusterColor}`}
             style={{
-              width: Math.max(30, Math.min(50, 20 + Math.log(point_count) * 8)),
-              height: Math.max(30, Math.min(50, 20 + Math.log(point_count) * 8))
+              width: clusterSize,
+              height: clusterSize
             }}
-            onClick={() => handleClusterClick(cluster_id, longitude, latitude, 'place')}
+            onClick={() => handleClusterClick(cluster_id, longitude, latitude)}
           >
             {point_count}
           </div>
         </Marker>
       )
     } else if (item) {
-      // Render individual place marker
-      return (
-        <Marker
-          key={`place-${item.id}`}
-          longitude={longitude}
-          latitude={latitude}
-        >
-          <div 
-            className="cursor-pointer"
-            onClick={() => handleMarkerClick(item, 'place')}
+      // Render individual marker based on type
+      const itemType = feature.properties.itemType
+      
+      if (itemType === 'place') {
+        return (
+          <Marker
+            key={`place-${item.id}`}
+            longitude={longitude}
+            latitude={latitude}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24">
-              <path 
-                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                fill="#036939" 
-                stroke="white" 
-                strokeWidth="2"
-              />
-              <circle cx="12" cy="9" r="2.5" fill="white" />
-            </svg>
-          </div>
-        </Marker>
-      )
-    }
-    return null
-  }
-
-  const renderPOIMarker = (feature: ClusterFeature, index: number) => {
-    const [longitude, latitude] = feature.geometry.coordinates
-    const { cluster, cluster_id, point_count, item } = feature.properties
-
-    if (cluster && cluster_id !== undefined && point_count !== undefined) {
-      // Render POI cluster
-      return (
-        <Marker
-          key={`poi-cluster-${cluster_id}`}
-          longitude={longitude}
-          latitude={latitude}
-        >
-          <div 
-            className="cursor-pointer flex items-center justify-center bg-accent text-accent-foreground rounded-full border-2 border-white shadow-lg font-bold"
-            style={{
-              width: Math.max(26, Math.min(46, 18 + Math.log(point_count) * 6)),
-              height: Math.max(26, Math.min(46, 18 + Math.log(point_count) * 6))
-            }}
-            onClick={() => handleClusterClick(cluster_id, longitude, latitude, 'poi')}
+            <div 
+              className="cursor-pointer"
+              onClick={() => handleMarkerClick(item, 'place')}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24">
+                <path 
+                  d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
+                  fill="#036939" 
+                  stroke="white" 
+                  strokeWidth="2"
+                />
+                <circle cx="12" cy="9" r="2.5" fill="white" />
+              </svg>
+            </div>
+          </Marker>
+        )
+      } else {
+        return (
+          <Marker
+            key={`poi-${item.id}`}
+            longitude={longitude}
+            latitude={latitude}
           >
-            {point_count}
-          </div>
-        </Marker>
-      )
-    } else if (item) {
-      // Render individual POI marker
-      return (
-        <Marker
-          key={`poi-${item.id}`}
-          longitude={longitude}
-          latitude={latitude}
-        >
-          <div 
-            className="cursor-pointer"
-            onClick={() => handleMarkerClick(item, 'poi')}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16">
-              <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" strokeWidth="2" />
-              <circle cx="8" cy="8" r="3" fill="white" />
-            </svg>
-          </div>
-        </Marker>
-      )
+            <div 
+              className="cursor-pointer"
+              onClick={() => handleMarkerClick(item, 'poi')}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" strokeWidth="2" />
+                <circle cx="8" cy="8" r="3" fill="white" />
+              </svg>
+            </div>
+          </Marker>
+        )
+      }
     }
     return null
   }
@@ -294,11 +256,8 @@ export default function SearchMapView({ searchResults, searchQuery, onPlaceSelec
         >
           <NavigationControl position="bottom-right" />
           
-          {/* Render clustered places */}
-          {visiblePlaces && visiblePlaces.length > 0 && visiblePlaces.map((feature, index) => renderPlaceMarker(feature, index))}
-          
-          {/* Render clustered POIs */}
-          {visiblePOIs && visiblePOIs.length > 0 && visiblePOIs.map((feature, index) => renderPOIMarker(feature, index))}
+          {/* Render unified clusters and individual markers */}
+          {visibleItems && visibleItems.length > 0 && visibleItems.map((feature, index) => renderMarker(feature, index))}
 
           {/* Popup for individual markers */}
           {popupData && (
