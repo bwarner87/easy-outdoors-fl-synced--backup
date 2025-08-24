@@ -119,10 +119,11 @@ export default function App() {
   }
 
   const handleNavigation = (screen: string) => {
-    // Reset filters when navigating to search from nav bar
+    // Reset filters and view mode when navigating to search from nav bar
     if (screen === 'search') {
       setSelectedTaxonomy(null)
       setSelectedDesignation(null)
+      setSearchViewMode('list') // Always default to list view when navigating to search
     }
   }
 
@@ -147,7 +148,10 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
-          onNavigateToSearch={() => setCurrentScreen('search')}
+          onNavigateToSearch={() => {
+            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setCurrentScreen('search')
+          }}
         />
       case 'search':
         return <SearchScreen 
@@ -186,7 +190,10 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
-          onNavigateToSearch={() => setCurrentScreen('search')}
+          onNavigateToSearch={() => {
+            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setCurrentScreen('search')
+          }}
         />
       case 'poi-detail':
         return selectedPOI ? (
@@ -199,14 +206,20 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
-          onNavigateToSearch={() => setCurrentScreen('search')}
+          onNavigateToSearch={() => {
+            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setCurrentScreen('search')
+          }}
         />
       default:
         return <HomeScreen 
           onPlaceSelect={handlePlaceSelect} 
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
-          onNavigateToSearch={() => setCurrentScreen('search')}
+          onNavigateToSearch={() => {
+            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setCurrentScreen('search')
+          }}
         />
     }
   }
