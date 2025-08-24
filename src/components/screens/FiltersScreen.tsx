@@ -15,8 +15,12 @@ import {
   Waves,
   Camera,
   Dog,
-  Car
+  Car,
+  Heart,
+  Tag,
+  Binoculars
 } from '@phosphor-icons/react'
+import { sampleDesignations, sampleTaxonomies } from '@/lib/data'
 
 interface FiltersScreenProps {
   onBack: () => void
@@ -25,28 +29,34 @@ interface FiltersScreenProps {
 }
 
 export interface FilterOptions {
-  distance: string
   activities: string[]
-  features: string[]
+  amenities: string[]
+  designations: string[]
+  poiTypes: string[]
   accessibility: string[]
   other: {
     petFriendly: boolean
     freeEntry: boolean
-    wheelchairAccessible: boolean
     familyFriendly: boolean
+    favorites: boolean
+    places: boolean
+    pois: boolean
   }
 }
 
 const defaultFilters: FilterOptions = {
-  distance: 'any',
   activities: [],
-  features: [],
+  amenities: [],
+  designations: [],
+  poiTypes: [],
   accessibility: [],
   other: {
     petFriendly: false,
     freeEntry: false,
-    wheelchairAccessible: false,
-    familyFriendly: false
+    familyFriendly: false,
+    favorites: false,
+    places: true,
+    pois: true
   }
 }
 
@@ -57,35 +67,47 @@ export default function FiltersScreen({
 }: FiltersScreenProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters)
 
-  const distanceOptions = [
-    { id: 'any', label: 'Any Distance' },
-    { id: '5', label: 'Within 5 miles' },
-    { id: '10', label: 'Within 10 miles' },
-    { id: '25', label: 'Within 25 miles' },
-    { id: '50', label: 'Within 50 miles' }
-  ]
-
+  // Activity options sorted alphabetically
   const activityOptions = [
-    { id: 'hiking', label: 'Hiking', icon: Trees },
-    { id: 'swimming', label: 'Swimming', icon: Waves },
-    { id: 'photography', label: 'Photography', icon: Camera },
+    { id: 'biking', label: 'Biking', icon: Trees },
     { id: 'birdwatching', label: 'Bird Watching', icon: Trees },
-    { id: 'fishing', label: 'Fishing', icon: Waves },
     { id: 'camping', label: 'Camping', icon: Trees },
+    { id: 'fishing', label: 'Fishing', icon: Waves },
+    { id: 'hiking', label: 'Hiking', icon: Trees },
     { id: 'kayaking', label: 'Kayaking', icon: Waves },
-    { id: 'biking', label: 'Biking', icon: Trees }
-  ]
+    { id: 'photography', label: 'Photography', icon: Camera },
+    { id: 'swimming', label: 'Swimming', icon: Waves }
+  ].sort((a, b) => a.label.localeCompare(b.label))
 
-  const featureOptions = [
-    { id: 'restrooms', label: 'Restrooms', icon: MapPin },
+  // Amenity options (formerly features) sorted alphabetically
+  const amenityOptions = [
+    { id: 'food', label: 'Food Available', icon: MapPin },
+    { id: 'gift-shop', label: 'Gift Shop', icon: MapPin },
+    { id: 'trails', label: 'Marked Trails', icon: Trees },
     { id: 'parking', label: 'Parking', icon: Car },
     { id: 'picnic', label: 'Picnic Areas', icon: Trees },
     { id: 'playground', label: 'Playground', icon: Users },
-    { id: 'trails', label: 'Marked Trails', icon: Trees },
-    { id: 'visitor-center', label: 'Visitor Center', icon: MapPin },
-    { id: 'gift-shop', label: 'Gift Shop', icon: MapPin },
-    { id: 'food', label: 'Food Available', icon: MapPin }
-  ]
+    { id: 'restrooms', label: 'Restrooms', icon: MapPin },
+    { id: 'visitor-center', label: 'Visitor Center', icon: MapPin }
+  ].sort((a, b) => a.label.localeCompare(b.label))
+
+  // Designation options sorted alphabetically
+  const designationOptions = sampleDesignations
+    .map(designation => ({
+      id: designation.id,
+      label: designation.name,
+      icon: Tag
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+
+  // POI type options sorted alphabetically
+  const poiTypeOptions = sampleTaxonomies
+    .map(taxonomy => ({
+      id: taxonomy.id,
+      label: taxonomy.name,
+      icon: Binoculars
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label))
 
   const accessibilityOptions = [
     { id: 'wheelchair', label: 'Wheelchair Accessible', icon: Accessibility },
@@ -93,10 +115,6 @@ export default function FiltersScreen({
     { id: 'accessible-restrooms', label: 'Accessible Restrooms', icon: Accessibility },
     { id: 'accessible-parking', label: 'Accessible Parking', icon: Accessibility }
   ]
-
-  const handleDistanceChange = (distance: string) => {
-    setFilters(prev => ({ ...prev, distance }))
-  }
 
   const handleActivityToggle = (activityId: string) => {
     setFilters(prev => ({
@@ -107,12 +125,30 @@ export default function FiltersScreen({
     }))
   }
 
-  const handleFeatureToggle = (featureId: string) => {
+  const handleAmenityToggle = (amenityId: string) => {
     setFilters(prev => ({
       ...prev,
-      features: prev.features.includes(featureId)
-        ? prev.features.filter(id => id !== featureId)
-        : [...prev.features, featureId]
+      amenities: prev.amenities.includes(amenityId)
+        ? prev.amenities.filter(id => id !== amenityId)
+        : [...prev.amenities, amenityId]
+    }))
+  }
+
+  const handleDesignationToggle = (designationId: string) => {
+    setFilters(prev => ({
+      ...prev,
+      designations: prev.designations.includes(designationId)
+        ? prev.designations.filter(id => id !== designationId)
+        : [...prev.designations, designationId]
+    }))
+  }
+
+  const handlePOITypeToggle = (poiTypeId: string) => {
+    setFilters(prev => ({
+      ...prev,
+      poiTypes: prev.poiTypes.includes(poiTypeId)
+        ? prev.poiTypes.filter(id => id !== poiTypeId)
+        : [...prev.poiTypes, poiTypeId]
     }))
   }
 
@@ -145,11 +181,14 @@ export default function FiltersScreen({
   }
 
   const hasActiveFilters = () => {
-    return filters.distance !== 'any' ||
-           filters.activities.length > 0 ||
-           filters.features.length > 0 ||
+    return filters.activities.length > 0 ||
+           filters.amenities.length > 0 ||
+           filters.designations.length > 0 ||
+           filters.poiTypes.length > 0 ||
            filters.accessibility.length > 0 ||
-           Object.values(filters.other).some(value => value)
+           Object.entries(filters.other).some(([key, value]) => 
+             key !== 'places' && key !== 'pois' ? value : value !== true
+           )
   }
 
   return (
@@ -170,34 +209,6 @@ export default function FiltersScreen({
       {/* Content */}
       <div className="flex-1 overflow-auto">
         <div className="p-4 space-y-6">
-          {/* Distance */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <MapPin size={18} />
-                Distance
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {distanceOptions.map((option) => (
-                <div key={option.id} className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    id={`distance-${option.id}`}
-                    name="distance"
-                    value={option.id}
-                    checked={filters.distance === option.id}
-                    onChange={() => handleDistanceChange(option.id)}
-                    className="w-4 h-4 text-primary"
-                  />
-                  <Label htmlFor={`distance-${option.id}`} className="text-sm font-normal cursor-pointer">
-                    {option.label}
-                  </Label>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
           {/* Activities */}
           <Card>
             <CardHeader className="pb-3">
@@ -206,54 +217,122 @@ export default function FiltersScreen({
                 Activities
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-3">
-                {activityOptions.map((activity) => {
-                  const IconComponent = activity.icon
-                  const isSelected = filters.activities.includes(activity.id)
-                  return (
-                    <Button
-                      key={activity.id}
-                      variant={isSelected ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handleActivityToggle(activity.id)}
-                      className="h-auto p-3 flex flex-col items-center gap-2"
-                    >
-                      <IconComponent size={18} />
-                      <span className="text-xs">{activity.label}</span>
-                    </Button>
-                  )
-                })}
+            <CardContent className="h-40">
+              <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="grid grid-cols-2 gap-3 pr-2">
+                  {activityOptions.map((activity) => {
+                    const IconComponent = activity.icon
+                    const isSelected = filters.activities.includes(activity.id)
+                    return (
+                      <Button
+                        key={activity.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleActivityToggle(activity.id)}
+                        className="h-auto p-3 flex flex-col items-center gap-2"
+                      >
+                        <IconComponent size={18} />
+                        <span className="text-xs">{activity.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Features */}
+          {/* Amenities (formerly Features) */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <MapPin size={18} />
-                Features
+                Amenities
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-3">
-                {featureOptions.map((feature) => {
-                  const IconComponent = feature.icon
-                  const isSelected = filters.features.includes(feature.id)
-                  return (
-                    <Button
-                      key={feature.id}
-                      variant={isSelected ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handleFeatureToggle(feature.id)}
-                      className="h-auto p-3 flex flex-col items-center gap-2"
-                    >
-                      <IconComponent size={18} />
-                      <span className="text-xs">{feature.label}</span>
-                    </Button>
-                  )
-                })}
+            <CardContent className="h-40">
+              <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="grid grid-cols-2 gap-3 pr-2">
+                  {amenityOptions.map((amenity) => {
+                    const IconComponent = amenity.icon
+                    const isSelected = filters.amenities.includes(amenity.id)
+                    return (
+                      <Button
+                        key={amenity.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleAmenityToggle(amenity.id)}
+                        className="h-auto p-3 flex flex-col items-center gap-2"
+                      >
+                        <IconComponent size={18} />
+                        <span className="text-xs">{amenity.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Designations */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Tag size={18} />
+                Designations
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="h-40">
+              <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="grid grid-cols-2 gap-3 pr-2">
+                  {designationOptions.map((designation) => {
+                    const IconComponent = designation.icon
+                    const isSelected = filters.designations.includes(designation.id)
+                    return (
+                      <Button
+                        key={designation.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleDesignationToggle(designation.id)}
+                        className="h-auto p-3 flex flex-col items-center gap-2"
+                      >
+                        <IconComponent size={18} />
+                        <span className="text-xs">{designation.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* POI Types */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Binoculars size={18} />
+                POI Types
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="h-40">
+              <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="grid grid-cols-2 gap-3 pr-2">
+                  {poiTypeOptions.map((poiType) => {
+                    const IconComponent = poiType.icon
+                    const isSelected = filters.poiTypes.includes(poiType.id)
+                    return (
+                      <Button
+                        key={poiType.id}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handlePOITypeToggle(poiType.id)}
+                        className="h-auto p-3 flex flex-col items-center gap-2"
+                      >
+                        <IconComponent size={18} />
+                        <span className="text-xs">{poiType.label}</span>
+                      </Button>
+                    )
+                  })}
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -328,20 +407,6 @@ export default function FiltersScreen({
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Accessibility size={18} className="text-muted-foreground" />
-                    <Label htmlFor="wheelchair-accessible" className="text-sm font-normal">
-                      Wheelchair Accessible
-                    </Label>
-                  </div>
-                  <Switch
-                    id="wheelchair-accessible"
-                    checked={filters.other.wheelchairAccessible}
-                    onCheckedChange={() => handleOtherToggle('wheelchairAccessible')}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
                     <Users size={18} className="text-muted-foreground" />
                     <Label htmlFor="family-friendly" className="text-sm font-normal">
                       Family Friendly
@@ -351,6 +416,48 @@ export default function FiltersScreen({
                     id="family-friendly"
                     checked={filters.other.familyFriendly}
                     onCheckedChange={() => handleOtherToggle('familyFriendly')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Heart size={18} className="text-muted-foreground" />
+                    <Label htmlFor="favorites" className="text-sm font-normal">
+                      Favorites
+                    </Label>
+                  </div>
+                  <Switch
+                    id="favorites"
+                    checked={filters.other.favorites}
+                    onCheckedChange={() => handleOtherToggle('favorites')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <MapPin size={18} className="text-muted-foreground" />
+                    <Label htmlFor="places" className="text-sm font-normal">
+                      Places
+                    </Label>
+                  </div>
+                  <Switch
+                    id="places"
+                    checked={filters.other.places}
+                    onCheckedChange={() => handleOtherToggle('places')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Binoculars size={18} className="text-muted-foreground" />
+                    <Label htmlFor="pois" className="text-sm font-normal">
+                      POIs
+                    </Label>
+                  </div>
+                  <Switch
+                    id="pois"
+                    checked={filters.other.pois}
+                    onCheckedChange={() => handleOtherToggle('pois')}
                   />
                 </div>
               </div>
@@ -377,9 +484,11 @@ export default function FiltersScreen({
             Apply Filters
             {hasActiveFilters() && (
               <Badge variant="secondary" className="ml-2 bg-primary-foreground text-primary">
-                {filters.activities.length + filters.features.length + filters.accessibility.length + 
-                 Object.values(filters.other).filter(Boolean).length +
-                 (filters.distance !== 'any' ? 1 : 0)}
+                {filters.activities.length + filters.amenities.length + filters.designations.length + 
+                 filters.poiTypes.length + filters.accessibility.length + 
+                 Object.entries(filters.other).filter(([key, value]) => 
+                   key !== 'places' && key !== 'pois' ? value : value !== true
+                 ).length}
               </Badge>
             )}
           </Button>

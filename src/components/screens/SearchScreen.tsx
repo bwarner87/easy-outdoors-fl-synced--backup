@@ -90,7 +90,7 @@ export default function SearchScreen({
         setActiveDesignation(null) // Clear designation filter
         const poisByTaxonomy = getPOIsByTaxonomy(taxonomyFilter)
         setSearchResults({ places: [], pois: poisByTaxonomy })
-        setSearchQuery(`${taxonomy.name} features`)
+        setSearchQuery(`${taxonomy.name}`)
       }
     } else {
       setActiveTaxonomy(null)
@@ -130,11 +130,14 @@ export default function SearchScreen({
 
   // Check if any filters are active
   const hasActiveFilters = () => {
-    return searchFilters.distance !== 'any' ||
-           searchFilters.activities.length > 0 ||
-           searchFilters.features.length > 0 ||
+    return searchFilters.activities.length > 0 ||
+           searchFilters.amenities.length > 0 ||
+           searchFilters.designations.length > 0 ||
+           searchFilters.poiTypes.length > 0 ||
            searchFilters.accessibility.length > 0 ||
-           Object.values(searchFilters.other).some(value => value)
+           Object.entries(searchFilters.other).some(([key, value]) => 
+             key !== 'places' && key !== 'pois' ? value : value !== true
+           )
   }
 
   return (
@@ -195,22 +198,24 @@ export default function SearchScreen({
         {/* Active Filters Indicator */}
         {hasActiveFilters() && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {searchFilters.distance !== 'any' && (
-              <Badge variant="secondary" className="text-xs">
-                {searchFilters.distance === '5' ? 'Within 5 miles' :
-                 searchFilters.distance === '10' ? 'Within 10 miles' :
-                 searchFilters.distance === '25' ? 'Within 25 miles' :
-                 searchFilters.distance === '50' ? 'Within 50 miles' : ''}
-              </Badge>
-            )}
             {searchFilters.activities.map(activity => (
               <Badge key={activity} variant="secondary" className="text-xs capitalize">
                 {activity}
               </Badge>
             ))}
-            {searchFilters.features.map(feature => (
-              <Badge key={feature} variant="secondary" className="text-xs">
-                {feature.replace('-', ' ')}
+            {searchFilters.amenities.map(amenity => (
+              <Badge key={amenity} variant="secondary" className="text-xs">
+                {amenity.replace('-', ' ')}
+              </Badge>
+            ))}
+            {searchFilters.designations.map(designation => (
+              <Badge key={designation} variant="secondary" className="text-xs">
+                {designation.replace('_', ' ')}
+              </Badge>
+            ))}
+            {searchFilters.poiTypes.map(poiType => (
+              <Badge key={poiType} variant="secondary" className="text-xs">
+                {poiType.replace('_', ' ')}
               </Badge>
             ))}
             {searchFilters.accessibility.map(access => (
@@ -224,11 +229,17 @@ export default function SearchScreen({
             {searchFilters.other.freeEntry && (
               <Badge variant="secondary" className="text-xs">Free Entry</Badge>
             )}
-            {searchFilters.other.wheelchairAccessible && (
-              <Badge variant="secondary" className="text-xs">Wheelchair Accessible</Badge>
-            )}
             {searchFilters.other.familyFriendly && (
               <Badge variant="secondary" className="text-xs">Family Friendly</Badge>
+            )}
+            {searchFilters.other.favorites && (
+              <Badge variant="secondary" className="text-xs">Favorites</Badge>
+            )}
+            {!searchFilters.other.places && (
+              <Badge variant="outline" className="text-xs">Places Hidden</Badge>
+            )}
+            {!searchFilters.other.pois && (
+              <Badge variant="outline" className="text-xs">POIs Hidden</Badge>
             )}
           </div>
         )}
@@ -244,7 +255,7 @@ export default function SearchScreen({
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
                     {activeTaxonomy ? (
-                      <>Found {totalResults} {activeTaxonomy.name.toLowerCase()} features</>
+                      <>Found {totalResults} {activeTaxonomy.name.toLowerCase()}</>
                     ) : activeDesignation ? (
                       <>Found {totalResults} {activeDesignation.name.toLowerCase()} places</>
                     ) : (
@@ -295,7 +306,7 @@ export default function SearchScreen({
                   <h3 className="font-semibold mb-2">No results found</h3>
                   <p className="text-sm text-muted-foreground">
                     {activeTaxonomy ? (
-                      <>No {activeTaxonomy.name.toLowerCase()} features found</>
+                      <>No {activeTaxonomy.name.toLowerCase()} found</>
                     ) : activeDesignation ? (
                       <>No {activeDesignation.name.toLowerCase()} places found</>
                     ) : (

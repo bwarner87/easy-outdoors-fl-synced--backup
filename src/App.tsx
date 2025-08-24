@@ -37,15 +37,18 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
   const [searchViewMode, setSearchViewMode] = useKV('searchViewMode', 'list')
   const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
-    distance: 'any',
     activities: [],
-    features: [],
+    amenities: [],
+    designations: [],
+    poiTypes: [],
     accessibility: [],
     other: {
       petFriendly: false,
       freeEntry: false,
-      wheelchairAccessible: false,
-      familyFriendly: false
+      familyFriendly: false,
+      favorites: false,
+      places: true,
+      pois: true
     }
   })
 
