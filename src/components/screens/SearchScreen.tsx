@@ -250,6 +250,7 @@ export default function SearchScreen({
                   </p>
                 </div>
               )}
+              </div>
             </div>
           ) : (
             <div className="p-3">
