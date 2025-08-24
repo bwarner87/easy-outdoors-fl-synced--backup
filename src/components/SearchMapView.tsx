@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useCallback } from 'react'
-import { Map, Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
-import type { MapRef, ViewState } from 'react-map-gl/maplibre'
+import { Map, Marker, Popup, NavigationControl } from 'react-map-gl'
+import type { MapRef, ViewState } from 'react-map-gl'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -291,6 +291,7 @@ export default function SearchMapView({
           onLoad={() => setMapLoaded(true)}
           style={{ width: '100%', height: '100%' }}
           mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+          mapLib={import('maplibre-gl')}
           maxZoom={18}
           minZoom={6}
           attributionControl={false}

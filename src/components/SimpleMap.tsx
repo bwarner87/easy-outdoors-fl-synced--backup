@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Map, Marker, NavigationControl } from 'react-map-gl/maplibre'
-import type { ViewState } from 'react-map-gl/maplibre'
+import { Map, Marker, NavigationControl } from 'react-map-gl'
+import type { ViewState } from 'react-map-gl'
 import { MapPin, NavigationArrow } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useGeolocation } from '@/hooks/useGeolocation'
@@ -51,6 +51,7 @@ export default function SimpleMap({ places, pois }: SimpleMapProps) {
         onMove={evt => setViewState(evt.viewState)}
         style={{ width: '100%', height: '100%' }}
         mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+        mapLib={import('maplibre-gl')}
       >
         <NavigationControl position="bottom-right" />
         
