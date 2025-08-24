@@ -298,6 +298,8 @@ export default function SearchScreen({
         </div>
       )}
 
+      </div>
+
       {/* Location Permission Prompt */}
       <LocationPermissionPrompt
         isOpen={showLocationPrompt}
@@ -309,7 +311,6 @@ export default function SearchScreen({
         permissionState={permissionState}
         error={locationError}
       />
-      </div>
     </>
   )
 }
