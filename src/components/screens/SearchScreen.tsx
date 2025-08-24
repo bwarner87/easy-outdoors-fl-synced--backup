@@ -56,7 +56,7 @@ export default function SearchScreen({
   searchViewMode,
   setSearchViewMode
 }: SearchScreenProps) {
-  const [recentSearches] = useKV('recentSearches', [
+  const [recentSearches] = useKV<string[]>('recentSearches', [
     'Springs near Gainesville',
     'Easy hiking trails',
     'Dog-friendly parks',
