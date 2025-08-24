@@ -297,8 +297,9 @@ export default function SearchScreen({
           )}
         </div>
       )}
-
       </div>
+
+    </div>
 
       {/* Location Permission Prompt */}
       <LocationPermissionPrompt
