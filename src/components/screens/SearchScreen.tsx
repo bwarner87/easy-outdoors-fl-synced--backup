@@ -288,7 +288,7 @@ export default function SearchScreen({
                 <div className="flex flex-wrap gap-2">
                   {[
                     'Ichetucknee Springs',
-                    'Easy trails',
+                    'Free',
                     'Swimming holes',
                     'Dog parks',
                     'Birding spots'
