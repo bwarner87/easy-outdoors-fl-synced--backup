@@ -14,6 +14,7 @@ import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
+import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } from '@/lib/data'
@@ -35,6 +36,18 @@ export default function App() {
   const [searchResults, setSearchResults] = useKV('searchResults', { places: [], pois: [] })
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
   const [searchViewMode, setSearchViewMode] = useKV('searchViewMode', 'list')
+  const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
+    distance: 'any',
+    activities: [],
+    features: [],
+    accessibility: [],
+    other: {
+      petFriendly: false,
+      freeEntry: false,
+      wheelchairAccessible: false,
+      familyFriendly: false
+    }
+  })
 
   // Location permission handling - centralized for the entire app
   const { 
@@ -119,12 +132,19 @@ export default function App() {
   }
 
   const handleNavigation = (screen: string) => {
+    // Don't allow navigation away from filters screen via bottom nav
+    if (currentScreen === 'filters') {
+      return
+    }
+    
     // Reset filters and view mode when navigating to search from nav bar
     if (screen === 'search') {
       setSelectedTaxonomy(null)
       setSelectedDesignation(null)
       setSearchViewMode('list') // Always default to list view when navigating to search
     }
+    
+    setCurrentScreen(screen)
   }
 
   const handleMapCenterOnLocation = useCallback(() => {
@@ -172,6 +192,9 @@ export default function App() {
           setSearchQuery={setSearchQuery}
           searchViewMode={searchViewMode}
           setSearchViewMode={setSearchViewMode}
+          searchFilters={searchFilters}
+          setSearchFilters={setSearchFilters}
+          onShowFilters={() => setCurrentScreen('filters')}
         />
       case 'gear':
         return <GearScreen />
@@ -179,6 +202,12 @@ export default function App() {
         return <AccomplishmentsScreen />
       case 'profile':
         return <ProfileScreen />
+      case 'filters':
+        return <FiltersScreen 
+          onBack={() => setCurrentScreen('search')}
+          onApplyFilters={(filters) => setSearchFilters(filters)}
+          currentFilters={searchFilters}
+        />
       case 'place-detail':
         return selectedPlace ? (
           <PlaceDetailScreen 
@@ -266,10 +295,12 @@ export default function App() {
         </div>
       </main>
 
-      {/* Bottom Navigation */}
-      <div className="flex-shrink-0">
-        <Navigation currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} onNavigate={handleNavigation} />
-      </div>
+      {/* Bottom Navigation - Hide on filters screen */}
+      {currentScreen !== 'filters' && (
+        <div className="flex-shrink-0">
+          <Navigation currentScreen={currentScreen} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
+        </div>
+      )}
 
       {/* Welcome Location Permission Prompt */}
       <LocationPermissionPrompt

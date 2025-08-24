@@ -17,6 +17,7 @@ import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
+import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
@@ -36,6 +37,9 @@ interface SearchScreenProps {
   setSearchQuery: (query: string) => void
   searchViewMode: 'list' | 'map'
   setSearchViewMode: (mode: 'list' | 'map') => void
+  searchFilters: FilterOptions
+  setSearchFilters: (filters: FilterOptions) => void
+  onShowFilters: () => void
 }
 
 export default function SearchScreen({ 
@@ -55,7 +59,10 @@ export default function SearchScreen({
   searchQuery,
   setSearchQuery,
   searchViewMode,
-  setSearchViewMode
+  setSearchViewMode,
+  searchFilters,
+  setSearchFilters,
+  onShowFilters
 }: SearchScreenProps) {
   const [recentSearches] = useKV<string[]>('recentSearches', [
     'Springs near Gainesville',
@@ -63,7 +70,6 @@ export default function SearchScreen({
     'Dog-friendly parks',
     'Waterfalls'
   ])
-  const [showFilters, setShowFilters] = useState(false)
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
@@ -122,6 +128,15 @@ export default function SearchScreen({
 
   const totalResults = searchResults.places.length + searchResults.pois.length
 
+  // Check if any filters are active
+  const hasActiveFilters = () => {
+    return searchFilters.distance !== 'any' ||
+           searchFilters.activities.length > 0 ||
+           searchFilters.features.length > 0 ||
+           searchFilters.accessibility.length > 0 ||
+           Object.values(searchFilters.other).some(value => value)
+  }
+
   return (
     <>
       <div className="flex flex-col h-full">
@@ -153,10 +168,13 @@ export default function SearchScreen({
           <Button 
             variant="outline" 
             size="icon"
-            onClick={() => setShowFilters(!showFilters)}
-            className="h-9 w-9"
+            onClick={onShowFilters}
+            className={`h-9 w-9 relative ${hasActiveFilters() ? 'border-primary text-primary' : ''}`}
           >
             <SlidersHorizontal size={18} />
+            {hasActiveFilters() && (
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full" />
+            )}
           </Button>
         </div>
 
@@ -173,23 +191,48 @@ export default function SearchScreen({
             </TabsTrigger>
           </TabsList>
         </Tabs>
-      </div>
 
-      {/* Filters Panel */}
-      {showFilters && (
-        <div className="p-4 bg-muted border-b border-border">
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <Button variant="outline" size="sm">Distance</Button>
-            <Button variant="outline" size="sm">Activities</Button>
-            <Button variant="outline" size="sm">Features</Button>
-            <Button variant="outline" size="sm">Accessibility</Button>
+        {/* Active Filters Indicator */}
+        {hasActiveFilters() && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {searchFilters.distance !== 'any' && (
+              <Badge variant="secondary" className="text-xs">
+                {searchFilters.distance === '5' ? 'Within 5 miles' :
+                 searchFilters.distance === '10' ? 'Within 10 miles' :
+                 searchFilters.distance === '25' ? 'Within 25 miles' :
+                 searchFilters.distance === '50' ? 'Within 50 miles' : ''}
+              </Badge>
+            )}
+            {searchFilters.activities.map(activity => (
+              <Badge key={activity} variant="secondary" className="text-xs capitalize">
+                {activity}
+              </Badge>
+            ))}
+            {searchFilters.features.map(feature => (
+              <Badge key={feature} variant="secondary" className="text-xs">
+                {feature.replace('-', ' ')}
+              </Badge>
+            ))}
+            {searchFilters.accessibility.map(access => (
+              <Badge key={access} variant="secondary" className="text-xs">
+                {access.replace('-', ' ')}
+              </Badge>
+            ))}
+            {searchFilters.other.petFriendly && (
+              <Badge variant="secondary" className="text-xs">Pet Friendly</Badge>
+            )}
+            {searchFilters.other.freeEntry && (
+              <Badge variant="secondary" className="text-xs">Free Entry</Badge>
+            )}
+            {searchFilters.other.wheelchairAccessible && (
+              <Badge variant="secondary" className="text-xs">Wheelchair Accessible</Badge>
+            )}
+            {searchFilters.other.familyFriendly && (
+              <Badge variant="secondary" className="text-xs">Family Friendly</Badge>
+            )}
           </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm">Clear All</Button>
-            <Button size="sm">Apply Filters</Button>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Content - Only show list view content, map is handled at app level */}
       <div className="flex-1 flex flex-col overflow-hidden">
