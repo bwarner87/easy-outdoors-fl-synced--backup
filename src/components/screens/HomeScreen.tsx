@@ -297,7 +297,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         <div className="space-y-2">
           <Card className="bg-gradient-to-r from-accent/20 to-accent/10 border-accent/20">
             <CardContent className="p-3">
-              <h4 className="font-semibold text-accent-foreground mb-1 text-sm">Spring Weekend</h4>
+              <h4 className="font-semibold text-foreground mb-1 text-sm">Spring Weekend</h4>
               <p className="text-xs text-muted-foreground mb-2">
                 Discover Florida's crystal-clear springs perfect for a refreshing weekend getaway
               </p>
