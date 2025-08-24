@@ -9,7 +9,8 @@ import {
   MapPin, 
   Navigation as DirectionsIcon,
   X,
-  NavigationArrow
+  NavigationArrow,
+  ArrowLeft
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 
@@ -23,6 +24,7 @@ interface SearchMapViewProps {
   locationError?: any
   hasLocation?: boolean
   onCenterOnLocation?: () => void
+  onBackToList?: () => void
   visible?: boolean
 }
 
@@ -60,6 +62,7 @@ export default function SearchMapView({
   locationError, 
   hasLocation = false,
   onCenterOnLocation,
+  onBackToList,
   visible = true
 }: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
@@ -435,8 +438,18 @@ export default function SearchMapView({
         </Button>
       </div>
 
-      {/* Search Info */}
-      <div className="absolute top-4 left-4 z-10">
+      {/* Back Button and Search Info */}
+      <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+        {onBackToList && (
+          <Button
+            size="sm"
+            onClick={onBackToList}
+            className="w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted"
+            title="Back to list view"
+          >
+            <ArrowLeft size={18} />
+          </Button>
+        )}
         <Card className="shadow-lg">
           <CardContent className="p-3">
             <div className="flex items-center gap-2 text-sm">

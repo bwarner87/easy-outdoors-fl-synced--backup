@@ -260,6 +260,7 @@ export default function App() {
             locationError={locationError}
             hasLocation={hasLocation}
             onCenterOnLocation={handleMapCenterOnLocation}
+            onBackToList={() => setSearchViewMode('list')}
             visible={currentScreen === 'search' && searchViewMode === 'map'}
           />
         </div>
