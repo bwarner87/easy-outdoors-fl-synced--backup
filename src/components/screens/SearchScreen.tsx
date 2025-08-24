@@ -10,7 +10,8 @@ import {
   Funnel, 
   MapPin,
   List,
-  SlidersHorizontal
+  SlidersHorizontal,
+  X
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
@@ -136,8 +137,18 @@ export default function SearchScreen({
               placeholder="Search places, points of interest..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="pl-10 h-9"
+              className="pl-10 pr-10 h-9"
             />
+            {searchQuery && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleSearch('')}
+                className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7 p-0 hover:bg-muted/50"
+              >
+                <X size={14} className="text-muted-foreground" />
+              </Button>
+            )}
           </div>
           <Button 
             variant="outline" 
