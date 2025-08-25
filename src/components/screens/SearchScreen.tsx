@@ -4,12 +4,10 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   MagnifyingGlass, 
   Funnel, 
   MapPin,
-  List,
   X
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
@@ -190,18 +188,16 @@ export default function SearchScreen({
 
         {/* View Toggle and Content Type */}
         <div className="flex gap-2 items-center">
-          <Tabs value={searchViewMode} onValueChange={(value) => setSearchViewMode(value as 'list' | 'map')} className="flex-1">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="list" className="flex items-center gap-2">
-                <List size={16} />
-                List
-              </TabsTrigger>
-              <TabsTrigger value="map" className="flex items-center gap-2">
-                <MapPin size={16} />
-                Map
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          {/* Only show map button when in list view */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSearchViewMode('map')}
+            className="flex items-center gap-2"
+          >
+            <MapPin size={16} />
+            Map
+          </Button>
           
           <ContentTypeToggle
             value={contentType}
