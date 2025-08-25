@@ -10,7 +10,6 @@ import {
   Funnel, 
   MapPin,
   List,
-  SlidersHorizontal,
   X
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
@@ -174,7 +173,7 @@ export default function SearchScreen({
             onClick={onShowFilters}
             className={`h-9 w-9 relative ${hasActiveFilters() ? 'border-primary text-primary' : ''}`}
           >
-            <SlidersHorizontal size={18} />
+            <Funnel size={18} />
             {hasActiveFilters() && (
               <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full" />
             )}
