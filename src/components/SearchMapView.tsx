@@ -2,10 +2,8 @@ import { useState, useMemo, useRef, useCallback } from 'react'
 import { Map, Marker, Popup, NavigationControl, type MapRef, type ViewState } from 'react-map-gl/maplibre'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
-  MapPin, 
   Navigation as DirectionsIcon,
   X,
   NavigationArrow,
@@ -437,9 +435,9 @@ export default function SearchMapView({
         </Button>
       </div>
 
-      {/* Back Button and Search Info */}
-      <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-        {onBackToList && (
+      {/* Back Button */}
+      {onBackToList && (
+        <div className="absolute top-4 left-4 z-10">
           <Button
             size="sm"
             onClick={onBackToList}
@@ -448,21 +446,8 @@ export default function SearchMapView({
           >
             <ArrowLeft size={18} />
           </Button>
-        )}
-        <Card className="shadow-lg">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2 text-sm">
-              <MapPin size={16} className="text-primary" />
-              <span>
-                {searchQuery 
-                  ? `${searchResults.places.length + searchResults.pois.length} results for "${searchQuery}"` 
-                  : `${placesToShow.length + poisToShow.length} locations`
-                }
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        </div>
+      )}
     </div>
   )
 }
