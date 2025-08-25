@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
-import type { MapRef } from 'react-map-gl'
+import { Map, Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
 
 interface MapProps {
   center: [number, number]
@@ -77,6 +76,7 @@ export default function MapComponent({ center, zoom, markers = [], userLocation,
         ref={mapRef}
         style={{ width: '100%', height: '100%' }}
         mapStyle="https://demotiles.maplibre.org/style.json"
+        mapLib={import('maplibre-gl')}
         attributionControl={false}
         cooperativeGestures={false}
         onClick={() => setSelectedMarker(null)}
@@ -101,7 +101,7 @@ export default function MapComponent({ center, zoom, markers = [], userLocation,
             longitude={marker.position[1]}
             latitude={marker.position[0]}
             onClick={(e) => {
-              e.originalEvent.stopPropagation()
+              e.originalEvent?.stopPropagation()
               setSelectedMarker({
                 position: marker.position,
                 popup: marker.popup,

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Map, Marker, NavigationControl } from 'react-map-gl'
-import type { ViewState } from 'react-map-gl'
+import { Map, Marker, NavigationControl, type ViewState } from 'react-map-gl/maplibre'
 import { MapPin, NavigationArrow } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useGeolocation } from '@/hooks/useGeolocation'

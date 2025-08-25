@@ -1,6 +1,5 @@
 import { useState, useMemo, useRef, useCallback } from 'react'
-import { Map, Marker, Popup, NavigationControl } from 'react-map-gl'
-import type { MapRef, ViewState } from 'react-map-gl'
+import { Map, Marker, Popup, NavigationControl, type MapRef, type ViewState } from 'react-map-gl/maplibre'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
