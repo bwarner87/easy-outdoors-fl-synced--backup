@@ -16,6 +16,7 @@ import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
+import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 interface SearchScreenProps {
@@ -126,18 +127,10 @@ export default function SearchScreen({
   }
 
   const totalResults = searchResults.places.length + searchResults.pois.length
-
-  // Check if any filters are active
-  const hasActiveFilters = () => {
-    return searchFilters.activities.length > 0 ||
-           searchFilters.amenities.length > 0 ||
-           searchFilters.designations.length > 0 ||
-           searchFilters.poiTypes.length > 0 ||
-           searchFilters.accessibility.length > 0 ||
-           Object.entries(searchFilters.other).some(([key, value]) => 
-             key !== 'places' && key !== 'pois' ? value : value !== true
-           )
-  }
+  
+  // Get active filters count
+  const activeFiltersCount = countActiveFilters(searchFilters)
+  const filtersActive = hasActiveFilters(searchFilters)
 
   return (
     <>
@@ -171,11 +164,13 @@ export default function SearchScreen({
             variant="outline" 
             size="icon"
             onClick={onShowFilters}
-            className={`h-9 w-9 relative ${hasActiveFilters() ? 'border-primary text-primary' : ''}`}
+            className={`h-9 w-9 relative ${filtersActive ? 'border-primary text-primary' : ''}`}
           >
             <Funnel size={18} />
-            {hasActiveFilters() && (
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full" />
+            {filtersActive && (
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
+              </div>
             )}
           </Button>
         </div>
@@ -195,7 +190,7 @@ export default function SearchScreen({
         </Tabs>
 
         {/* Active Filters Indicator */}
-        {hasActiveFilters() && (
+        {filtersActive && (
           <div className="mt-2 flex flex-wrap gap-1">
             {searchFilters.activities.map(activity => (
               <Badge key={activity} variant="secondary" className="text-xs capitalize">

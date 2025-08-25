@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -42,4 +43,39 @@ export function formatDistance(distance: number): string {
   } else {
     return `${Math.round(distance)} mi`
   }
+}
+
+/**
+ * Count the number of active filters
+ * @param filters FilterOptions object
+ * @returns Number of active filters
+ */
+export function countActiveFilters(filters: FilterOptions): number {
+  let count = 0
+  
+  // Count array filters
+  count += filters.activities.length
+  count += filters.amenities.length
+  count += filters.designations.length
+  count += filters.poiTypes.length
+  count += filters.accessibility.length
+  
+  // Count boolean filters (excluding places and pois which are defaulted to true)
+  if (filters.other.petFriendly) count++
+  if (filters.other.freeEntry) count++
+  if (filters.other.familyFriendly) count++
+  if (filters.other.favorites) count++
+  if (!filters.other.places) count++ // Count if places are hidden
+  if (!filters.other.pois) count++ // Count if POIs are hidden
+  
+  return count
+}
+
+/**
+ * Check if any filters are active
+ * @param filters FilterOptions object
+ * @returns Boolean indicating if filters are active
+ */
+export function hasActiveFilters(filters: FilterOptions): boolean {
+  return countActiveFilters(filters) > 0
 }

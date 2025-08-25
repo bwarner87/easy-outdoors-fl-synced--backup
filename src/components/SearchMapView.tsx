@@ -11,6 +11,7 @@ import {
   Funnel
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
+import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 interface SearchMapViewProps {
@@ -193,19 +194,37 @@ export default function SearchMapView({
     }
   }, [userLocation, onCenterOnLocation])
 
-  // Check if any filters are active - same logic as SearchScreen
-  const hasActiveFilters = () => {
-    if (!searchFilters) return false
-    
-    return searchFilters.activities.length > 0 ||
-           searchFilters.amenities.length > 0 ||
-           searchFilters.designations.length > 0 ||
-           searchFilters.poiTypes.length > 0 ||
-           searchFilters.accessibility.length > 0 ||
-           Object.entries(searchFilters.other).some(([key, value]) => 
-             key !== 'places' && key !== 'pois' ? value : value !== true
-           )
-  }
+  // Get active filters count
+  const activeFiltersCount = countActiveFilters(searchFilters || {
+    activities: [],
+    amenities: [],
+    designations: [],
+    poiTypes: [],
+    accessibility: [],
+    other: {
+      petFriendly: false,
+      freeEntry: false,
+      familyFriendly: false,
+      favorites: false,
+      places: true,
+      pois: true
+    }
+  })
+  const filtersActive = hasActiveFilters(searchFilters || {
+    activities: [],
+    amenities: [],
+    designations: [],
+    poiTypes: [],
+    accessibility: [],
+    other: {
+      petFriendly: false,
+      freeEntry: false,
+      familyFriendly: false,
+      favorites: false,
+      places: true,
+      pois: true
+    }
+  })
 
   const renderMarker = (feature: ClusterFeature, index: number) => {
     const [longitude, latitude] = feature.geometry.coordinates
@@ -459,12 +478,14 @@ export default function SearchMapView({
           <Button
             size="sm"
             onClick={onShowFilters}
-            className={`w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted relative ${hasActiveFilters() ? 'border-primary text-primary' : ''}`}
+            className={`w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted relative ${filtersActive ? 'border-primary text-primary' : ''}`}
             title="Show filters"
           >
             <Funnel size={18} />
-            {hasActiveFilters() && (
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full" />
+            {filtersActive && (
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
+              </div>
             )}
           </Button>
         )}
