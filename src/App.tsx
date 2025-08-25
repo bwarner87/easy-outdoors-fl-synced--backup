@@ -36,6 +36,7 @@ export default function App() {
   const [searchResults, setSearchResults] = useKV('searchResults', { places: [], pois: [] })
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
   const [searchViewMode, setSearchViewMode] = useKV('searchViewMode', 'list')
+  const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both')
   const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
     activities: [],
     amenities: [],
@@ -46,9 +47,7 @@ export default function App() {
       petFriendly: false,
       freeEntry: false,
       familyFriendly: false,
-      favorites: false,
-      places: true,
-      pois: true
+      favorites: false
     }
   })
 
@@ -197,6 +196,8 @@ export default function App() {
           setSearchViewMode={setSearchViewMode}
           searchFilters={searchFilters}
           setSearchFilters={setSearchFilters}
+          contentType={contentType}
+          setContentType={setContentType}
           onShowFilters={() => setCurrentScreen('filters')}
         />
       case 'gear':
@@ -295,6 +296,8 @@ export default function App() {
             onBackToList={() => setSearchViewMode('list')}
             onShowFilters={() => setCurrentScreen('filters')}
             searchFilters={searchFilters}
+            contentType={contentType}
+            setContentType={setContentType}
             visible={currentScreen === 'search' && searchViewMode === 'map'}
           />
         </div>

@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
+import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
@@ -39,6 +40,8 @@ interface SearchScreenProps {
   setSearchViewMode: (mode: 'list' | 'map') => void
   searchFilters: FilterOptions
   setSearchFilters: (filters: FilterOptions) => void
+  contentType: 'pois' | 'places' | 'both'
+  setContentType: (type: 'pois' | 'places' | 'both') => void
   onShowFilters: () => void
 }
 
@@ -62,6 +65,8 @@ export default function SearchScreen({
   setSearchViewMode,
   searchFilters,
   setSearchFilters,
+  contentType,
+  setContentType,
   onShowFilters
 }: SearchScreenProps) {
   const [recentSearches] = useKV<string[]>('recentSearches', [
@@ -128,6 +133,14 @@ export default function SearchScreen({
 
   const totalResults = searchResults.places.length + searchResults.pois.length
   
+  // Filter results based on contentType
+  const filteredResults = {
+    places: contentType === 'pois' ? [] : searchResults.places,
+    pois: contentType === 'places' ? [] : searchResults.pois
+  }
+  
+  const filteredTotalResults = filteredResults.places.length + filteredResults.pois.length
+  
   // Get active filters count
   const activeFiltersCount = countActiveFilters(searchFilters)
   const filtersActive = hasActiveFilters(searchFilters)
@@ -175,19 +188,26 @@ export default function SearchScreen({
           </Button>
         </div>
 
-        {/* View Toggle and Content */}
-        <Tabs value={searchViewMode} onValueChange={(value) => setSearchViewMode(value as 'list' | 'map')}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="list" className="flex items-center gap-2">
-              <List size={16} />
-              List
-            </TabsTrigger>
-            <TabsTrigger value="map" className="flex items-center gap-2">
-              <MapPin size={16} />
-              Map
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {/* View Toggle and Content Type */}
+        <div className="flex gap-2 items-center">
+          <Tabs value={searchViewMode} onValueChange={(value) => setSearchViewMode(value as 'list' | 'map')} className="flex-1">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="list" className="flex items-center gap-2">
+                <List size={16} />
+                List
+              </TabsTrigger>
+              <TabsTrigger value="map" className="flex items-center gap-2">
+                <MapPin size={16} />
+                Map
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          
+          <ContentTypeToggle
+            value={contentType}
+            onChange={setContentType}
+          />
+        </div>
 
         {/* Active Filters Indicator */}
         {filtersActive && (
@@ -229,12 +249,6 @@ export default function SearchScreen({
             {searchFilters.other.favorites && (
               <Badge variant="secondary" className="text-xs">Favorites</Badge>
             )}
-            {!searchFilters.other.places && (
-              <Badge variant="outline" className="text-xs">Places Hidden</Badge>
-            )}
-            {!searchFilters.other.pois && (
-              <Badge variant="outline" className="text-xs">POIs Hidden</Badge>
-            )}
           </div>
         )}
       </div>
@@ -245,26 +259,26 @@ export default function SearchScreen({
           <div className="flex-1 overflow-auto">
             {searchQuery || activeTaxonomy || activeDesignation ? (
               <div className="p-3">
-              {totalResults > 0 ? (
+              {filteredTotalResults > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
                     {activeTaxonomy ? (
-                      <>Found {totalResults} {activeTaxonomy.name.toLowerCase()}</>
+                      <>Found {filteredTotalResults} {activeTaxonomy.name.toLowerCase()}</>
                     ) : activeDesignation ? (
-                      <>Found {totalResults} {activeDesignation.name.toLowerCase()} places</>
+                      <>Found {filteredTotalResults} {activeDesignation.name.toLowerCase()} places</>
                     ) : (
-                      <>Found {totalResults} results for "{searchQuery}"</>
+                      <>Found {filteredTotalResults} results for "{searchQuery}"</>
                     )}
                   </p>
                   
                   {/* Places Results */}
-                  {searchResults.places.length > 0 && (
+                  {filteredResults.places.length > 0 && (
                     <div className="mb-4">
                       <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                        Places ({searchResults.places.length})
+                        Places ({filteredResults.places.length})
                       </h3>
                       <div className="space-y-3">
-                        {searchResults.places.map((place) => (
+                        {filteredResults.places.map((place) => (
                           <PlaceCard 
                             key={place.id} 
                             place={place} 
@@ -277,13 +291,13 @@ export default function SearchScreen({
                   )}
 
                   {/* POIs Results */}
-                  {searchResults.pois.length > 0 && (
+                  {filteredResults.pois.length > 0 && (
                     <div>
                       <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                        Points of Interest ({searchResults.pois.length})
+                        Points of Interest ({filteredResults.pois.length})
                       </h3>
                       <div className="space-y-3">
-                        {searchResults.pois.map((poi) => (
+                        {filteredResults.pois.map((poi) => (
                           <POICard 
                             key={poi.id} 
                             poi={poi} 

@@ -60,13 +60,11 @@ export function countActiveFilters(filters: FilterOptions): number {
   count += filters.poiTypes.length
   count += filters.accessibility.length
   
-  // Count boolean filters (excluding places and pois which are defaulted to true)
+  // Count boolean filters
   if (filters.other.petFriendly) count++
   if (filters.other.freeEntry) count++
   if (filters.other.familyFriendly) count++
   if (filters.other.favorites) count++
-  if (!filters.other.places) count++ // Count if places are hidden
-  if (!filters.other.pois) count++ // Count if POIs are hidden
   
   return count
 }

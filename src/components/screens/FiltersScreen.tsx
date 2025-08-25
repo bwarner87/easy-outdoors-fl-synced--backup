@@ -39,8 +39,6 @@ export interface FilterOptions {
     freeEntry: boolean
     familyFriendly: boolean
     favorites: boolean
-    places: boolean
-    pois: boolean
   }
 }
 
@@ -54,9 +52,7 @@ const defaultFilters: FilterOptions = {
     petFriendly: false,
     freeEntry: false,
     familyFriendly: false,
-    favorites: false,
-    places: true,
-    pois: true
+    favorites: false
   }
 }
 
@@ -186,9 +182,7 @@ export default function FiltersScreen({
            filters.designations.length > 0 ||
            filters.poiTypes.length > 0 ||
            filters.accessibility.length > 0 ||
-           Object.entries(filters.other).some(([key, value]) => 
-             key !== 'places' && key !== 'pois' ? value : value !== true
-           )
+           Object.values(filters.other).some(value => value)
   }
 
   return (
@@ -432,34 +426,6 @@ export default function FiltersScreen({
                     onCheckedChange={() => handleOtherToggle('favorites')}
                   />
                 </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <MapPin size={18} className="text-muted-foreground" />
-                    <Label htmlFor="places" className="text-sm font-normal">
-                      Places
-                    </Label>
-                  </div>
-                  <Switch
-                    id="places"
-                    checked={filters.other.places}
-                    onCheckedChange={() => handleOtherToggle('places')}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Binoculars size={18} className="text-muted-foreground" />
-                    <Label htmlFor="pois" className="text-sm font-normal">
-                      POIs
-                    </Label>
-                  </div>
-                  <Switch
-                    id="pois"
-                    checked={filters.other.pois}
-                    onCheckedChange={() => handleOtherToggle('pois')}
-                  />
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -486,9 +452,7 @@ export default function FiltersScreen({
               <Badge variant="secondary" className="ml-2 bg-primary-foreground text-primary">
                 {filters.activities.length + filters.amenities.length + filters.designations.length + 
                  filters.poiTypes.length + filters.accessibility.length + 
-                 Object.entries(filters.other).filter(([key, value]) => 
-                   key !== 'places' && key !== 'pois' ? value : value !== true
-                 ).length}
+                 Object.values(filters.other).filter(value => value).length}
               </Badge>
             )}
           </Button>

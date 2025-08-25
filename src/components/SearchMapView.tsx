@@ -3,6 +3,7 @@ import { Map, Marker, Popup, NavigationControl, type MapRef, type ViewState } fr
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import ContentTypeToggle from '@/components/ContentTypeToggle'
 import { 
   Navigation as DirectionsIcon,
   X,
@@ -27,6 +28,8 @@ interface SearchMapViewProps {
   onBackToList?: () => void
   onShowFilters?: () => void
   searchFilters?: FilterOptions
+  contentType?: 'pois' | 'places' | 'both'
+  setContentType?: (type: 'pois' | 'places' | 'both') => void
   visible?: boolean
 }
 
@@ -67,6 +70,8 @@ export default function SearchMapView({
   onBackToList,
   onShowFilters,
   searchFilters,
+  contentType = 'both',
+  setContentType,
   visible = true
 }: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
@@ -80,8 +85,12 @@ export default function SearchMapView({
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
-  const placesToShow = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
-  const poisToShow = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
+  const allPlaces = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
+  const allPOIs = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
+  
+  // Filter based on contentType
+  const placesToShow = contentType === 'pois' ? [] : allPlaces
+  const poisToShow = contentType === 'places' ? [] : allPOIs
 
   // Create unified cluster instance for both places and POIs - memoized for performance
   const unifiedCluster = useMemo(() => {
@@ -502,6 +511,17 @@ export default function SearchMapView({
           >
             <ArrowLeft size={18} />
           </Button>
+        </div>
+      )}
+
+      {/* Content Type Toggle */}
+      {setContentType && (
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-10">
+          <ContentTypeToggle
+            value={contentType}
+            onChange={setContentType}
+            className="shadow-lg"
+          />
         </div>
       )}
     </div>
