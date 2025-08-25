@@ -13,24 +13,27 @@ export default function ContentTypeToggle({ value, onChange, className = '' }: C
       value: 'pois' as const, 
       label: 'POIs', 
       icon: Binoculars,
-      color: 'bg-lime-500 hover:bg-lime-600 text-white'
+      activeStyle: { backgroundColor: '#66C800', color: 'white' },
+      hoverStyle: 'hover:bg-lime-600'
     },
     { 
       value: 'places' as const, 
       label: 'Places', 
       icon: MapPin,
-      color: 'bg-blue-500 hover:bg-blue-600 text-white'
+      activeStyle: { backgroundColor: '#036939', color: 'white' },
+      hoverStyle: 'hover:bg-green-700'
     },
     { 
       value: 'both' as const, 
       label: 'Both', 
       icon: null,
-      color: 'bg-slate-800 hover:bg-slate-900 text-white'
+      activeStyle: { backgroundColor: '#000000', color: 'white' },
+      hoverStyle: 'hover:bg-gray-800'
     }
   ]
 
   return (
-    <div className={`inline-flex bg-muted rounded-lg p-1 ${className}`}>
+    <div className={`inline-flex bg-muted rounded-lg p-1 border border-border ${className}`}>
       {options.map((option) => {
         const isActive = value === option.value
         const IconComponent = option.icon
@@ -41,11 +44,12 @@ export default function ContentTypeToggle({ value, onChange, className = '' }: C
             variant="ghost"
             size="sm"
             onClick={() => onChange(option.value)}
+            style={isActive ? option.activeStyle : undefined}
             className={`
               h-8 px-3 text-xs font-medium transition-all
               ${isActive 
-                ? option.color 
-                : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
+                ? 'text-white' 
+                : `text-muted-foreground hover:text-foreground hover:bg-background/50 ${option.hoverStyle}`
               }
             `}
           >
