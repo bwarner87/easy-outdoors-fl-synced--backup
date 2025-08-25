@@ -7,7 +7,8 @@ import {
   Navigation as DirectionsIcon,
   X,
   NavigationArrow,
-  ArrowLeft
+  ArrowLeft,
+  Funnel
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
 
@@ -22,6 +23,7 @@ interface SearchMapViewProps {
   hasLocation?: boolean
   onCenterOnLocation?: () => void
   onBackToList?: () => void
+  onShowFilters?: () => void
   visible?: boolean
 }
 
@@ -60,6 +62,7 @@ export default function SearchMapView({
   hasLocation = false,
   onCenterOnLocation,
   onBackToList,
+  onShowFilters,
   visible = true
 }: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
@@ -404,8 +407,8 @@ export default function SearchMapView({
         </Map>
       </div>
 
-      {/* Location Center Button */}
-      <div className="absolute top-4 right-4 z-10">
+      {/* Location Center Button and Filter Button */}
+      <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
         <Button
           size="sm"
           onClick={handleCenterOnLocation}
@@ -433,6 +436,18 @@ export default function SearchMapView({
             }}
           />
         </Button>
+        
+        {/* Filter Button */}
+        {onShowFilters && (
+          <Button
+            size="sm"
+            onClick={onShowFilters}
+            className="w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted"
+            title="Show filters"
+          >
+            <Funnel size={18} />
+          </Button>
+        )}
       </div>
 
       {/* Back Button */}
