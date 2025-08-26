@@ -35,7 +35,7 @@ export interface FilterOptions {
   amenities: string[]
   designations: string[]
   poiTypes: string[]
-  rating: number | null // Minimum rating filter (1-5 stars)
+  rating: number | null // Minimum rating filter (0-5 stars, supports decimals like 4.8)
   accessibility: string[]
   other: {
     petFriendly: boolean
@@ -360,41 +360,30 @@ export default function FiltersScreen({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Star display */}
-              <div className="flex items-center justify-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={20}
-                    weight={filters.rating && star <= filters.rating ? "fill" : "regular"}
-                    className={`${
-                      filters.rating && star <= filters.rating 
-                        ? "text-yellow-500" 
-                        : "text-gray-300"
-                    }`}
-                  />
-                ))}
-              </div>
-              
-              {/* Slider */}
-              <div className="space-y-4">
-                <Slider
-                  value={filters.rating ? [filters.rating] : [0]}
-                  onValueChange={handleRatingChange}
-                  min={0}
-                  max={5}
-                  step={1}
-                  className="w-full"
-                />
+              {/* Slider with star icon */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Star size={20} weight="fill" className="text-yellow-500 flex-shrink-0" />
+                  <div className="flex-1">
+                    <Slider
+                      value={filters.rating ? [filters.rating] : [0]}
+                      onValueChange={handleRatingChange}
+                      min={0}
+                      max={5}
+                      step={0.1}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
                 
                 {/* Slider labels */}
-                <div className="flex justify-between text-xs text-muted-foreground px-1">
+                <div className="flex justify-between text-xs text-muted-foreground px-1 ml-8">
                   <span>Any</span>
-                  <span>1⭐</span>
-                  <span>2⭐</span>
-                  <span>3⭐</span>
-                  <span>4⭐</span>
-                  <span>5⭐</span>
+                  <span>1.0</span>
+                  <span>2.0</span>
+                  <span>3.0</span>
+                  <span>4.0</span>
+                  <span>5.0</span>
                 </div>
               </div>
 
@@ -403,7 +392,7 @@ export default function FiltersScreen({
                 {filters.rating ? (
                   <div className="flex items-center justify-center gap-2">
                     <Badge variant="secondary" className="text-xs">
-                      {filters.rating}+ star{filters.rating > 1 ? 's' : ''} minimum
+                      {filters.rating.toFixed(1)}+ stars minimum
                     </Badge>
                     <Button
                       variant="ghost"
