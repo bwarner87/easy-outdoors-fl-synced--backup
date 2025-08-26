@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { Slider } from '@/components/ui/slider'
 import { 
   ArrowLeft,
   MapPin,
@@ -156,7 +155,7 @@ export default function FiltersScreen({
     const rating = value[0]
     setFilters(prev => ({
       ...prev,
-      rating: rating === 0 ? null : rating
+      rating: rating
     }))
   }
 
@@ -360,31 +359,31 @@ export default function FiltersScreen({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Slider with star icon */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <Star size={20} weight="fill" className="text-yellow-500 flex-shrink-0" />
-                  <div className="flex-1">
-                    <Slider
-                      value={filters.rating ? [filters.rating] : [0]}
-                      onValueChange={handleRatingChange}
-                      min={0}
-                      max={5}
-                      step={0.1}
-                      className="w-full"
+              {/* Clickable stars */}
+              <div className="flex justify-center gap-1">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <Button
+                    key={rating}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRatingChange([rating])}
+                    className={`h-12 w-12 p-0 hover:bg-yellow-50 ${
+                      filters.rating && filters.rating >= rating 
+                        ? '' 
+                        : ''
+                    }`}
+                  >
+                    <Star 
+                      size={24} 
+                      weight="fill"
+                      className={
+                        filters.rating && filters.rating >= rating 
+                          ? 'text-yellow-500' 
+                          : 'text-gray-300'
+                      }
                     />
-                  </div>
-                </div>
-                
-                {/* Slider labels */}
-                <div className="flex justify-between text-xs text-muted-foreground px-1 ml-8">
-                  <span>Any</span>
-                  <span>1.0</span>
-                  <span>2.0</span>
-                  <span>3.0</span>
-                  <span>4.0</span>
-                  <span>5.0</span>
-                </div>
+                  </Button>
+                ))}
               </div>
 
               {/* Current selection display */}
@@ -392,7 +391,7 @@ export default function FiltersScreen({
                 {filters.rating ? (
                   <div className="flex items-center justify-center gap-2">
                     <Badge variant="secondary" className="text-xs">
-                      {filters.rating.toFixed(1)}+ stars minimum
+                      {filters.rating}+ stars minimum
                     </Badge>
                     <Button
                       variant="ghost"
@@ -404,7 +403,7 @@ export default function FiltersScreen({
                     </Button>
                   </div>
                 ) : (
-                  <span className="text-sm text-muted-foreground">No minimum rating filter</span>
+                  <span className="text-sm text-muted-foreground">Tap stars to set minimum rating</span>
                 )}
               </div>
             </CardContent>
