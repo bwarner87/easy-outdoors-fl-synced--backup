@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   Funnel
 } from '@phosphor-icons/react'
-import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, type Place, type POI } from '@/lib/data'
+import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
@@ -88,9 +88,17 @@ export default function SearchMapView({
   const allPlaces = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
   const allPOIs = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
   
-  // Filter based on contentType
-  const placesToShow = contentType === 'pois' ? [] : allPlaces
-  const poisToShow = contentType === 'places' ? [] : allPOIs
+  // Apply filters to the data
+  const unfilteredData = {
+    places: contentType === 'pois' ? [] : allPlaces,
+    pois: contentType === 'places' ? [] : allPOIs
+  }
+  
+  const filteredData = applyFiltersToSearchResults(unfilteredData, searchFilters || {})
+  
+  // Get filtered results for display
+  const placesToShow = filteredData.places
+  const poisToShow = filteredData.pois
 
   // Create unified cluster instance for both places and POIs - memoized for performance
   const unifiedCluster = useMemo(() => {

@@ -42,6 +42,7 @@ export default function App() {
     amenities: [],
     designations: [],
     poiTypes: [],
+    rating: null,
     accessibility: [],
     other: {
       petFriendly: false,

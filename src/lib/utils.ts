@@ -60,6 +60,9 @@ export function countActiveFilters(filters: FilterOptions): number {
   count += filters.poiTypes.length
   count += filters.accessibility.length
   
+  // Count rating filter
+  if (filters.rating !== null) count++
+  
   // Count boolean filters
   if (filters.other.petFriendly) count++
   if (filters.other.freeEntry) count++

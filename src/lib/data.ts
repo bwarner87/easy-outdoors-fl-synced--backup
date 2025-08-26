@@ -553,3 +553,72 @@ export function getForecast(placeId?: string) {
     { date: '2024-01-18', high: 75, low: 58, condition: 'Scattered Showers', precip: 60 }
   ]
 }
+
+// Filter functions for search results
+export function applyFiltersToPlaces(places: Place[], filters: any): Place[] {
+  return places.filter(place => {
+    // Rating filter
+    if (filters.rating !== null && filters.rating !== undefined) {
+      if (place.rating < filters.rating) {
+        return false
+      }
+    }
+
+    // Activities filter
+    if (filters.activities && filters.activities.length > 0) {
+      const hasMatchingActivity = filters.activities.some((activity: string) => 
+        place.activities.includes(activity)
+      )
+      if (!hasMatchingActivity) return false
+    }
+
+    // Amenities filter
+    if (filters.amenities && filters.amenities.length > 0) {
+      const hasMatchingAmenity = filters.amenities.some((amenity: string) => 
+        place.amenities.includes(amenity)
+      )
+      if (!hasMatchingAmenity) return false
+    }
+
+    // Designations filter
+    if (filters.designations && filters.designations.length > 0) {
+      const hasMatchingDesignation = filters.designations.some((designation: string) => 
+        place.designations?.includes(designation)
+      )
+      if (!hasMatchingDesignation) return false
+    }
+
+    return true
+  })
+}
+
+export function applyFiltersToPOIs(pois: POI[], filters: any): POI[] {
+  return pois.filter(poi => {
+    // Rating filter
+    if (filters.rating !== null && filters.rating !== undefined) {
+      if (poi.rating < filters.rating) {
+        return false
+      }
+    }
+
+    // POI Types filter
+    if (filters.poiTypes && filters.poiTypes.length > 0) {
+      const hasMatchingType = filters.poiTypes.some((type: string) => 
+        poi.taxonomies.includes(type)
+      )
+      if (!hasMatchingType) return false
+    }
+
+    return true
+  })
+}
+
+export function applyFiltersToSearchResults(
+  results: { places: Place[], pois: POI[] }, 
+  filters: any
+): { places: Place[], pois: POI[] } {
+  return {
+    places: applyFiltersToPlaces(results.places, filters),
+    pois: applyFiltersToPOIs(results.pois, filters)
+  }
+}

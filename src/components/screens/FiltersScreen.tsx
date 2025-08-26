@@ -18,7 +18,8 @@ import {
   Car,
   Heart,
   Tag,
-  Binoculars
+  Binoculars,
+  Star
 } from '@phosphor-icons/react'
 import { sampleDesignations, sampleTaxonomies } from '@/lib/data'
 
@@ -33,6 +34,7 @@ export interface FilterOptions {
   amenities: string[]
   designations: string[]
   poiTypes: string[]
+  rating: number | null // Minimum rating filter (1-5 stars)
   accessibility: string[]
   other: {
     petFriendly: boolean
@@ -47,6 +49,7 @@ const defaultFilters: FilterOptions = {
   amenities: [],
   designations: [],
   poiTypes: [],
+  rating: null,
   accessibility: [],
   other: {
     petFriendly: false,
@@ -148,6 +151,13 @@ export default function FiltersScreen({
     }))
   }
 
+  const handleRatingSelect = (rating: number) => {
+    setFilters(prev => ({
+      ...prev,
+      rating: prev.rating === rating ? null : rating
+    }))
+  }
+
   const handleAccessibilityToggle = (accessibilityId: string) => {
     setFilters(prev => ({
       ...prev,
@@ -181,6 +191,7 @@ export default function FiltersScreen({
            filters.amenities.length > 0 ||
            filters.designations.length > 0 ||
            filters.poiTypes.length > 0 ||
+           filters.rating !== null ||
            filters.accessibility.length > 0 ||
            Object.values(filters.other).some(value => value)
   }
@@ -331,6 +342,58 @@ export default function FiltersScreen({
             </CardContent>
           </Card>
 
+          {/* Ratings */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Star size={18} />
+                Minimum Rating
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex justify-center gap-2">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <Button
+                    key={rating}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleRatingSelect(rating)}
+                    className="h-auto p-2 flex flex-col items-center gap-1"
+                  >
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, index) => (
+                        <Star
+                          key={index}
+                          size={16}
+                          weight={index < rating ? "fill" : "regular"}
+                          className={`${
+                            filters.rating === rating
+                              ? index < rating 
+                                ? "text-yellow-500" 
+                                : "text-gray-300"
+                              : index < rating
+                                ? "text-yellow-400 hover:text-yellow-500"
+                                : "text-gray-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs">
+                      {rating}+ star{rating > 1 ? 's' : ''}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+              {filters.rating && (
+                <div className="mt-3 text-center">
+                  <Badge variant="secondary" className="text-xs">
+                    Showing {filters.rating}+ star places
+                  </Badge>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Accessibility */}
           <Card>
             <CardHeader className="pb-3">
@@ -451,7 +514,7 @@ export default function FiltersScreen({
             {hasActiveFilters() && (
               <Badge variant="secondary" className="ml-2 bg-primary-foreground text-primary">
                 {filters.activities.length + filters.amenities.length + filters.designations.length + 
-                 filters.poiTypes.length + filters.accessibility.length + 
+                 filters.poiTypes.length + (filters.rating ? 1 : 0) + filters.accessibility.length + 
                  Object.values(filters.other).filter(value => value).length}
               </Badge>
             )}

@@ -14,7 +14,7 @@ import PlaceCard from '@/components/PlaceCard'
 import POICard from '@/components/POICard'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
-import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
+import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
@@ -131,11 +131,14 @@ export default function SearchScreen({
 
   const totalResults = searchResults.places.length + searchResults.pois.length
   
-  // Filter results based on contentType
-  const filteredResults = {
+  // Apply filters to search results
+  const unfilteredResults = {
     places: contentType === 'pois' ? [] : searchResults.places,
     pois: contentType === 'places' ? [] : searchResults.pois
   }
+  
+  // Apply additional filters (rating, activities, etc.)
+  const filteredResults = applyFiltersToSearchResults(unfilteredResults, searchFilters)
   
   const filteredTotalResults = filteredResults.places.length + filteredResults.pois.length
   
@@ -228,6 +231,11 @@ export default function SearchScreen({
                 {poiType.replace('_', ' ')}
               </Badge>
             ))}
+            {searchFilters.rating && (
+              <Badge variant="secondary" className="text-xs">
+                {searchFilters.rating}+ stars
+              </Badge>
+            )}
             {searchFilters.accessibility.map(access => (
               <Badge key={access} variant="secondary" className="text-xs">
                 {access.replace('-', ' ')}
