@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
+import { Slider } from '@/components/ui/slider'
 import { 
   ArrowLeft,
   MapPin,
@@ -151,10 +152,18 @@ export default function FiltersScreen({
     }))
   }
 
-  const handleRatingSelect = (rating: number) => {
+  const handleRatingChange = (value: number[]) => {
+    const rating = value[0]
     setFilters(prev => ({
       ...prev,
-      rating: prev.rating === rating ? null : rating
+      rating: rating === 0 ? null : rating
+    }))
+  }
+
+  const handleRatingClear = () => {
+    setFilters(prev => ({
+      ...prev,
+      rating: null
     }))
   }
 
@@ -350,47 +359,65 @@ export default function FiltersScreen({
                 Minimum Rating
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex justify-center gap-2">
-                {[1, 2, 3, 4, 5].map((rating) => (
-                  <Button
-                    key={rating}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleRatingSelect(rating)}
-                    className="h-auto p-2 flex flex-col items-center gap-1"
-                  >
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, index) => (
-                        <Star
-                          key={index}
-                          size={16}
-                          weight={index < rating ? "fill" : "regular"}
-                          className={`${
-                            filters.rating === rating
-                              ? index < rating 
-                                ? "text-yellow-500" 
-                                : "text-gray-300"
-                              : index < rating
-                                ? "text-yellow-400 hover:text-yellow-500"
-                                : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs">
-                      {rating}+ star{rating > 1 ? 's' : ''}
-                    </span>
-                  </Button>
+            <CardContent className="space-y-4">
+              {/* Star display */}
+              <div className="flex items-center justify-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={20}
+                    weight={filters.rating && star <= filters.rating ? "fill" : "regular"}
+                    className={`${
+                      filters.rating && star <= filters.rating 
+                        ? "text-yellow-500" 
+                        : "text-gray-300"
+                    }`}
+                  />
                 ))}
               </div>
-              {filters.rating && (
-                <div className="mt-3 text-center">
-                  <Badge variant="secondary" className="text-xs">
-                    Showing {filters.rating}+ star places
-                  </Badge>
+              
+              {/* Slider */}
+              <div className="space-y-4">
+                <Slider
+                  value={filters.rating ? [filters.rating] : [0]}
+                  onValueChange={handleRatingChange}
+                  min={0}
+                  max={5}
+                  step={1}
+                  className="w-full"
+                />
+                
+                {/* Slider labels */}
+                <div className="flex justify-between text-xs text-muted-foreground px-1">
+                  <span>Any</span>
+                  <span>1⭐</span>
+                  <span>2⭐</span>
+                  <span>3⭐</span>
+                  <span>4⭐</span>
+                  <span>5⭐</span>
                 </div>
-              )}
+              </div>
+
+              {/* Current selection display */}
+              <div className="text-center">
+                {filters.rating ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <Badge variant="secondary" className="text-xs">
+                      {filters.rating}+ star{filters.rating > 1 ? 's' : ''} minimum
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleRatingClear}
+                      className="h-6 px-2 text-xs"
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="text-sm text-muted-foreground">No minimum rating filter</span>
+                )}
+              </div>
             </CardContent>
           </Card>
 
