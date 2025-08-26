@@ -13,11 +13,11 @@ import {
   ArrowRight,
   MagnifyingGlass,
   Dice,
-  Heart,
   Mountains
 } from '@phosphor-icons/react'
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
 import DesignationAvatarCard from '@/components/DesignationAvatarCard'
+import FavoriteButton from '@/components/FavoriteButton'
 import { 
   getRecommendations, 
   getNearbyPlaces, 
@@ -98,22 +98,10 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
   // Custom PlaceCard component for new design
   const PlaceCard = ({ place }: { place: Place }) => {
-    const [favorites, setFavorites] = useKV('favoritePlaces', [])
     const poiCount = countPOIsInPlace(place)
     const taxonomyCount = countTaxonomiesInPlace(place)
     const activityCount = place.activities.length
     const placeDesignations = getPlaceDesignations(place)
-    
-    const isFavorite = favorites.includes(place.id)
-    
-    const toggleFavorite = (e: React.MouseEvent) => {
-      e.stopPropagation()
-      if (isFavorite) {
-        setFavorites((current: string[]) => current.filter(id => id !== place.id))
-      } else {
-        setFavorites((current: string[]) => [...current, place.id])
-      }
-    }
 
     return (
       <Card className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden" onClick={() => onPlaceSelect(place)}>
@@ -136,14 +124,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               <Button variant="ghost" size="sm" className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90">
                 <MapPin size={12} />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <FavoriteButton 
+                type="place"
+                id={place.id}
+                size={12}
                 className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
-                onClick={toggleFavorite}
-              >
-                <Heart size={12} className={isFavorite ? "fill-current text-red-500" : ""} />
-              </Button>
+              />
             </div>
           </div>
 

@@ -5,14 +5,13 @@ import {
   ArrowLeft, 
   Star, 
   MapPin, 
-  Heart, 
   NavigationArrow,
   Camera,
   Info,
   Share
 } from '@phosphor-icons/react'
 import { type POI, getTaxonomyById, getPlaceById, getDesignationNames } from '@/lib/data'
-import { useKV } from '@github/spark/hooks'
+import FavoriteButton from '@/components/FavoriteButton'
 
 interface POIDetailScreenProps {
   poi: POI
@@ -22,18 +21,7 @@ interface POIDetailScreenProps {
 }
 
 export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect }: POIDetailScreenProps) {
-  const [favorites, setFavorites] = useKV<string[]>('favoritePOIs', [])
-  
-  const isFavorite = favorites.includes(poi.id)
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
-  
-  const toggleFavorite = () => {
-    if (isFavorite) {
-      setFavorites(current => current.filter(id => id !== poi.id))
-    } else {
-      setFavorites(current => [...current, poi.id])
-    }
-  }
 
   const handleGetDirections = () => {
     // Open native maps app
@@ -75,12 +63,12 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               </div>
             </div>
             <div className="flex gap-1">
-              <Button variant="ghost" size="icon" onClick={toggleFavorite} className="h-8 w-8">
-                <Heart 
-                  size={16} 
-                  className={isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground"} 
-                />
-              </Button>
+              <FavoriteButton 
+                type="poi"
+                id={poi.id}
+                size={16}
+                className="h-8 w-8"
+              />
               <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
                 <Share size={16} />
               </Button>

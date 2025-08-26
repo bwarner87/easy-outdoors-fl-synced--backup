@@ -9,16 +9,15 @@ import {
   Clock, 
   DollarSign,
   Navigation as DirectionsIcon,
-  Heart,
   Share,
   Camera,
   AlertTriangle,
   TreeEvergreen
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames } from '@/lib/data'
-import { useKV } from '@github/spark/hooks'
 import { formatDistance } from '@/lib/utils'
 import POICard from '@/components/POICard'
+import FavoriteButton from '@/components/FavoriteButton'
 
 interface PlaceDetailScreenProps {
   place: Place
@@ -27,18 +26,7 @@ interface PlaceDetailScreenProps {
 }
 
 export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceDetailScreenProps) {
-  const [favorites, setFavorites] = useKV('favoritePlaces', [])
   const [isExpanded, setIsExpanded] = useState(false)
-  
-  const isFavorite = favorites.includes(place.id)
-  
-  const toggleFavorite = () => {
-    if (isFavorite) {
-      setFavorites((current: string[]) => current.filter(id => id !== place.id))
-    } else {
-      setFavorites((current: string[]) => [...current, place.id])
-    }
-  }
 
   const handleGetDirections = () => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&destination_place_id=${place.name}`
@@ -81,12 +69,12 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
             </div>
           </div>
           <div className="flex gap-1">
-            <Button variant="ghost" size="icon" onClick={toggleFavorite} className="h-8 w-8">
-              <Heart 
-                size={16} 
-                className={isFavorite ? "text-red-500 fill-red-500" : "text-muted-foreground"} 
-              />
-            </Button>
+            <FavoriteButton 
+              type="place"
+              id={place.id}
+              size={16}
+              className="h-8 w-8"
+            />
             <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
               <Share size={16} />
             </Button>

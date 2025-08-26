@@ -1,16 +1,14 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { 
   MapPin, 
   Star, 
   Navigation, 
   Clock,
-  Heart,
   Info
 } from '@phosphor-icons/react'
 import { type Place } from '@/lib/data'
-import { useKV } from '@github/spark/hooks'
+import FavoriteButton from '@/components/FavoriteButton'
 
 interface PlaceCardProps {
   place: Place
@@ -27,19 +25,6 @@ export default function PlaceCard({
   onClick,
   onSelect
 }: PlaceCardProps) {
-  const [favorites, setFavorites] = useKV('favoritePlaces', [])
-  
-  const isFavorite = favorites.includes(place.id)
-  
-  const toggleFavorite = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (isFavorite) {
-      setFavorites((current: string[]) => current.filter(id => id !== place.id))
-    } else {
-      setFavorites((current: string[]) => [...current, place.id])
-    }
-  }
-  
   const handleClick = () => {
     if (onClick) {
       onClick()
@@ -69,14 +54,12 @@ export default function PlaceCard({
           <div className="flex-1 min-w-0 flex flex-col">
             <div className="flex items-start justify-between gap-2 mb-1">
               <h4 className="font-semibold text-sm leading-tight truncate">{place.name}</h4>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <FavoriteButton 
+                type="place"
+                id={place.id}
+                size={12}
                 className="h-5 w-5 p-0 flex-shrink-0"
-                onClick={toggleFavorite}
-              >
-                <Heart size={12} className={isFavorite ? "fill-current text-red-500" : ""} />
-              </Button>
+              />
             </div>
 
             <p className="text-xs text-muted-foreground mb-1 line-clamp-2">

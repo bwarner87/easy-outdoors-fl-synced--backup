@@ -18,7 +18,8 @@ import {
   MapPin,
   Star
 } from '@phosphor-icons/react'
-import { getDesignationNames } from '@/lib/data'
+import { getDesignationNames, getPlaceById, getPOIById } from '@/lib/data'
+import { useFavorites } from '@/hooks/useFavorites'
 
 export default function ProfileScreen() {
   const [user, setUser] = useKV('currentUser', {
@@ -50,11 +51,11 @@ export default function ProfileScreen() {
     socialUpdates: true
   })
 
-  const [favorites] = useKV('favoriteePlaces', [
-    { id: '1', name: 'Ichetucknee Springs State Park', designations: ['state_park'] },
-    { id: '2', name: 'Paynes Prairie Preserve', designations: ['state_park', 'national_wildlife_refuge'] },
-    { id: '3', name: 'Devil\'s Den', designations: ['historic_landmark'] }
-  ])
+  const { favoritePlaces, favoritePOIs } = useFavorites()
+  
+  // Get actual Place and POI objects from IDs
+  const favoriteePlacesObjects = favoritePlaces.map(id => getPlaceById(id)).filter(Boolean)
+  const favoritePOIsObjects = favoritePOIs.map(id => getPOIById(id)).filter(Boolean)
 
   const [activeTab, setActiveTab] = useState('profile')
   const [isEditing, setIsEditing] = useState(false)
@@ -171,7 +172,7 @@ export default function ProfileScreen() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {favorites.map((place) => (
+              {favoriteePlacesObjects.map((place) => (
                 <div key={place.id} className="flex items-center justify-between p-2 rounded border">
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-muted-foreground" />
@@ -185,6 +186,22 @@ export default function ProfileScreen() {
                   </Badge>
                 </div>
               ))}
+              {favoritePOIsObjects.map((poi) => (
+                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                  <div className="flex items-center gap-2">
+                    <Star size={16} className="text-muted-foreground" />
+                    <span className="text-sm">{poi.name}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs">
+                    POI
+                  </Badge>
+                </div>
+              ))}
+              {favoriteePlacesObjects.length === 0 && favoritePOIsObjects.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No favorites yet. Start exploring and save your favorite places!
+                </p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

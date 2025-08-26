@@ -1,9 +1,8 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Star, MapPin, Heart } from '@phosphor-icons/react'
+import { Star, MapPin } from '@phosphor-icons/react'
 import { type POI, getTaxonomyById } from '@/lib/data'
-import { useKV } from '@github/spark/hooks'
+import FavoriteButton from '@/components/FavoriteButton'
 
 interface POICardProps {
   poi: POI
@@ -12,19 +11,6 @@ interface POICardProps {
 }
 
 export default function POICard({ poi, onSelect, className = '' }: POICardProps) {
-  const [favorites, setFavorites] = useKV<string[]>('favoritePOIs', [])
-  
-  const isFavorite = favorites.includes(poi.id)
-  
-  const toggleFavorite = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (isFavorite) {
-      setFavorites(current => current.filter(id => id !== poi.id))
-    } else {
-      setFavorites(current => [...current, poi.id])
-    }
-  }
-
   const handleClick = () => {
     if (onSelect) {
       onSelect(poi)
@@ -54,18 +40,12 @@ export default function POICard({ poi, onSelect, className = '' }: POICardProps)
               )}
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleFavorite}
-            className="h-8 w-8 p-0 hover:bg-red-50"
-          >
-            <Heart 
-              size={16} 
-              weight={isFavorite ? "fill" : "regular"}
-              className={isFavorite ? "text-red-500" : "text-muted-foreground"}
-            />
-          </Button>
+          <FavoriteButton 
+            type="poi"
+            id={poi.id}
+            size={16}
+            className="h-8 w-8 p-0"
+          />
         </div>
 
         <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
