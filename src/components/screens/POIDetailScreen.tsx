@@ -13,14 +13,22 @@ import {
 import { type POI, getTaxonomyById, getPlaceById, getDesignationNames } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface POIDetailScreenProps {
   poi: POI
   onBack: () => void
   onNavigate?: () => void
   onPlaceSelect?: (placeId: string) => void
+  favoritesState: FavoritesState
 }
 
-export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect }: POIDetailScreenProps) {
+export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
 
   const handleGetDirections = () => {
@@ -68,6 +76,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
                 id={poi.id}
                 size={16}
                 className="h-8 w-8"
+                favoritesState={favoritesState}
               />
               <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
                 <Share size={16} />

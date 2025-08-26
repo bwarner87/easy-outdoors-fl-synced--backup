@@ -32,6 +32,10 @@ export default function App() {
     joinDate: '2024-01-01'
   })
 
+  // Centralized favorites state management
+  const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [])
+  const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [])
+
   // Search-related state at app level for persistence
   const [searchResults, setSearchResults] = useKV('searchResults', { places: [], pois: [] })
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
@@ -51,6 +55,44 @@ export default function App() {
       favorites: false
     }
   })
+
+  // Favorites helper functions
+  const isPlaceFavorite = useCallback((placeId: string): boolean => {
+    return favoritePlaces.includes(placeId)
+  }, [favoritePlaces])
+
+  const isPOIFavorite = useCallback((poiId: string): boolean => {
+    return favoritePOIs.includes(poiId)
+  }, [favoritePOIs])
+
+  const togglePlaceFavorite = useCallback((placeId: string) => {
+    setFavoritePlaces(current => {
+      if (current.includes(placeId)) {
+        return current.filter(id => id !== placeId)
+      } else {
+        return [...current, placeId]
+      }
+    })
+  }, [setFavoritePlaces])
+
+  const togglePOIFavorite = useCallback((poiId: string) => {
+    setFavoritePOIs(current => {
+      if (current.includes(poiId)) {
+        return current.filter(id => id !== poiId)
+      } else {
+        return [...current, poiId]
+      }
+    })
+  }, [setFavoritePOIs])
+
+  const favoritesState = useMemo(() => ({
+    favoritePlaces,
+    favoritePOIs,
+    isPlaceFavorite,
+    isPOIFavorite,
+    togglePlaceFavorite,
+    togglePOIFavorite
+  }), [favoritePlaces, favoritePOIs, isPlaceFavorite, isPOIFavorite, togglePlaceFavorite, togglePOIFavorite])
 
   // Location permission handling - centralized for the entire app
   const { 
@@ -175,6 +217,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          favoritesState={favoritesState}
         />
       case 'search':
         return <SearchScreen 
@@ -200,6 +243,7 @@ export default function App() {
           contentType={contentType}
           setContentType={setContentType}
           onShowFilters={() => setCurrentScreen('filters')}
+          favoritesState={favoritesState}
         />
       case 'gear':
         return <GearScreen />
@@ -219,6 +263,7 @@ export default function App() {
             place={selectedPlace} 
             onBack={() => setCurrentScreen('home')} 
             onPOISelect={handlePOISelect}
+            favoritesState={favoritesState}
           />
         ) : <HomeScreen 
           onPlaceSelect={handlePlaceSelect} 
@@ -228,6 +273,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          favoritesState={favoritesState}
         />
       case 'poi-detail':
         return selectedPOI ? (
@@ -235,6 +281,7 @@ export default function App() {
             poi={selectedPOI} 
             onBack={handleBackFromPOI}
             onPlaceSelect={handlePlaceSelectFromPOI}
+            favoritesState={favoritesState}
           />
         ) : <HomeScreen 
           onPlaceSelect={handlePlaceSelect} 
@@ -244,6 +291,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          favoritesState={favoritesState}
         />
       default:
         return <HomeScreen 
@@ -254,6 +302,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          favoritesState={favoritesState}
         />
     }
   }

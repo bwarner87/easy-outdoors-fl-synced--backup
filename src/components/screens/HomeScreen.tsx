@@ -31,14 +31,22 @@ import {
   type Designation 
 } from '@/lib/data'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface HomeScreenProps {
   onPlaceSelect: (place: Place) => void
   onTaxonomySelect?: (taxonomy: Taxonomy) => void
   onDesignationSelect?: (designation: Designation) => void
   onNavigateToSearch?: () => void
+  favoritesState: FavoritesState
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -129,6 +137,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                 id={place.id}
                 size={12}
                 className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
+                favoritesState={favoritesState}
               />
             </div>
           </div>

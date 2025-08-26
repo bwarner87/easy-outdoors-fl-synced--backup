@@ -19,13 +19,21 @@ import { formatDistance } from '@/lib/utils'
 import POICard from '@/components/POICard'
 import FavoriteButton from '@/components/FavoriteButton'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface PlaceDetailScreenProps {
   place: Place
   onBack: () => void
   onPOISelect?: (poi: POI) => void
+  favoritesState: FavoritesState
 }
 
-export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceDetailScreenProps) {
+export default function PlaceDetailScreen({ place, onBack, onPOISelect, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   const handleGetDirections = () => {
@@ -74,6 +82,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
               id={place.id}
               size={16}
               className="h-8 w-8"
+              favoritesState={favoritesState}
             />
             <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
               <Share size={16} />
@@ -163,6 +172,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect }: PlaceD
                 poi={poi} 
                 onSelect={onPOISelect}
                 className="border-none shadow-none bg-muted/50"
+                favoritesState={favoritesState}
               />
             ))}
           </CardContent>

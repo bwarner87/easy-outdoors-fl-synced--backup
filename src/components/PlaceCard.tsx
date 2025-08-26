@@ -10,12 +10,20 @@ import {
 import { type Place } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface PlaceCardProps {
   place: Place
   showReason?: boolean
   showDistance?: boolean
   onClick?: () => void
   onSelect?: (place: Place) => void
+  favoritesState: FavoritesState
 }
 
 export default function PlaceCard({ 
@@ -23,7 +31,8 @@ export default function PlaceCard({
   showReason = false, 
   showDistance = false,
   onClick,
-  onSelect
+  onSelect,
+  favoritesState
 }: PlaceCardProps) {
   const handleClick = () => {
     if (onClick) {
@@ -59,6 +68,7 @@ export default function PlaceCard({
                 id={place.id}
                 size={12}
                 className="h-5 w-5 p-0 flex-shrink-0"
+                favoritesState={favoritesState}
               />
             </div>
 

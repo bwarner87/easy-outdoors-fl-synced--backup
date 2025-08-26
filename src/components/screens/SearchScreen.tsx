@@ -18,6 +18,13 @@ import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, 
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
@@ -41,6 +48,7 @@ interface SearchScreenProps {
   contentType: 'pois' | 'places' | 'both'
   setContentType: (type: 'pois' | 'places' | 'both') => void
   onShowFilters: () => void
+  favoritesState: FavoritesState
 }
 
 export default function SearchScreen({ 
@@ -65,7 +73,8 @@ export default function SearchScreen({
   setSearchFilters,
   contentType,
   setContentType,
-  onShowFilters
+  onShowFilters,
+  favoritesState
 }: SearchScreenProps) {
   const [recentSearches] = useKV<string[]>('recentSearches', [
     'Springs near Gainesville',
@@ -288,6 +297,7 @@ export default function SearchScreen({
                             place={place} 
                             showDistance 
                             onSelect={() => onPlaceSelect?.(place)}
+                            favoritesState={favoritesState}
                           />
                         ))}
                       </div>
@@ -306,6 +316,7 @@ export default function SearchScreen({
                             key={poi.id} 
                             poi={poi} 
                             onSelect={() => onPOISelect?.(poi)}
+                            favoritesState={favoritesState}
                           />
                         ))}
                       </div>

@@ -4,13 +4,21 @@ import { Star, MapPin } from '@phosphor-icons/react'
 import { type POI, getTaxonomyById } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
 
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface POICardProps {
   poi: POI
   onSelect?: (poi: POI) => void
   className?: string
+  favoritesState: FavoritesState
 }
 
-export default function POICard({ poi, onSelect, className = '' }: POICardProps) {
+export default function POICard({ poi, onSelect, className = '', favoritesState }: POICardProps) {
   const handleClick = () => {
     if (onSelect) {
       onSelect(poi)
@@ -45,6 +53,7 @@ export default function POICard({ poi, onSelect, className = '' }: POICardProps)
             id={poi.id}
             size={16}
             className="h-8 w-8 p-0"
+            favoritesState={favoritesState}
           />
         </div>
 

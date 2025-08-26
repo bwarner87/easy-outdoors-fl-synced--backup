@@ -1,6 +1,12 @@
 import { Button } from '@/components/ui/button'
 import { Heart } from '@phosphor-icons/react'
-import { useFavorites } from '@/hooks/useFavorites'
+
+interface FavoritesState {
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
 
 interface FavoriteButtonProps {
   type: 'place' | 'poi'
@@ -8,6 +14,7 @@ interface FavoriteButtonProps {
   size?: number
   className?: string
   onClick?: (e: React.MouseEvent) => void
+  favoritesState: FavoritesState
 }
 
 export default function FavoriteButton({ 
@@ -15,9 +22,10 @@ export default function FavoriteButton({
   id, 
   size = 16, 
   className = '',
-  onClick 
+  onClick,
+  favoritesState
 }: FavoriteButtonProps) {
-  const { isPlaceFavorite, isPOIFavorite, togglePlaceFavorite, togglePOIFavorite } = useFavorites()
+  const { isPlaceFavorite, isPOIFavorite, togglePlaceFavorite, togglePOIFavorite } = favoritesState
   
   const isFavorite = type === 'place' ? isPlaceFavorite(id) : isPOIFavorite(id)
   
