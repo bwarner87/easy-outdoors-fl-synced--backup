@@ -231,15 +231,13 @@ export default function SearchScreen({
               )}
             </Button>
             {filtersActive && (
-              <Button
-                variant="ghost"
-                size="sm"
+              <div
                 onClick={clearAllFilters}
-                className="absolute -bottom-1 -right-1 w-4 h-4 p-0 bg-secondary hover:bg-secondary/80 rounded-full flex items-center justify-center"
+                className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary hover:bg-secondary/80 rounded-full flex items-center justify-center cursor-pointer"
                 title="Clear all filters"
               >
                 <X size={10} className="text-white" />
-              </Button>
+              </div>
             )}
           </div>
         </div>
