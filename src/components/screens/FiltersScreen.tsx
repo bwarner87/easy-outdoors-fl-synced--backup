@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { Slider } from '@/components/ui/slider'
 import { 
   ArrowLeft,
   MapPin,
@@ -152,20 +151,7 @@ export default function FiltersScreen({
     }))
   }
 
-  const handleRatingChange = (value: number[]) => {
-    const rating = value[0]
-    setFilters(prev => ({
-      ...prev,
-      rating: rating > 0 ? rating : null
-    }))
-  }
 
-  const handleRatingClear = () => {
-    setFilters(prev => ({
-      ...prev,
-      rating: null
-    }))
-  }
 
   const handleAccessibilityToggle = (accessibilityId: string) => {
     setFilters(prev => ({
@@ -359,44 +345,46 @@ export default function FiltersScreen({
                 Minimum Rating
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Star size={18} className="text-yellow-500 flex-shrink-0" weight="fill" />
-                <div className="flex-1">
-                  <Slider
-                    value={filters.rating ? [filters.rating] : [0]}
-                    onValueChange={(value) => handleRatingChange(value)}
-                    max={5}
-                    min={0}
-                    step={0.1}
-                    className="w-full"
-                  />
-                </div>
-                <span className="text-sm font-medium w-8 text-right">
-                  {filters.rating ? filters.rating.toFixed(1) : '0.0'}
-                </span>
-              </div>
-              
-              {/* Current selection display */}
-              <div className="text-center">
-                {filters.rating && filters.rating > 0 ? (
-                  <div className="flex items-center justify-center gap-2">
-                    <Badge variant="secondary" className="text-xs">
-                      {filters.rating.toFixed(1)}+ stars minimum
-                    </Badge>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((rating) => (
                     <Button
+                      key={rating}
                       variant="ghost"
                       size="sm"
-                      onClick={handleRatingClear}
-                      className="h-6 px-2 text-xs"
+                      onClick={() => setFilters(prev => ({ 
+                        ...prev, 
+                        rating: prev.rating === rating ? null : rating 
+                      }))}
+                      className="h-8 w-8 p-0"
                     >
-                      Clear
+                      <Star 
+                        size={16} 
+                        weight={filters.rating && filters.rating >= rating ? "fill" : "regular"}
+                        className={filters.rating && filters.rating >= rating ? "text-yellow-500" : "text-gray-400"}
+                      />
                     </Button>
-                  </div>
-                ) : (
-                  <span className="text-sm text-muted-foreground">Slide to set minimum rating</span>
+                  ))}
+                </div>
+                {filters.rating && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setFilters(prev => ({ ...prev, rating: null }))}
+                    className="text-xs text-muted-foreground"
+                  >
+                    Clear
+                  </Button>
                 )}
               </div>
+              {filters.rating && (
+                <div className="mt-2">
+                  <Badge variant="secondary" className="text-xs">
+                    {filters.rating}+ stars minimum
+                  </Badge>
+                </div>
+              )}
             </CardContent>
           </Card>
 
