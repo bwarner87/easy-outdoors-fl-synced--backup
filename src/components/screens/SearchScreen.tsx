@@ -170,6 +170,24 @@ export default function SearchScreen({
   const activeFiltersCount = countActiveFilters(searchFilters)
   const filtersActive = hasActiveFilters(searchFilters)
 
+  // Clear all filters
+  const clearAllFilters = () => {
+    setSearchFilters({
+      activities: [],
+      amenities: [],
+      designations: [],
+      poiTypes: [],
+      rating: null,
+      accessibility: [],
+      other: {
+        petFriendly: false,
+        freeEntry: false,
+        familyFriendly: false,
+        favorites: false
+      }
+    })
+  }
+
   return (
     <>
       <div className="flex flex-col h-full">
@@ -198,19 +216,32 @@ export default function SearchScreen({
               </Button>
             )}
           </div>
-          <Button 
-            variant="outline" 
-            size="icon"
-            onClick={onShowFilters}
-            className={`h-9 w-9 relative ${filtersActive ? 'border-primary text-primary' : ''}`}
-          >
-            <Funnel size={18} />
+          <div className="relative">
+            <Button 
+              variant="outline" 
+              size="icon"
+              onClick={onShowFilters}
+              className={`h-9 w-9 relative ${filtersActive ? 'border-primary text-primary' : ''}`}
+            >
+              <Funnel size={18} />
+              {filtersActive && (
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
+                </div>
+              )}
+            </Button>
             {filtersActive && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearAllFilters}
+                className="absolute -bottom-1 -right-1 w-4 h-4 p-0 bg-destructive hover:bg-destructive/80 rounded-full flex items-center justify-center"
+                title="Clear all filters"
+              >
+                <X size={10} className="text-white" />
+              </Button>
             )}
-          </Button>
+          </div>
         </div>
 
         {/* View Toggle and Content Type */}

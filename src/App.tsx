@@ -346,6 +346,7 @@ export default function App() {
             onBackToList={() => setSearchViewMode('list')}
             onShowFilters={() => setCurrentScreen('filters')}
             searchFilters={searchFilters}
+            setSearchFilters={setSearchFilters}
             contentType={contentType}
             setContentType={setContentType}
             visible={currentScreen === 'search' && searchViewMode === 'map'}

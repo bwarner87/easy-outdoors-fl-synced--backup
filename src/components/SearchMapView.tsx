@@ -37,6 +37,7 @@ interface SearchMapViewProps {
   onBackToList?: () => void
   onShowFilters?: () => void
   searchFilters?: FilterOptions
+  setSearchFilters?: (filters: FilterOptions) => void
   contentType?: 'pois' | 'places' | 'both'
   setContentType?: (type: 'pois' | 'places' | 'both') => void
   visible?: boolean
@@ -80,6 +81,7 @@ export default function SearchMapView({
   onBackToList,
   onShowFilters,
   searchFilters,
+  setSearchFilters,
   contentType = 'both',
   setContentType,
   visible = true,
@@ -258,6 +260,26 @@ export default function SearchMapView({
       pois: true
     }
   })
+
+  // Clear all filters
+  const clearAllFilters = () => {
+    if (setSearchFilters) {
+      setSearchFilters({
+        activities: [],
+        amenities: [],
+        designations: [],
+        poiTypes: [],
+        rating: null,
+        accessibility: [],
+        other: {
+          petFriendly: false,
+          freeEntry: false,
+          familyFriendly: false,
+          favorites: false
+        }
+      })
+    }
+  }
 
   const renderMarker = (feature: ClusterFeature, index: number) => {
     const [longitude, latitude] = feature.geometry.coordinates
@@ -508,19 +530,31 @@ export default function SearchMapView({
         
         {/* Filter Button */}
         {onShowFilters && (
-          <Button
-            size="sm"
-            onClick={onShowFilters}
-            className={`w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted relative ${filtersActive ? 'border-primary text-primary' : ''}`}
-            title="Show filters"
-          >
-            <Funnel size={18} />
+          <div className="relative">
+            <Button
+              size="sm"
+              onClick={onShowFilters}
+              className={`w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted relative ${filtersActive ? 'border-primary text-primary' : ''}`}
+              title="Show filters"
+            >
+              <Funnel size={18} />
+              {filtersActive && (
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
+                </div>
+              )}
+            </Button>
             {filtersActive && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-xs font-bold text-white leading-none">{activeFiltersCount}</span>
-              </div>
+              <Button
+                size="sm"
+                onClick={clearAllFilters}
+                className="absolute -bottom-1 -right-1 w-4 h-4 p-0 bg-destructive hover:bg-destructive/80 rounded-full flex items-center justify-center"
+                title="Clear all filters"
+              >
+                <X size={10} className="text-white" />
+              </Button>
             )}
-          </Button>
+          </div>
         )}
       </div>
 
