@@ -210,6 +210,31 @@ export const samplePlaces: Place[] = [
     petFriendly: false,
     freeEntry: false,
     familyFriendly: false
+  },
+  {
+    id: '7',
+    name: 'Gainesville-Hawthorne State Trail',
+    description: 'A 16-mile paved trail perfect for biking, walking, and horseback riding through beautiful Florida countryside.',
+    distance: 5,
+    rating: 4.4,
+    activities: ['biking', 'hiking', 'photography'],
+    lat: 29.6516,
+    lon: -82.3248,
+    amenities: ['parking', 'restrooms', 'water fountains'],
+    hours: '8:00 AM - sunset',
+    fees: 'Free',
+    regulations: ['Stay on designated trail', 'Leashed pets only', 'No motorized vehicles'],
+    reason: 'Great for easy hiking and biking',
+    designations: ['state_trail'],
+    allowsPets: true,
+    wheelchairAccessible: true,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: true,
+    familyFriendly: true
   }
 ]
 
@@ -253,6 +278,11 @@ export const sampleDesignations: Designation[] = [
     id: 'historic_landmark',
     name: 'National Historic Landmark',
     description: 'Sites designated for their exceptional value in representing American history.'
+  },
+  {
+    id: 'state_trail',
+    name: 'State Trail',
+    description: 'Designated trail systems maintained by the state for recreation and transportation.'
   }
 ]
 
@@ -495,6 +525,17 @@ export function searchPOIs(query: string): POI[] {
 }
 
 export function searchAll(query: string): { places: Place[], pois: POI[] } {
+  // If query is empty, return all data (useful for filtering without search)
+  if (!query.trim()) {
+    return {
+      places: samplePlaces.map(place => ({
+        ...place,
+        pois: getPOIsForPlace(place.id)
+      })),
+      pois: samplePOIs
+    }
+  }
+  
   return {
     places: searchPlaces(query),
     pois: searchPOIs(query)
@@ -700,18 +741,34 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
 }
 
 // New function to get places that contain POIs matching taxonomy filters
-export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, favoritePlaces: string[] = []): Place[] {
+export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, favoritePlaces: string[] = [], favoritePOIs: string[] = []): Place[] {
   if (!taxonomyIds || taxonomyIds.length === 0) return []
   
-  // Find all POIs that match the taxonomy filter
-  const matchingPOIs = samplePOIs.filter(poi => 
-    poi.taxonomies.some(taxonomy => taxonomyIds.includes(taxonomy))
-  )
+  // Find all POIs that match the taxonomy filter AND apply POI-specific filters
+  const matchingPOIs = samplePOIs.filter(poi => {
+    // Must match taxonomy
+    const matchesTaxonomy = poi.taxonomies.some(taxonomy => taxonomyIds.includes(taxonomy))
+    if (!matchesTaxonomy) return false
+    
+    // Apply POI-specific filters (rating, favorites)
+    if (filters.rating !== null && filters.rating !== undefined && poi.rating < filters.rating) {
+      return false
+    }
+    
+    if (filters.other?.favorites && !favoritePOIs.includes(poi.id)) {
+      return false
+    }
+    
+    return true
+  })
   
   // Get unique place IDs from matching POIs
   const placeIds = [...new Set(matchingPOIs.map(poi => poi.placeId).filter(Boolean))]
   
-  // Get the places and apply other filters
+  // If no matching POIs have place IDs, return empty array
+  if (placeIds.length === 0) return []
+  
+  // Get the places and apply place-specific filters
   const places = placeIds
     .map(placeId => samplePlaces.find(place => place.id === placeId))
     .filter((place): place is Place => Boolean(place))
@@ -729,17 +786,22 @@ export function applyFiltersToSearchResults(
   favoritePlaces: string[] = [],
   favoritePOIs: string[] = []
 ): { places: Place[], pois: POI[] } {
+  // Apply basic filters to places and POIs
   let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces)
   let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs)
   
-  // If taxonomy filters are applied, also include places that contain matching POIs
+  // Handle POI type (taxonomy) filters specially
   if (filters.poiTypes && filters.poiTypes.length > 0) {
-    const placesWithMatchingPOIs = getPlacesWithMatchingPOIs(filters.poiTypes, filters, favoritePlaces)
+    // For POIs: Only include POIs that match the selected taxonomies
+    filteredPOIs = filteredPOIs.filter(poi => 
+      poi.taxonomies.some(taxonomy => filters.poiTypes.includes(taxonomy))
+    )
     
-    // Merge with existing filtered places, avoiding duplicates
-    const allPlaceIds = new Set(filteredPlaces.map(p => p.id))
-    const newPlaces = placesWithMatchingPOIs.filter(place => !allPlaceIds.has(place.id))
-    filteredPlaces = [...filteredPlaces, ...newPlaces]
+    // For Places: Only include places that contain POIs matching the selected taxonomies
+    const placesWithMatchingPOIs = getPlacesWithMatchingPOIs(filters.poiTypes, filters, favoritePlaces, favoritePOIs)
+    
+    // Replace filtered places with only those that have matching POIs
+    filteredPlaces = placesWithMatchingPOIs
   }
   
   return {
