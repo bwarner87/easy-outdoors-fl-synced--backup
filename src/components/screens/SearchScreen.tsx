@@ -146,9 +146,19 @@ export default function SearchScreen({
     pois: contentType === 'places' ? [] : searchResults.pois
   }
   
+  // If we have active filters but no search results, use all data to filter from
+  const baseResults = (searchResults.places.length === 0 && searchResults.pois.length === 0 && hasActiveFilters(searchFilters)) 
+    ? searchAll('') // Get all data when applying filters without search
+    : searchResults
+  
+  const baseFilteredResults = {
+    places: contentType === 'pois' ? [] : baseResults.places,
+    pois: contentType === 'places' ? [] : baseResults.pois
+  }
+  
   // Apply additional filters (rating, activities, etc.)
   const filteredResults = applyFiltersToSearchResults(
-    unfilteredResults, 
+    baseFilteredResults, 
     searchFilters, 
     favoritesState.favoritePlaces, 
     favoritesState.favoritePOIs
@@ -275,8 +285,24 @@ export default function SearchScreen({
       <div className="flex-1 flex flex-col overflow-hidden">
         {searchViewMode === 'list' && (
           <div className="flex-1 overflow-auto">
-            {searchQuery || activeTaxonomy || activeDesignation ? (
+            {/* Show results if we have search query, filters, or taxonomy/designation filters */}
+            {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters)) ? (
               <div className="p-3">
+                {/* Filter Debug Info - only show when filters are active */}
+                {(searchFilters.other?.favorites || searchFilters.rating) && (
+                  <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="text-xs font-medium text-blue-800 mb-1">Filter Test Info:</div>
+                    <div className="text-xs text-blue-700 space-y-1">
+                      {searchFilters.other?.favorites && (
+                        <div>✓ Favorites: {favoritesState.favoritePlaces.length} places, {favoritesState.favoritePOIs.length} POIs favorited</div>
+                      )}
+                      {searchFilters.rating && (
+                        <div>✓ Min Rating: {searchFilters.rating}+ stars</div>
+                      )}
+                      <div>→ Results: {filteredTotalResults} items match criteria</div>
+                    </div>
+                  </div>
+                )}
               {filteredTotalResults > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
@@ -369,7 +395,7 @@ export default function SearchScreen({
                 <h3 className="font-semibold mb-3">Popular This Week</h3>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    'Ichetucknee Springs',
+                    'Springs',
                     'Free',
                     'Swimming holes',
                     'Dog parks',
@@ -384,6 +410,74 @@ export default function SearchScreen({
                       {tag}
                     </Badge>
                   ))}
+                </div>
+              </section>
+              
+              {/* Test Filter Buttons */}
+              <section className="mt-6">
+                <h3 className="font-semibold mb-3 text-sm text-blue-600">🧪 Filter Tests</h3>
+                <div className="space-y-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-xs"
+                    onClick={() => {
+                      handleSearch('Springs')
+                      // Add test favorites
+                      favoritesState.togglePlaceFavorite('1') // Ichetucknee Springs
+                      favoritesState.togglePOIFavorite('poi-1') // Blue Hole
+                    }}
+                  >
+                    🔍 Search "Springs" + Add Test Favorites
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-xs"
+                    onClick={() => {
+                      const testFilters = {
+                        activities: [],
+                        amenities: [],
+                        designations: [],
+                        poiTypes: [],
+                        rating: 4.5,
+                        accessibility: [],
+                        other: {
+                          petFriendly: false,
+                          freeEntry: false,
+                          familyFriendly: false,
+                          favorites: false
+                        }
+                      }
+                      setSearchFilters(testFilters)
+                    }}
+                  >
+                    ⭐ Apply 4.5+ Star Rating Filter
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full justify-start text-xs"
+                    onClick={() => {
+                      const testFilters = {
+                        activities: [],
+                        amenities: [],
+                        designations: [],
+                        poiTypes: [],
+                        rating: null,
+                        accessibility: [],
+                        other: {
+                          petFriendly: false,
+                          freeEntry: false,
+                          familyFriendly: false,
+                          favorites: true
+                        }
+                      }
+                      setSearchFilters(testFilters)
+                    }}
+                  >
+                    ❤️ Apply Favorites Filter
+                  </Button>
                 </div>
               </section>
             </div>
