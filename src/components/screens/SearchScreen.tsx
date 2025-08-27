@@ -147,7 +147,12 @@ export default function SearchScreen({
   }
   
   // Apply additional filters (rating, activities, etc.)
-  const filteredResults = applyFiltersToSearchResults(unfilteredResults, searchFilters)
+  const filteredResults = applyFiltersToSearchResults(
+    unfilteredResults, 
+    searchFilters, 
+    favoritesState.favoritePlaces, 
+    favoritesState.favoritePOIs
+  )
   
   const filteredTotalResults = filteredResults.places.length + filteredResults.pois.length
   

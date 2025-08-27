@@ -48,6 +48,16 @@ export interface Place {
   calculatedDistance?: number
   pois?: POI[] // POIs within this place
   designations?: string[] // Designation IDs
+  // Filter attributes
+  allowsPets: boolean
+  wheelchairAccessible: boolean
+  hasRestrooms: boolean
+  hasParking: boolean
+  hasPicnicAreas: boolean
+  hasTrails: boolean
+  petFriendly: boolean
+  freeEntry: boolean
+  familyFriendly: boolean
 }
 
 export const samplePlaces: Place[] = [
@@ -65,7 +75,16 @@ export const samplePlaces: Place[] = [
     fees: '$6 per vehicle',
     regulations: ['No glass containers', 'No pets in springs', 'Stay on marked trails'],
     reason: 'Perfect for your love of swimming and photography',
-    designations: ['state_park']
+    designations: ['state_park'],
+    allowsPets: false,
+    wheelchairAccessible: true,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: true,
+    hasTrails: true,
+    petFriendly: false,
+    freeEntry: false,
+    familyFriendly: true
   },
   {
     id: '2',
@@ -81,7 +100,16 @@ export const samplePlaces: Place[] = [
     fees: '$4 per vehicle',
     regulations: ['Stay on designated trails', 'No feeding wildlife', 'Leashed pets only'],
     reason: 'Excellent birding matches your interests',
-    designations: ['state_park', 'national_wildlife_refuge']
+    designations: ['state_park', 'national_wildlife_refuge'],
+    allowsPets: true,
+    wheelchairAccessible: false,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: false,
+    familyFriendly: true
   },
   {
     id: '3',
@@ -97,7 +125,16 @@ export const samplePlaces: Place[] = [
     fees: '$15-30 depending on activity',
     regulations: ['Certification required for scuba', 'No children under 6', 'Safety briefing required'],
     reason: 'Unique photography opportunities underground',
-    designations: ['historic_landmark']
+    designations: ['historic_landmark'],
+    allowsPets: false,
+    wheelchairAccessible: false,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: false,
+    petFriendly: false,
+    freeEntry: false,
+    familyFriendly: false
   },
   {
     id: '4',
@@ -113,7 +150,16 @@ export const samplePlaces: Place[] = [
     fees: '$6 per vehicle',
     regulations: ['No swimming during manatee season', 'Quiet observation required', 'No flash photography of manatees'],
     reason: 'Amazing wildlife photography with manatees',
-    designations: ['state_park', 'national_wildlife_refuge']
+    designations: ['state_park', 'national_wildlife_refuge'],
+    allowsPets: true,
+    wheelchairAccessible: true,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: true,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: false,
+    familyFriendly: true
   },
   {
     id: '5',
@@ -129,7 +175,16 @@ export const samplePlaces: Place[] = [
     fees: '$6 per vehicle',
     regulations: ['No glass in swimming area', 'Leashed pets only', 'No diving'],
     reason: 'Perfect for easy hiking and water activities',
-    designations: ['state_park']
+    designations: ['state_park'],
+    allowsPets: true,
+    wheelchairAccessible: true,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: true,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: false,
+    familyFriendly: true
   },
   {
     id: '6',
@@ -145,7 +200,16 @@ export const samplePlaces: Place[] = [
     fees: '$15-25 per person',
     regulations: ['ID required', 'No alcohol', 'Proper dive certification required'],
     reason: 'Great for underwater photography',
-    designations: ['wilderness_area']
+    designations: ['wilderness_area'],
+    allowsPets: false,
+    wheelchairAccessible: false,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: false,
+    petFriendly: false,
+    freeEntry: false,
+    familyFriendly: false
   }
 ]
 
@@ -555,9 +619,14 @@ export function getForecast(placeId?: string) {
 }
 
 // Filter functions for search results
-export function applyFiltersToPlaces(places: Place[], filters: any): Place[] {
+export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlaces: string[] = []): Place[] {
   return places.filter(place => {
-    // Rating filter
+    // Favorites filter - only show favorited places if enabled
+    if (filters.other?.favorites && !favoritePlaces.includes(place.id)) {
+      return false
+    }
+
+    // Rating filter - place must meet minimum rating
     if (filters.rating !== null && filters.rating !== undefined) {
       if (place.rating < filters.rating) {
         return false
@@ -588,20 +657,37 @@ export function applyFiltersToPlaces(places: Place[], filters: any): Place[] {
       if (!hasMatchingDesignation) return false
     }
 
+    // Other filters - check place attributes
+    if (filters.other) {
+      if (filters.other.petFriendly && !place.petFriendly) return false
+      if (filters.other.freeEntry && !place.freeEntry) return false
+      if (filters.other.familyFriendly && !place.familyFriendly) return false
+    }
+
+    // Accessibility filter
+    if (filters.accessibility && filters.accessibility.length > 0) {
+      if (filters.accessibility.includes('wheelchairAccessible') && !place.wheelchairAccessible) return false
+    }
+
     return true
   })
 }
 
-export function applyFiltersToPOIs(pois: POI[], filters: any): POI[] {
+export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: string[] = []): POI[] {
   return pois.filter(poi => {
-    // Rating filter
+    // Favorites filter - only show favorited POIs if enabled
+    if (filters.other?.favorites && !favoritePOIs.includes(poi.id)) {
+      return false
+    }
+
+    // Rating filter - POI must meet minimum rating
     if (filters.rating !== null && filters.rating !== undefined) {
       if (poi.rating < filters.rating) {
         return false
       }
     }
 
-    // POI Types filter
+    // POI Types filter (taxonomies)
     if (filters.poiTypes && filters.poiTypes.length > 0) {
       const hasMatchingType = filters.poiTypes.some((type: string) => 
         poi.taxonomies.includes(type)
@@ -613,12 +699,51 @@ export function applyFiltersToPOIs(pois: POI[], filters: any): POI[] {
   })
 }
 
+// New function to get places that contain POIs matching taxonomy filters
+export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, favoritePlaces: string[] = []): Place[] {
+  if (!taxonomyIds || taxonomyIds.length === 0) return []
+  
+  // Find all POIs that match the taxonomy filter
+  const matchingPOIs = samplePOIs.filter(poi => 
+    poi.taxonomies.some(taxonomy => taxonomyIds.includes(taxonomy))
+  )
+  
+  // Get unique place IDs from matching POIs
+  const placeIds = [...new Set(matchingPOIs.map(poi => poi.placeId).filter(Boolean))]
+  
+  // Get the places and apply other filters
+  const places = placeIds
+    .map(placeId => samplePlaces.find(place => place.id === placeId))
+    .filter((place): place is Place => Boolean(place))
+    .map(place => ({
+      ...place,
+      pois: getPOIsForPlace(place.id)
+    }))
+  
+  return applyFiltersToPlaces(places, filters, favoritePlaces)
+}
+
 export function applyFiltersToSearchResults(
   results: { places: Place[], pois: POI[] }, 
-  filters: any
+  filters: any,
+  favoritePlaces: string[] = [],
+  favoritePOIs: string[] = []
 ): { places: Place[], pois: POI[] } {
+  let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces)
+  let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs)
+  
+  // If taxonomy filters are applied, also include places that contain matching POIs
+  if (filters.poiTypes && filters.poiTypes.length > 0) {
+    const placesWithMatchingPOIs = getPlacesWithMatchingPOIs(filters.poiTypes, filters, favoritePlaces)
+    
+    // Merge with existing filtered places, avoiding duplicates
+    const allPlaceIds = new Set(filteredPlaces.map(p => p.id))
+    const newPlaces = placesWithMatchingPOIs.filter(place => !allPlaceIds.has(place.id))
+    filteredPlaces = [...filteredPlaces, ...newPlaces]
+  }
+  
   return {
-    places: applyFiltersToPlaces(results.places, filters),
-    pois: applyFiltersToPOIs(results.pois, filters)
+    places: filteredPlaces,
+    pois: filteredPOIs
   }
 }

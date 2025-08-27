@@ -349,6 +349,7 @@ export default function App() {
             contentType={contentType}
             setContentType={setContentType}
             visible={currentScreen === 'search' && searchViewMode === 'map'}
+            favoritesState={favoritesState}
           />
         </div>
       </main>

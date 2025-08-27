@@ -15,6 +15,15 @@ import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFi
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
+interface FavoritesState {
+  favoritePlaces: string[]
+  favoritePOIs: string[]
+  isPlaceFavorite: (placeId: string) => boolean
+  isPOIFavorite: (poiId: string) => boolean
+  togglePlaceFavorite: (placeId: string) => void
+  togglePOIFavorite: (poiId: string) => void
+}
+
 interface SearchMapViewProps {
   searchResults: { places: Place[], pois: POI[] }
   searchQuery: string
@@ -31,6 +40,7 @@ interface SearchMapViewProps {
   contentType?: 'pois' | 'places' | 'both'
   setContentType?: (type: 'pois' | 'places' | 'both') => void
   visible?: boolean
+  favoritesState: FavoritesState
 }
 
 interface ClusterFeature {
@@ -72,7 +82,8 @@ export default function SearchMapView({
   searchFilters,
   contentType = 'both',
   setContentType,
-  visible = true
+  visible = true,
+  favoritesState
 }: SearchMapViewProps) {
   const mapRef = useRef<MapRef>(null)
   const [viewState, setViewState] = useState<ViewState>({
@@ -94,7 +105,12 @@ export default function SearchMapView({
     pois: contentType === 'places' ? [] : allPOIs
   }
   
-  const filteredData = applyFiltersToSearchResults(unfilteredData, searchFilters || {})
+  const filteredData = applyFiltersToSearchResults(
+    unfilteredData, 
+    searchFilters || {}, 
+    favoritesState.favoritePlaces, 
+    favoritesState.favoritePOIs
+  )
   
   // Get filtered results for display
   const placesToShow = filteredData.places
