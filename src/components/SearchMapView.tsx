@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useCallback } from 'react'
-import * as ReactMapGL from 'react-map-gl'
+import { Map, Marker, Popup, NavigationControl } from 'react-map-gl'
 import 'react-map-gl/dist/react-map-gl.css'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
@@ -88,8 +88,8 @@ export default function SearchMapView({
   visible = true,
   favoritesState
 }: SearchMapViewProps) {
-  const mapRef = useRef<ReactMapGL.MapRef>(null)
-  const [viewState, setViewState] = useState<ReactMapGL.ViewState>({
+  const mapRef = useRef<any>(null)
+  const [viewState, setViewState] = useState({
     longitude: -82.3248,
     latitude: 29.6516,
     zoom: 9
@@ -304,7 +304,7 @@ export default function SearchMapView({
       }
 
       return (
-        <ReactMapGL.Marker
+        <Marker
           key={`cluster-${cluster_id}`}
           longitude={longitude}
           latitude={latitude}
@@ -320,7 +320,7 @@ export default function SearchMapView({
           >
             {point_count}
           </div>
-        </ReactMapGL.Marker>
+        </Marker>
       )
     } else if (item) {
       // Render individual marker based on type
@@ -328,7 +328,7 @@ export default function SearchMapView({
       
       if (itemType === 'place') {
         return (
-          <ReactMapGL.Marker
+          <Marker
             key={`place-${item.id}`}
             longitude={longitude}
             latitude={latitude}
@@ -347,11 +347,11 @@ export default function SearchMapView({
                 <circle cx="12" cy="9" r="2.5" fill="white" />
               </svg>
             </div>
-          </ReactMapGL.Marker>
+          </Marker>
         )
       } else {
         return (
-          <ReactMapGL.Marker
+          <Marker
             key={`poi-${item.id}`}
             longitude={longitude}
             latitude={latitude}
@@ -365,7 +365,7 @@ export default function SearchMapView({
                 <circle cx="8" cy="8" r="3" fill="white" />
               </svg>
             </div>
-          </ReactMapGL.Marker>
+          </Marker>
         )
       }
     }
@@ -379,7 +379,7 @@ export default function SearchMapView({
     >
       {/* Map Container */}
       <div className="absolute inset-0 w-full h-full">
-          <ReactMapGL.Map
+          <Map
             ref={mapRef}
             {...viewState}
             onMove={evt => setViewState(evt.viewState)}
@@ -391,11 +391,11 @@ export default function SearchMapView({
             minZoom={6}
             attributionControl={false}
           >
-          <ReactMapGL.NavigationControl position="bottom-right" />
+          <NavigationControl position="bottom-right" />
           
           {/* User location marker - only render when stable */}
           {userLocation && !locationLoading && (
-            <ReactMapGL.Marker
+            <Marker
               longitude={userLocation.longitude}
               latitude={userLocation.latitude}
             >
@@ -412,7 +412,7 @@ export default function SearchMapView({
                   style={{ backgroundColor: '#0D3F5F', opacity: 0.3 }}
                 />
               </div>
-            </ReactMapGL.Marker>
+            </Marker>
           )}
           
           {/* Render unified clusters and individual markers */}
@@ -420,7 +420,7 @@ export default function SearchMapView({
 
           {/* Popup for individual markers */}
           {popupData && (
-            <ReactMapGL.Popup
+            <Popup
               longitude={popupData.longitude}
               latitude={popupData.latitude}
               anchor="bottom"
@@ -494,9 +494,9 @@ export default function SearchMapView({
                   </Button>
                 </div>
               </div>
-            </ReactMapGL.Popup>
+            </Popup>
           )}
-        </ReactMapGL.Map>
+        </Map>
       </div>
 
       {/* Location Center Button and Filter Button */}
