@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useCallback } from 'react'
-import { Map, Marker, Popup, NavigationControl, type MapRef, type ViewState } from 'react-map-gl/maplibre'
+import { Map, Marker, Popup, NavigationControl, type MapRef, type ViewState } from 'react-map-gl'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -378,18 +378,18 @@ export default function SearchMapView({
     >
       {/* Map Container */}
       <div className="absolute inset-0 w-full h-full">
-        <Map
-          ref={mapRef}
-          {...viewState}
-          onMove={evt => setViewState(evt.viewState)}
-          onLoad={() => setMapLoaded(true)}
-          style={{ width: '100%', height: '100%' }}
-          mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
-          mapLib={import('maplibre-gl')}
-          maxZoom={18}
-          minZoom={6}
-          attributionControl={false}
-        >
+          <Map
+            ref={mapRef}
+            {...viewState}
+            onMove={evt => setViewState(evt.viewState)}
+            onLoad={() => setMapLoaded(true)}
+            style={{ width: '100%', height: '100%' }}
+            mapStyle="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json"
+            mapLib={import('maplibre-gl')}
+            maxZoom={18}
+            minZoom={6}
+            attributionControl={false}
+          >
           <NavigationControl position="bottom-right" />
           
           {/* User location marker - only render when stable */}
