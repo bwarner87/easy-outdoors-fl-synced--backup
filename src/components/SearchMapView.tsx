@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import { 
-  Navigation as DirectionsIcon,
+  NavigationArrow as DirectionsIcon,
   X,
   NavigationArrow,
   ArrowLeft,
@@ -236,14 +236,13 @@ export default function SearchMapView({
     amenities: [],
     designations: [],
     poiTypes: [],
+    rating: null,
     accessibility: [],
     other: {
       petFriendly: false,
       freeEntry: false,
       familyFriendly: false,
-      favorites: false,
-      places: true,
-      pois: true
+      favorites: false
     }
   })
   const filtersActive = hasActiveFilters(searchFilters || {
@@ -251,14 +250,13 @@ export default function SearchMapView({
     amenities: [],
     designations: [],
     poiTypes: [],
+    rating: null,
     accessibility: [],
     other: {
       petFriendly: false,
       freeEntry: false,
       familyFriendly: false,
-      favorites: false,
-      places: true,
-      pois: true
+      favorites: false
     }
   })
 
@@ -416,7 +414,17 @@ export default function SearchMapView({
           )}
           
           {/* Render unified clusters and individual markers */}
-          {visibleItems && visibleItems.length > 0 && visibleItems.map((feature, index) => renderMarker(feature, index))}
+          {visibleItems && visibleItems.length > 0 && visibleItems
+            .filter((feature): feature is ClusterFeature => 
+              feature &&
+              typeof feature === 'object' &&
+              feature.type === 'Feature' &&
+              feature.geometry &&
+              Array.isArray(feature.geometry.coordinates) &&
+              feature.properties &&
+              typeof feature.properties.cluster === 'boolean'
+            )
+            .map((feature, index) => renderMarker(feature, index))}
 
           {/* Popup for individual markers */}
           {popupData && (
