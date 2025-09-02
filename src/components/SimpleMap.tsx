@@ -13,7 +13,10 @@ export default function SimpleMap({ places, pois }: SimpleMapProps) {
   const [viewState, setViewState] = useState<ViewState>({
     longitude: -82.3248,
     latitude: 29.6516,
-    zoom: 9
+    zoom: 9,
+    bearing: 0,
+    pitch: 0,
+    padding: { top: 0, bottom: 0, left: 0, right: 0 }
   })
 
   // Get user's actual location using geolocation API

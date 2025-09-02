@@ -25,7 +25,12 @@ export default function App() {
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
-  const [user, setUser] = useKV('currentUser', {
+  const [user, setUser] = useKV<{
+    name: string
+    email: string
+    avatar: string | null
+    joinDate: string
+  }>('currentUser', {
     name: 'Nature Explorer',
     email: 'explorer@example.com',
     avatar: null,
@@ -37,9 +42,9 @@ export default function App() {
   const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [])
 
   // Search-related state at app level for persistence
-  const [searchResults, setSearchResults] = useKV('searchResults', { places: [], pois: [] })
+  const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] })
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
-  const [searchViewMode, setSearchViewMode] = useKV('searchViewMode', 'list')
+  const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list')
   const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both')
   const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
     activities: [],
@@ -58,15 +63,15 @@ export default function App() {
 
   // Favorites helper functions
   const isPlaceFavorite = useCallback((placeId: string): boolean => {
-    return favoritePlaces.includes(placeId)
+    return (favoritePlaces ?? []).includes(placeId)
   }, [favoritePlaces])
 
   const isPOIFavorite = useCallback((poiId: string): boolean => {
-    return favoritePOIs.includes(poiId)
+    return (favoritePOIs ?? []).includes(poiId)
   }, [favoritePOIs])
 
   const togglePlaceFavorite = useCallback((placeId: string) => {
-    setFavoritePlaces(current => {
+    setFavoritePlaces((current = []) => {
       if (current.includes(placeId)) {
         return current.filter(id => id !== placeId)
       } else {
@@ -76,7 +81,7 @@ export default function App() {
   }, [setFavoritePlaces])
 
   const togglePOIFavorite = useCallback((poiId: string) => {
-    setFavoritePOIs(current => {
+    setFavoritePOIs((current = []) => {
       if (current.includes(poiId)) {
         return current.filter(id => id !== poiId)
       } else {
@@ -86,8 +91,8 @@ export default function App() {
   }, [setFavoritePOIs])
 
   const favoritesState = useMemo(() => ({
-    favoritePlaces,
-    favoritePOIs,
+    favoritePlaces: favoritePlaces ?? [],
+    favoritePOIs: favoritePOIs ?? [],
     isPlaceFavorite,
     isPOIFavorite,
     togglePlaceFavorite,
@@ -223,8 +228,8 @@ export default function App() {
         return <SearchScreen 
           onPlaceSelect={handlePlaceSelect} 
           onPOISelect={handlePOISelect} 
-          taxonomyFilter={selectedTaxonomy}
-          designationFilter={selectedDesignation}
+          taxonomyFilter={selectedTaxonomy ?? undefined}
+          designationFilter={selectedDesignation ?? undefined}
           userLocation={userLocation}
           locationLoading={locationLoading}
           locationError={locationError}
@@ -232,15 +237,28 @@ export default function App() {
           permissionState={permissionState}
           shouldShowPrompt={shouldShowPrompt}
           requestPermission={requestPermission}
-          searchResults={searchResults}
+          searchResults={searchResults ?? { places: [], pois: [] }}
           setSearchResults={setSearchResults}
-          searchQuery={searchQuery}
+          searchQuery={searchQuery ?? ''}
           setSearchQuery={setSearchQuery}
-          searchViewMode={searchViewMode}
+          searchViewMode={searchViewMode ?? "list"}
           setSearchViewMode={setSearchViewMode}
-          searchFilters={searchFilters}
+          searchFilters={searchFilters ?? {
+            activities: [],
+            amenities: [],
+            designations: [],
+            poiTypes: [],
+            rating: null,
+            accessibility: [],
+            other: {
+              petFriendly: false,
+              freeEntry: false,
+              familyFriendly: false,
+              favorites: false
+            }
+          }}
           setSearchFilters={setSearchFilters}
-          contentType={contentType}
+          contentType={contentType ?? "both"}
           setContentType={setContentType}
           onShowFilters={() => setCurrentScreen('filters')}
           favoritesState={favoritesState}
@@ -334,8 +352,8 @@ export default function App() {
         {/* Always-mounted SearchMapView - positioned absolutely to overlay content when visible */}
         <div className={`absolute inset-0 z-20 ${currentScreen === 'search' && searchViewMode === 'map' ? 'block' : 'hidden'}`}>
           <SearchMapView
-            searchResults={searchResults}
-            searchQuery={searchQuery}
+            searchResults={searchResults ?? { places: [], pois: [] }}
+            searchQuery={searchQuery ?? ''}
             onPlaceSelect={handlePlaceSelect}
             onPOISelect={handlePOISelect}
             userLocation={userLocation}
@@ -358,7 +376,7 @@ export default function App() {
       {/* Bottom Navigation - Hide on filters screen */}
       {currentScreen !== 'filters' && (
         <div className="flex-shrink-0">
-          <Navigation currentScreen={currentScreen} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
+          <Navigation currentScreen={currentScreen ?? 'home'} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
         </div>
       )}
 

@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { 
   MapPin, 
   Star, 
-  Navigation, 
+  NavigationArrow, 
   Clock,
   Info
 } from '@phosphor-icons/react'
@@ -85,7 +85,7 @@ export default function PlaceCard({
               
               {showDistance && place.distance && (
                 <div className="flex items-center gap-1">
-                  <Navigation size={12} />
+                  <NavigationArrow size={12} />
                   <span className="text-xs">{place.distance} mi</span>
                 </div>
               )}

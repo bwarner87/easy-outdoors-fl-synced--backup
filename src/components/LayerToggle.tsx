@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { MapTrifold, Satellite } from '@phosphor-icons/react'
+import { MapTrifold, FlyingSaucer } from '@phosphor-icons/react'
 
 interface LayerToggleProps {
   currentLayer: 'streets' | 'satellite'
@@ -27,7 +27,7 @@ export default function LayerToggle({ currentLayer, onLayerChange }: LayerToggle
             className="rounded-l-none px-3 py-2"
             onClick={() => onLayerChange('satellite')}
           >
-            <Satellite size={16} className="mr-1" />
+            <FlyingSaucer size={16} className="mr-1" />
             Satellite
           </Button>
         </div>

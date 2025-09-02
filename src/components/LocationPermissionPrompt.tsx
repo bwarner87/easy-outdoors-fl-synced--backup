@@ -8,7 +8,7 @@ import {
   Shield, 
   X, 
   CheckCircle, 
-  AlertTriangle,
+  WaveTriangle,
   Info
 } from '@phosphor-icons/react'
 
@@ -89,7 +89,7 @@ export default function LocationPermissionPrompt({
         return {
           title: 'Location Access Blocked',
           description: 'Location services are currently disabled',
-          icon: <AlertTriangle size={24} className="text-amber-500" />,
+          icon: <WaveTriangle size={24} className="text-amber-500" />,
           content: (
             <div className="space-y-4">
               <div className="space-y-3">
@@ -130,7 +130,7 @@ export default function LocationPermissionPrompt({
         return {
           title: 'Location Not Available',
           description: 'Your browser doesn\'t support location services',
-          icon: <AlertTriangle size={24} className="text-red-500" />,
+          icon: <WaveTriangle size={24} className="text-red-500" />,
           content: (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
