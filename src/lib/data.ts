@@ -451,24 +451,6 @@ export const samplePOIs: POI[] = [
   },
   
   // Standalone POIs (not in any place)
-  {
-    id: 'poi-11',
-    name: 'Econfina Creek Waterfall',
-    description: 'A hidden 20-foot waterfall accessible by short hike, offering a refreshing swimming hole.',
-    lat: 30.2500,
-    lon: -85.9500,
-    rating: 4.3,
-    taxonomies: ['waterfall']
-  },
-  {
-    id: 'poi-12',
-    name: 'Falling Waters Falls',
-    description: 'Florida\'s tallest waterfall at 73 feet, dropping into a cylindrical sinkhole.',
-    lat: 30.7167,
-    lon: -85.9833,
-    rating: 4.4,
-    taxonomies: ['waterfall', 'cave']
-  }
 ]
 
 export function getRecommendations(preferences: any): Place[] {
