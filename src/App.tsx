@@ -155,14 +155,48 @@ export default function App() {
   }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation])
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
+    // Clear all existing search state and filters
+    setSearchQuery('')
+    setSearchFilters({
+      activities: [],
+      amenities: [],
+      designations: [],
+      poiTypes: [taxonomy.id], // Apply the selected taxonomy to POI types filter
+      rating: null,
+      accessibility: [],
+      other: {
+        petFriendly: false,
+        freeEntry: false,
+        familyFriendly: false,
+        favorites: false
+      }
+    })
     setSelectedTaxonomy(taxonomy.id)
-    setSelectedDesignation(null) // Clear designation filter
+    setSelectedDesignation(null)
+    setSearchViewMode('list') // Always show list view
     setCurrentScreen('search')
   }
 
   const handleDesignationSelect = (designation: Designation) => {
+    // Clear all existing search state and filters
+    setSearchQuery('')
+    setSearchFilters({
+      activities: [],
+      amenities: [],
+      designations: [designation.id], // Apply the selected designation to designations filter
+      poiTypes: [],
+      rating: null,
+      accessibility: [],
+      other: {
+        petFriendly: false,
+        freeEntry: false,
+        familyFriendly: false,
+        favorites: false
+      }
+    })
     setSelectedDesignation(designation.id)
-    setSelectedTaxonomy(null) // Clear taxonomy filter
+    setSelectedTaxonomy(null)
+    setSearchViewMode('list') // Always show list view
     setCurrentScreen('search')
   }
 
