@@ -102,7 +102,7 @@ export default function SearchScreen({
         setActiveDesignation(null) // Clear designation filter
         const poisByTaxonomy = getPOIsByTaxonomy(taxonomyFilter)
         setSearchResults({ places: [], pois: poisByTaxonomy })
-        setSearchQuery(`${taxonomy.name}`)
+        // Don't set search query - keep search bar empty when navigating from home cards
       }
     } else {
       setActiveTaxonomy(null)
@@ -118,7 +118,7 @@ export default function SearchScreen({
         setActiveTaxonomy(null) // Clear taxonomy filter
         const placesByDesignation = getPlacesByDesignation(designationFilter)
         setSearchResults({ places: placesByDesignation, pois: [] })
-        setSearchQuery(`${designation.name} places`)
+        // Don't set search query - keep search bar empty when navigating from home cards
       }
     } else {
       setActiveDesignation(null)
