@@ -786,9 +786,38 @@ export function applyFiltersToSearchResults(
   favoritePlaces: string[] = [],
   favoritePOIs: string[] = []
 ): { places: Place[], pois: POI[] } {
-  // Apply basic filters to places and POIs
+  // Apply basic filters to places first
   let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces)
+  
+  // Get the IDs of places that passed the place-specific filters
+  const validPlaceIds = filteredPlaces.map(place => place.id)
+  
+  // Apply basic filters to POIs
   let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs)
+  
+  // Check if any place-specific filters are applied
+  const hasPlaceSpecificFilters = (
+    (filters.activities && filters.activities.length > 0) ||
+    (filters.amenities && filters.amenities.length > 0) ||
+    (filters.designations && filters.designations.length > 0) ||
+    (filters.accessibility && filters.accessibility.length > 0) ||
+    (filters.other && (
+      filters.other.petFriendly ||
+      filters.other.freeEntry ||
+      filters.other.familyFriendly
+    ))
+  )
+  
+  // If place-specific filters are applied, only include POIs from places that meet those criteria
+  if (hasPlaceSpecificFilters) {
+    filteredPOIs = filteredPOIs.filter(poi => {
+      // If POI has no placeId, keep it (standalone POIs)
+      if (!poi.placeId) return true
+      
+      // Otherwise, only keep POIs from places that passed the place filters
+      return validPlaceIds.includes(poi.placeId)
+    })
+  }
   
   // Handle POI type (taxonomy) filters specially
   if (filters.poiTypes && filters.poiTypes.length > 0) {
