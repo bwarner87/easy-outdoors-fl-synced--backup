@@ -245,6 +245,15 @@ export default function App() {
     }
   }
 
+  const handleNavigateToMapWithPlace = (place: Place) => {
+    // Set the place as search result to focus the map on it
+    setSearchResults({ places: [place], pois: [] })
+    setSearchQuery('') // Clear search query
+    setSelectedPlace(place) // Keep place selected for potential navigation
+    setSearchViewMode('map') // Switch to map view
+    setCurrentScreen('search') // Navigate to search screen
+  }
+
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
@@ -256,6 +265,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           favoritesState={favoritesState}
         />
       case 'search':
@@ -325,6 +335,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           favoritesState={favoritesState}
         />
       case 'poi-detail':
@@ -343,6 +354,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           favoritesState={favoritesState}
         />
       default:
@@ -354,6 +366,7 @@ export default function App() {
             setSearchViewMode('list') // Reset to list view when navigating from home search
             setCurrentScreen('search')
           }}
+          onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           favoritesState={favoritesState}
         />
     }

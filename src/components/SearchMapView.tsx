@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback } from 'react'
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { Map, Marker, Popup, NavigationControl } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import Supercluster from 'supercluster'
@@ -96,6 +96,24 @@ export default function SearchMapView({
   })
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
+  
+  // Center map on place if only one place is provided (e.g., from home screen map pin click)
+  const [initialCenterSet, setInitialCenterSet] = useState(false)
+  
+  useEffect(() => {
+    if (searchResults.places.length === 1 && searchResults.pois.length === 0 && !initialCenterSet) {
+      const place = searchResults.places[0]
+      setViewState({
+        longitude: place.lon,
+        latitude: place.lat,
+        zoom: 14 // Zoom in closer for single place view
+      })
+      setInitialCenterSet(true)
+    } else if (searchResults.places.length !== 1 || searchResults.pois.length !== 0) {
+      // Reset flag when search results change away from single place
+      setInitialCenterSet(false)
+    }
+  }, [searchResults.places, searchResults.pois, initialCenterSet])
   
   // Combine places and POIs for display
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0

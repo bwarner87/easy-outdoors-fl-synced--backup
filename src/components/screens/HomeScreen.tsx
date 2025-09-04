@@ -43,10 +43,11 @@ interface HomeScreenProps {
   onTaxonomySelect?: (taxonomy: Taxonomy) => void
   onDesignationSelect?: (designation: Designation) => void
   onNavigateToSearch?: () => void
+  onNavigateToMapWithPlace?: (place: Place) => void
   favoritesState: FavoritesState
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, favoritesState }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -111,6 +112,13 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     const activityCount = place.activities.length
     const placeDesignations = getPlaceDesignations(place)
 
+    const handleMapPinClick = (e: React.MouseEvent) => {
+      e.stopPropagation() // Prevent card click
+      if (onNavigateToMapWithPlace) {
+        onNavigateToMapWithPlace(place)
+      }
+    }
+
     return (
       <Card className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden" onClick={() => onPlaceSelect(place)}>
         <CardContent className="p-0 h-full flex flex-col">
@@ -129,7 +137,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             )}
             {/* Overlay Icons */}
             <div className="absolute top-2 right-2 flex gap-1">
-              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
+                onClick={handleMapPinClick}
+              >
                 <MapPin size={12} />
               </Button>
               <FavoriteButton 
