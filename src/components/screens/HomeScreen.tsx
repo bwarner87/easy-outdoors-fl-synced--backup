@@ -18,6 +18,7 @@ import {
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
 import DesignationAvatarCard from '@/components/DesignationAvatarCard'
 import FavoriteButton from '@/components/FavoriteButton'
+import { useDragToScroll } from '@/hooks/useDragToScroll'
 import { 
   getRecommendations, 
   getNearbyPlaces, 
@@ -61,6 +62,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     condition: 'Sunny',
     location: 'Gainesville, FL'
   })
+
+  // Create drag-to-scroll instances for each horizontal list
+  const forYouDragProps = useDragToScroll()
+  const nearbyDragProps = useDragToScroll()
+  const taxonomiesDragProps = useDragToScroll()
+  const designationsDragProps = useDragToScroll()
 
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
@@ -119,8 +126,20 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       }
     }
 
+    const handleCardClick = (e: React.MouseEvent) => {
+      // Only trigger place selection if the click wasn't a drag
+      const target = e.target as HTMLElement
+      if (!target.closest('[data-prevent-card-click]')) {
+        onPlaceSelect(place)
+      }
+    }
+
     return (
-      <Card className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden" onClick={() => onPlaceSelect(place)}>
+      <Card 
+        className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none" 
+        onClick={handleCardClick}
+        data-prevent-card-click="false"
+      >
         <CardContent className="p-0 h-full flex flex-col">
           {/* Image Section - Fixed 40% height */}
           <div className="relative h-[40%] bg-muted overflow-hidden">
@@ -129,6 +148,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                 src={place.image} 
                 alt={place.name}
                 className="w-full h-full object-cover"
+                draggable={false}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
@@ -136,7 +156,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               </div>
             )}
             {/* Overlay Icons */}
-            <div className="absolute top-2 right-2 flex gap-1">
+            <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -249,7 +269,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-3 overflow-x-auto pb-2" {...forYouDragProps}>
           {recommendations.slice(0, 5).map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}
@@ -266,7 +286,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               <ArrowRight size={14} className="ml-1" />
             </Button>
           </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
+          <div className="flex gap-3 overflow-x-auto pb-2" {...taxonomiesDragProps}>
             {taxonomies.map((taxonomy) => (
               <TaxonomyAvatarCard
                 key={taxonomy.id}
@@ -287,7 +307,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex gap-3 overflow-x-auto pb-2" {...nearbyDragProps}>
           {nearbyPlaces.slice(0, 5).map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}
@@ -304,7 +324,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               <ArrowRight size={14} className="ml-1" />
             </Button>
           </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
+          <div className="flex gap-3 overflow-x-auto pb-2" {...designationsDragProps}>
             {designations.map((designation) => (
               <DesignationAvatarCard
                 key={designation.id}
