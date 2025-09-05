@@ -138,11 +138,13 @@ export default function App() {
     return null
   }, [hasLocation, longitude, latitude, shouldUseFallback])
 
-  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(() => {
-    // Check session storage for this session's prompt state
-    return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
-  })
+  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
+
+  // Initialize hasSeenWelcomePrompt from sessionStorage after component mounts
+  useEffect(() => {
+    setHasSeenWelcomePrompt(sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true')
+  }, [])
 
   // Show welcome location prompt immediately on app start for new users
   useEffect(() => {

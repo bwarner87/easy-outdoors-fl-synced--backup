@@ -44,12 +44,14 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   
   // Check if we've shown the welcome prompt this session (should only show once per session)
   // Use a state to avoid accessing sessionStorage during SSR or initial render
-  const [hasSeenWelcomePromptThisSession, setHasSeenWelcomePromptThisSession] = useState(() => {
+  const [hasSeenWelcomePromptThisSession, setHasSeenWelcomePromptThisSession] = useState(false)
+  
+  // Initialize from sessionStorage after mount
+  useEffect(() => {
     if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true'
+      setHasSeenWelcomePromptThisSession(sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true')
     }
-    return false
-  })
+  }, [])
 
   // Determine if we have a valid cached location (within 24 hours)
   const hasValidCachedLocation = useMemo(() => {
@@ -61,19 +63,34 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     return hasShownPermissionPrompt && hasValidCachedLocation
   }, [hasShownPermissionPrompt, hasValidCachedLocation])
 
-  const [state, setState] = useState<GeolocationState>(() => {
-    // Initialize with cached location if available and permission was granted
-    const hasPermission = hasShownPermissionPrompt && hasValidCachedLocation
-    return {
-      latitude: hasPermission && lastKnownLocation ? lastKnownLocation.latitude : null,
-      longitude: hasPermission && lastKnownLocation ? lastKnownLocation.longitude : null,
-      accuracy: null,
-      error: null,
-      loading: false,
-      permissionState: hasPermission ? 'granted' : (typeof navigator !== 'undefined' && 'geolocation' in navigator ? 'prompt' : 'unsupported'),
-      hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession || hasPermission
-    }
+  const [state, setState] = useState<GeolocationState>({
+    latitude: null,
+    longitude: null,
+    accuracy: null,
+    error: null,
+    loading: false,
+    permissionState: typeof navigator !== 'undefined' && 'geolocation' in navigator ? 'prompt' : 'unsupported',
+    hasPrompted: false
   })
+
+  // Initialize state with cached location if available after first render
+  useEffect(() => {
+    const hasPermission = hasShownPermissionPrompt && hasValidCachedLocation
+    if (hasPermission && lastKnownLocation) {
+      setState(prev => ({
+        ...prev,
+        latitude: lastKnownLocation.latitude,
+        longitude: lastKnownLocation.longitude,
+        permissionState: 'granted',
+        hasPrompted: true
+      }))
+    } else {
+      setState(prev => ({
+        ...prev,
+        hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
+      }))
+    }
+  }, [hasShownPermissionPrompt, hasValidCachedLocation, lastKnownLocation, hasSeenWelcomePromptThisSession])
 
   const [watchId, setWatchId] = useState<number | null>(null)
 
