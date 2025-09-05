@@ -216,15 +216,29 @@ export default function App() {
   const handleBackFromPlace = () => {
     setSelectedPlace(null)
     // Navigate back to previous screen, default to home if none
-    setCurrentScreen(previousScreen || 'home')
+    const targetScreen = previousScreen || 'home'
+    setCurrentScreen(targetScreen)
     setPreviousScreen(null)
+    
+    // If navigating back to search, ensure view mode is set to list and don't clear search state
+    if (targetScreen === 'search') {
+      setSearchViewMode('list')
+      // Don't clear search query or results when navigating back
+    }
   }
 
   const handleBackFromPOI = () => {
     setSelectedPOI(null)
     // Navigate back to previous screen, default to home if none
-    setCurrentScreen(previousScreen || 'home')
+    const targetScreen = previousScreen || 'home'
+    setCurrentScreen(targetScreen)
     setPreviousScreen(null)
+    
+    // If navigating back to search, ensure view mode is set to list and don't clear search state
+    if (targetScreen === 'search') {
+      setSearchViewMode('list')
+      // Don't clear search query or results when navigating back
+    }
   }
 
   const handleNavigation = (screen: string) => {

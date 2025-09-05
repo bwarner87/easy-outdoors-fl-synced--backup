@@ -79,8 +79,7 @@ export default function SearchScreen({
   const [recentSearches] = useKV<string[]>('recentSearches', [
     'Springs near Gainesville',
     'Easy hiking trails',
-    'Dog-friendly parks',
-    'Waterfalls'
+    'Dog-friendly parks'
   ])
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
@@ -127,17 +126,30 @@ export default function SearchScreen({
 
   // Re-run search when navigating back with existing search query but no results
   useEffect(() => {
-    // Only run search if we have a query but no results, and no active filters
+    // Only run search if we have a query but no results, and no active taxonomy/designation filters
     if (searchQuery.trim() && 
         searchResults.places.length === 0 && 
         searchResults.pois.length === 0 &&
         !taxonomyFilter && 
-        !designationFilter &&
-        !hasActiveFilters(searchFilters)) {
+        !designationFilter) {
+      console.log('Re-running search for query:', searchQuery)
       const results = searchAll(searchQuery)
+      console.log('Search results:', results)
       setSearchResults(results)
     }
-  }, [searchQuery, searchResults.places.length, searchResults.pois.length, taxonomyFilter, designationFilter, searchFilters])
+  }, [searchQuery, taxonomyFilter, designationFilter, setSearchResults])
+
+  // Check for stale taxonomy/designation states and clear them if they don't match the filters
+  useEffect(() => {
+    if (!taxonomyFilter && activeTaxonomy) {
+      console.log('Clearing stale taxonomy filter')
+      setActiveTaxonomy(null)
+    }
+    if (!designationFilter && activeDesignation) {
+      console.log('Clearing stale designation filter') 
+      setActiveDesignation(null)
+    }
+  }, [taxonomyFilter, designationFilter, activeTaxonomy, activeDesignation])
 
   const handleSearch = (query: string) => {
     setSearchQuery(query)
@@ -331,21 +343,6 @@ export default function SearchScreen({
             {/* Show results if we have search query, filters, or taxonomy/designation filters */}
             {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters)) ? (
               <div className="p-3">
-                {/* Filter Debug Info - only show when filters are active */}
-                {(searchFilters.other?.favorites || searchFilters.rating) && (
-                  <div className="mb-3 p-2 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="text-xs font-medium text-blue-800 mb-1">Filter Test Info:</div>
-                    <div className="text-xs text-blue-700 space-y-1">
-                      {searchFilters.other?.favorites && (
-                        <div>✓ Favorites: {favoritesState.favoritePlaces.length} places, {favoritesState.favoritePOIs.length} POIs favorited</div>
-                      )}
-                      {searchFilters.rating && (
-                        <div>✓ Min Rating: {searchFilters.rating}+ stars</div>
-                      )}
-                      <div>→ Results: {filteredTotalResults} items match criteria</div>
-                    </div>
-                  </div>
-                )}
               {filteredTotalResults > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
@@ -353,8 +350,10 @@ export default function SearchScreen({
                       <>Found {filteredTotalResults} {activeTaxonomy.name.toLowerCase()}</>
                     ) : activeDesignation ? (
                       <>Found {filteredTotalResults} {activeDesignation.name.toLowerCase()} places</>
-                    ) : (
+                    ) : searchQuery ? (
                       <>Found {filteredTotalResults} results for "{searchQuery}"</>
+                    ) : (
+                      <>Found {filteredTotalResults} results</>
                     )}
                   </p>
                   
@@ -406,6 +405,8 @@ export default function SearchScreen({
                       <>No {activeTaxonomy.name.toLowerCase()} found</>
                     ) : activeDesignation ? (
                       <>No {activeDesignation.name.toLowerCase()} places found</>
+                    ) : searchQuery ? (
+                      <>No results for "{searchQuery}"</>
                     ) : (
                       <>Try adjusting your search or filters</>
                     )}
@@ -453,74 +454,6 @@ export default function SearchScreen({
                       {tag}
                     </Badge>
                   ))}
-                </div>
-              </section>
-              
-              {/* Test Filter Buttons */}
-              <section className="mt-6">
-                <h3 className="font-semibold mb-3 text-sm text-blue-600">🧪 Filter Tests</h3>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full justify-start text-xs"
-                    onClick={() => {
-                      handleSearch('Springs')
-                      // Add test favorites
-                      favoritesState.togglePlaceFavorite('1') // Ichetucknee Springs
-                      favoritesState.togglePOIFavorite('poi-1') // Blue Hole
-                    }}
-                  >
-                    🔍 Search "Springs" + Add Test Favorites
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full justify-start text-xs"
-                    onClick={() => {
-                      const testFilters = {
-                        activities: [],
-                        amenities: [],
-                        designations: [],
-                        poiTypes: [],
-                        rating: 4.5,
-                        accessibility: [],
-                        other: {
-                          petFriendly: false,
-                          freeEntry: false,
-                          familyFriendly: false,
-                          favorites: false
-                        }
-                      }
-                      setSearchFilters(testFilters)
-                    }}
-                  >
-                    ⭐ Apply 4.5+ Star Rating Filter
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full justify-start text-xs"
-                    onClick={() => {
-                      const testFilters = {
-                        activities: [],
-                        amenities: [],
-                        designations: [],
-                        poiTypes: [],
-                        rating: null,
-                        accessibility: [],
-                        other: {
-                          petFriendly: false,
-                          freeEntry: false,
-                          familyFriendly: false,
-                          favorites: true
-                        }
-                      }
-                      setSearchFilters(testFilters)
-                    }}
-                  >
-                    ❤️ Apply Favorites Filter
-                  </Button>
                 </div>
               </section>
             </div>
