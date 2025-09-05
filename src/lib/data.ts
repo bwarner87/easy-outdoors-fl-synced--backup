@@ -91,7 +91,7 @@ export const samplePlaces: Place[] = [
     name: 'Paynes Prairie Preserve State Park',
     description: 'Vast savanna with incredible wildlife viewing including wild horses, bison, and over 270 bird species.',
     distance: 8,
-    rating: 4.6,
+    rating: 3.8,
     activities: ['birding', 'hiking', 'photography', 'wildlife viewing'],
     lat: 29.5833,
     lon: -82.3167,
@@ -166,7 +166,7 @@ export const samplePlaces: Place[] = [
     name: 'Rainbow Springs State Park',
     description: 'One of Florida\'s largest springs with swimming, kayaking, and beautiful rainbow-colored reflections.',
     distance: 25,
-    rating: 4.7,
+    rating: 4.2,
     activities: ['swimming', 'kayaking', 'tubing', 'hiking'],
     lat: 29.1000,
     lon: -82.4333,
@@ -191,7 +191,7 @@ export const samplePlaces: Place[] = [
     name: 'Ginnie Springs',
     description: 'Popular spring complex with multiple springs, excellent for swimming, snorkeling, and cave diving.',
     distance: 18,
-    rating: 4.5,
+    rating: 2.9,
     activities: ['swimming', 'snorkeling', 'diving', 'camping'],
     lat: 29.8333,
     lon: -82.7000,
@@ -216,7 +216,7 @@ export const samplePlaces: Place[] = [
     name: 'Gainesville-Hawthorne State Trail',
     description: 'A 16-mile paved trail perfect for biking, walking, and horseback riding through beautiful Florida countryside.',
     distance: 5,
-    rating: 4.4,
+    // rating: undefined, // No rating yet - new trail section
     activities: ['biking', 'hiking', 'photography'],
     lat: 29.6516,
     lon: -82.3248,
@@ -285,6 +285,56 @@ export const samplePlaces: Place[] = [
     petFriendly: true,
     freeEntry: true,
     familyFriendly: true
+  },
+  {
+    id: '10',
+    name: 'Crystal River National Wildlife Refuge',
+    description: 'Premier manatee viewing destination with guided tours and pristine spring waters.',
+    distance: 42,
+    rating: 4.9,
+    activities: ['manatee viewing', 'kayaking', 'photography', 'wildlife viewing'],
+    lat: 28.9000,
+    lon: -82.6000,
+    amenities: ['visitor center', 'kayak launch', 'guided tours', 'parking'],
+    hours: '7:30 AM - 5:00 PM',
+    fees: '$8 per vehicle',
+    regulations: ['No swimming near manatees', 'Quiet watercraft only', 'Licensed guides required'],
+    reason: 'World-class manatee viewing experience',
+    designations: ['national_wildlife_refuge'],
+    allowsPets: false,
+    wheelchairAccessible: true,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: false,
+    petFriendly: false,
+    freeEntry: false,
+    familyFriendly: true
+  },
+  {
+    id: '11',
+    name: 'Abandoned Phosphate Mine Trail',
+    description: 'Reclaimed mining area with challenging terrain and unique geological formations.',
+    distance: 28,
+    rating: 1.5,
+    activities: ['hiking', 'photography'],
+    lat: 29.2000,
+    lon: -82.1000,
+    amenities: ['parking'],
+    hours: 'Dawn to dusk',
+    fees: 'Free',
+    regulations: ['Enter at your own risk', 'No facilities available', 'Unstable terrain'],
+    reason: 'Unique but challenging terrain',
+    designations: ['wilderness_area'],
+    allowsPets: true,
+    wheelchairAccessible: false,
+    hasRestrooms: false,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: true,
+    familyFriendly: false
   }
 ]
 
@@ -405,7 +455,7 @@ export const samplePOIs: POI[] = [
     description: 'A deep, circular spring pool popular for swimming and snorkeling with excellent visibility.',
     lat: 29.9825,
     lon: -82.7655,
-    rating: 4.7,
+    rating: 3.4,
     taxonomies: ['spring'],
     placeId: '1'
   },
@@ -427,7 +477,7 @@ export const samplePOIs: POI[] = [
     description: 'Scenic overlook providing panoramic views of the vast prairie savanna ecosystem.',
     lat: 29.5820,
     lon: -82.3150,
-    rating: 4.6,
+    rating: 2.7,
     taxonomies: ['overlook', 'wildlife_viewing'],
     placeId: '2'
   },
@@ -461,7 +511,7 @@ export const samplePOIs: POI[] = [
     description: 'Dedicated boardwalk for observing manatees during winter months with educational signage.',
     lat: 28.9165,
     lon: -82.3330,
-    rating: 4.8,
+    // rating: undefined, // No rating yet - recently renovated
     taxonomies: ['boardwalk', 'wildlife_viewing'],
     placeId: '4'
   },
@@ -473,7 +523,7 @@ export const samplePOIs: POI[] = [
     description: 'The main spring producing crystal-clear water with beautiful rainbow-colored reflections.',
     lat: 29.1005,
     lon: -82.4340,
-    rating: 4.7,
+    rating: 3.6,
     taxonomies: ['spring'],
     placeId: '5'
   },
@@ -485,7 +535,7 @@ export const samplePOIs: POI[] = [
     description: 'The main spring with a large basin perfect for swimming and the entrance to an extensive cave system.',
     lat: 29.8335,
     lon: -82.7005,
-    rating: 4.6,
+    rating: 2.3,
     taxonomies: ['spring', 'cave'],
     placeId: '6'
   },
@@ -495,7 +545,7 @@ export const samplePOIs: POI[] = [
     description: 'A smaller, deeper spring known for its cave diving opportunities and crystal-clear water.',
     lat: 29.8330,
     lon: -82.7000,
-    rating: 4.5,
+    // rating: undefined, // No rating yet - restricted access location
     taxonomies: ['spring', 'cave'],
     placeId: '6'
   },
@@ -531,7 +581,7 @@ export const samplePOIs: POI[] = [
     description: 'Former limestone quarry now filled with water, offering unique photography opportunities.',
     lat: 29.6000,
     lon: -82.4000,
-    rating: 2.8, // Lower rating - somewhat controversial location
+    rating: 1.8, // Lower rating - somewhat controversial location
     taxonomies: ['overlook'],
     // No placeId - standalone POI
   },
@@ -543,6 +593,46 @@ export const samplePOIs: POI[] = [
     lon: -82.6000,
     // rating: undefined, // No rating yet - too new/undeveloped
     taxonomies: ['cave'],
+    // No placeId - standalone POI
+  },
+  {
+    id: 'poi-15',
+    name: 'Crystal Springs',
+    description: 'Main spring at Crystal River, famous for year-round manatee viewing and crystal-clear water.',
+    lat: 28.9005,
+    lon: -82.6005,
+    rating: 4.8,
+    taxonomies: ['spring', 'wildlife_viewing'],
+    placeId: '10'
+  },
+  {
+    id: 'poi-16',
+    name: 'Kings Bay Springs',
+    description: 'Network of warm springs in Crystal River providing manatee habitat.',
+    lat: 28.8995,
+    lon: -82.5995,
+    rating: 4.6,
+    taxonomies: ['spring', 'wildlife_viewing'],
+    placeId: '10'
+  },
+  {
+    id: 'poi-17',
+    name: 'Mine Pit Overlook',
+    description: 'Dangerous overlook of abandoned phosphate mine with poor safety conditions.',
+    lat: 29.2005,
+    lon: -82.1005,
+    rating: 1.2,
+    taxonomies: ['overlook'],
+    placeId: '11'
+  },
+  {
+    id: 'poi-18',
+    name: 'Forgotten Falls',
+    description: 'Small intermittent waterfall, rarely visible except during heavy rains.',
+    lat: 29.3500,
+    lon: -82.2500,
+    // rating: undefined, // No rating yet - too seasonal to evaluate
+    taxonomies: ['waterfall'],
     // No placeId - standalone POI
   }
 ]
