@@ -41,6 +41,8 @@ interface SearchMapViewProps {
   setSearchFilters?: (filters: FilterOptions) => void
   contentType?: 'pois' | 'places' | 'both'
   setContentType?: (type: 'pois' | 'places' | 'both') => void
+  onClearTaxonomyFilter?: () => void
+  onClearDesignationFilter?: () => void
   visible?: boolean
   favoritesState: FavoritesState
 }
@@ -85,6 +87,8 @@ export default function SearchMapView({
   setSearchFilters,
   contentType = 'both',
   setContentType,
+  onClearTaxonomyFilter,
+  onClearDesignationFilter,
   visible = true,
   favoritesState
 }: SearchMapViewProps) {
@@ -296,6 +300,10 @@ export default function SearchMapView({
         }
       })
     }
+    
+    // Clear taxonomy and designation filters from app level
+    if (onClearTaxonomyFilter) onClearTaxonomyFilter()
+    if (onClearDesignationFilter) onClearDesignationFilter()
   }
 
   const renderMarker = (feature: ClusterFeature, index: number) => {

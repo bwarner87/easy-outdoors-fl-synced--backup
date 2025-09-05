@@ -332,6 +332,8 @@ export default function App() {
           contentType={contentType ?? "both"}
           setContentType={setContentType}
           onShowFilters={() => setCurrentScreen('filters')}
+          onClearTaxonomyFilter={() => setSelectedTaxonomy(null)}
+          onClearDesignationFilter={() => setSelectedDesignation(null)}
           favoritesState={favoritesState}
         />
       case 'gear':
@@ -441,6 +443,8 @@ export default function App() {
             setSearchFilters={setSearchFilters}
             contentType={contentType}
             setContentType={setContentType}
+            onClearTaxonomyFilter={() => setSelectedTaxonomy(null)}
+            onClearDesignationFilter={() => setSelectedDesignation(null)}
             visible={currentScreen === 'search' && searchViewMode === 'map'}
             favoritesState={favoritesState}
           />

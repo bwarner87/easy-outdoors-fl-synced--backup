@@ -48,6 +48,8 @@ interface SearchScreenProps {
   contentType: 'pois' | 'places' | 'both'
   setContentType: (type: 'pois' | 'places' | 'both') => void
   onShowFilters: () => void
+  onClearTaxonomyFilter: () => void
+  onClearDesignationFilter: () => void
   favoritesState: FavoritesState
 }
 
@@ -74,6 +76,8 @@ export default function SearchScreen({
   contentType,
   setContentType,
   onShowFilters,
+  onClearTaxonomyFilter,
+  onClearDesignationFilter,
   favoritesState
 }: SearchScreenProps) {
   const [recentSearches] = useKV<string[]>('recentSearches', [
@@ -198,6 +202,7 @@ export default function SearchScreen({
 
   // Clear all filters
   const clearAllFilters = () => {
+    // Clear regular search filters
     setSearchFilters({
       activities: [],
       amenities: [],
@@ -212,6 +217,13 @@ export default function SearchScreen({
         favorites: false
       }
     })
+    
+    // Clear taxonomy and designation filters from app level
+    onClearTaxonomyFilter()
+    onClearDesignationFilter()
+    
+    // Clear search results when clearing filters to return to empty state
+    setSearchResults({ places: [], pois: [] })
   }
 
   return (
