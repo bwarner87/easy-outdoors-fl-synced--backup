@@ -70,10 +70,14 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, favorite
                   {getDesignationNames(place.designations).join(', ')}
                 </Badge>
               )}
-              <div className="flex items-center gap-1">
-                <Star size={12} className="text-yellow-500 fill-yellow-500" />
-                <span className="text-xs text-muted-foreground">{place.rating}</span>
-              </div>
+              {place.rating ? (
+                <div className="flex items-center gap-1">
+                  <Star size={12} className="text-yellow-500 fill-yellow-500" />
+                  <span className="text-xs text-muted-foreground">{place.rating}</span>
+                </div>
+              ) : (
+                <span className="text-xs text-muted-foreground">No rating</span>
+              )}
             </div>
           </div>
           <div className="flex gap-1">

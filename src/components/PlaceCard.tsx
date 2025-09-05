@@ -78,10 +78,16 @@ export default function PlaceCard({
 
             {/* Metadata */}
             <div className="flex items-center gap-2 mb-1">
-              <div className="flex items-center gap-1">
-                <Star size={12} className="fill-current text-yellow-500" />
-                <span className="text-xs">{place.rating}</span>
-              </div>
+              {place.rating && (
+                <div className="flex items-center gap-1">
+                  <Star size={12} className="fill-current text-yellow-500" />
+                  <span className="text-xs">{place.rating}</span>
+                </div>
+              )}
+              
+              {!place.rating && (
+                <span className="text-xs text-muted-foreground">No rating</span>
+              )}
               
               {showDistance && place.distance && (
                 <div className="flex items-center gap-1">

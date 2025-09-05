@@ -22,7 +22,7 @@ export interface POI {
   lat: number
   lon: number
   image?: string
-  rating: number
+  rating?: number // Made optional to allow no ratings
   taxonomies: string[] // Taxonomy IDs
   placeId?: string // Optional - POI can exist without being in a place
   isFavorite?: boolean
@@ -34,7 +34,7 @@ export interface Place {
   name: string
   description: string
   distance?: number
-  rating: number
+  rating?: number // Made optional to allow no ratings
   activities: string[]
   image?: string
   reason?: string
@@ -141,7 +141,7 @@ export const samplePlaces: Place[] = [
     name: 'Blue Spring State Park',
     description: 'Famous manatee sanctuary with boardwalk viewing and crystal spring swimming area.',
     distance: 35,
-    rating: 4.9,
+    rating: 5.0, // Perfect 5-star rating
     activities: ['manatee viewing', 'swimming', 'hiking', 'photography'],
     lat: 28.9167,
     lon: -81.3333,
@@ -229,6 +229,56 @@ export const samplePlaces: Place[] = [
     allowsPets: true,
     wheelchairAccessible: true,
     hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: true,
+    familyFriendly: true
+  },
+  {
+    id: '8',
+    name: 'Juniper Springs Recreation Area',
+    description: 'Lesser-known spring with natural swimming hole and peaceful hiking trails.',
+    distance: 55,
+    rating: 3.2, // Lower rating example
+    activities: ['swimming', 'hiking', 'photography'],
+    lat: 29.1833,
+    lon: -81.7167,
+    amenities: ['restrooms', 'parking', 'trails'],
+    hours: '8:00 AM - sunset',
+    fees: '$6 per vehicle',
+    regulations: ['No glass containers', 'Leashed pets only', 'Stay on marked trails'],
+    reason: 'Peaceful alternative to crowded springs',
+    designations: ['national_forest'],
+    allowsPets: true,
+    wheelchairAccessible: false,
+    hasRestrooms: true,
+    hasParking: true,
+    hasPicnicAreas: false,
+    hasTrails: true,
+    petFriendly: true,
+    freeEntry: false,
+    familyFriendly: true
+  },
+  {
+    id: '9',
+    name: 'Hidden Creek Nature Preserve',
+    description: 'New nature preserve with undeveloped trails and wildlife viewing opportunities.',
+    distance: 22,
+    // rating: undefined, // No rating yet - new place
+    activities: ['hiking', 'wildlife viewing', 'photography'],
+    lat: 29.7500,
+    lon: -82.5000,
+    amenities: ['parking', 'trails'],
+    hours: 'Dawn to dusk',
+    fees: 'Free',
+    regulations: ['Trail use only', 'No camping', 'Pack out all trash'],
+    reason: 'Newly discovered peaceful trails',
+    designations: ['wilderness_area'],
+    allowsPets: true,
+    wheelchairAccessible: false,
+    hasRestrooms: false,
     hasParking: true,
     hasPicnicAreas: false,
     hasTrails: true,
@@ -401,7 +451,7 @@ export const samplePOIs: POI[] = [
     description: 'The main spring boil producing 104 million gallons of 72°F water daily, winter home to manatees.',
     lat: 28.9170,
     lon: -82.3335,
-    rating: 4.9,
+    rating: 5.0, // Perfect 5-star rating
     taxonomies: ['spring', 'wildlife_viewing'],
     placeId: '4'
   },
@@ -450,7 +500,51 @@ export const samplePOIs: POI[] = [
     placeId: '6'
   },
   
+  // POI in Juniper Springs with lower rating
+  {
+    id: 'poi-11',
+    name: 'Juniper Spring Pool',
+    description: 'Small natural spring pool with aging facilities but peaceful natural setting.',
+    lat: 29.1835,
+    lon: -81.7165,
+    rating: 3.1, // Lower rating example
+    taxonomies: ['spring'],
+    placeId: '8'
+  },
+  
+  // POI in Hidden Creek Nature Preserve with no rating
+  {
+    id: 'poi-12',
+    name: 'Hidden Creek Waterfall',
+    description: 'Small seasonal waterfall discovered recently, not yet fully developed for visitors.',
+    lat: 29.7505,
+    lon: -82.5010,
+    // rating: undefined, // No rating yet - newly discovered
+    taxonomies: ['waterfall'],
+    placeId: '9'
+  },
+  
   // Standalone POIs (not in any place)
+  {
+    id: 'poi-13',
+    name: 'Abandoned Quarry Overlook',
+    description: 'Former limestone quarry now filled with water, offering unique photography opportunities.',
+    lat: 29.6000,
+    lon: -82.4000,
+    rating: 2.8, // Lower rating - somewhat controversial location
+    taxonomies: ['overlook'],
+    // No placeId - standalone POI
+  },
+  {
+    id: 'poi-14',
+    name: 'Secret Cave Entrance',
+    description: 'Recently discovered cave entrance with limited access, not yet fully explored.',
+    lat: 29.4500,
+    lon: -82.6000,
+    // rating: undefined, // No rating yet - too new/undeveloped
+    taxonomies: ['cave'],
+    // No placeId - standalone POI
+  }
 ]
 
 export function getRecommendations(preferences: any): Place[] {
@@ -465,7 +559,7 @@ export function getRecommendations(preferences: any): Place[] {
       calculatedDistance: place.distance,
       pois: getPOIsForPlace(place.id)
     }))
-    .sort((a, b) => b.rating - a.rating)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0)) // Handle undefined ratings
 }
 
 export function getNearbyPlaces(): Place[] {
@@ -649,9 +743,9 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
       return false
     }
 
-    // Rating filter - place must meet minimum rating
+    // Rating filter - place must meet minimum rating (handle undefined ratings)
     if (filters.rating !== null && filters.rating !== undefined) {
-      if (place.rating < filters.rating) {
+      if (!place.rating || place.rating < filters.rating) {
         return false
       }
     }
@@ -703,9 +797,9 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
       return false
     }
 
-    // Rating filter - POI must meet minimum rating
+    // Rating filter - POI must meet minimum rating (handle undefined ratings)
     if (filters.rating !== null && filters.rating !== undefined) {
-      if (poi.rating < filters.rating) {
+      if (!poi.rating || poi.rating < filters.rating) {
         return false
       }
     }
@@ -733,7 +827,7 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
     if (!matchesTaxonomy) return false
     
     // Apply POI-specific filters (rating, favorites)
-    if (filters.rating !== null && filters.rating !== undefined && poi.rating < filters.rating) {
+    if (filters.rating !== null && filters.rating !== undefined && poi.rating && poi.rating < filters.rating) {
       return false
     }
     

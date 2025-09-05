@@ -35,8 +35,14 @@ export default function POICard({ poi, onSelect, className = '', favoritesState 
           <div className="flex-1">
             <h3 className="font-semibold text-base line-clamp-2 mb-1">{poi.name}</h3>
             <div className="flex items-center gap-1 mb-2">
-              <Star size={14} weight="fill" className="text-yellow-500" />
-              <span className="text-sm font-medium">{poi.rating}</span>
+              {poi.rating ? (
+                <>
+                  <Star size={14} weight="fill" className="text-yellow-500" />
+                  <span className="text-sm font-medium">{poi.rating}</span>
+                </>
+              ) : (
+                <span className="text-sm text-muted-foreground">No rating</span>
+              )}
               {poi.calculatedDistance && (
                 <>
                   <span className="text-muted-foreground mx-1">•</span>

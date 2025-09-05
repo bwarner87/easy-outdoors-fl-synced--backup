@@ -95,11 +95,20 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               <div className="flex-1">
                 <h1 className="text-2xl font-bold mb-2">{poi.name}</h1>
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="flex items-center gap-1">
-                    <Star size={16} weight="fill" className="text-yellow-500" />
-                    <span className="font-medium">{poi.rating}</span>
-                  </div>
-                  <span className="text-muted-foreground">•</span>
+                  {poi.rating ? (
+                    <>
+                      <div className="flex items-center gap-1">
+                        <Star size={16} weight="fill" className="text-yellow-500" />
+                        <span className="font-medium">{poi.rating}</span>
+                      </div>
+                      <span className="text-muted-foreground">•</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-sm text-muted-foreground">No rating</span>
+                      <span className="text-muted-foreground">•</span>
+                    </>
+                  )}
                   <div className="flex items-center gap-1">
                     <MapPin size={16} className="text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">
@@ -166,10 +175,14 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
                     }
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Star size={14} weight="fill" className="text-yellow-500" />
-                  <span className="text-sm font-medium">{associatedPlace.rating}</span>
-                </div>
+                {associatedPlace.rating ? (
+                  <div className="flex items-center gap-1">
+                    <Star size={14} weight="fill" className="text-yellow-500" />
+                    <span className="text-sm font-medium">{associatedPlace.rating}</span>
+                  </div>
+                ) : (
+                  <span className="text-sm text-muted-foreground">No rating</span>
+                )}
               </div>
             </CardContent>
           </Card>
