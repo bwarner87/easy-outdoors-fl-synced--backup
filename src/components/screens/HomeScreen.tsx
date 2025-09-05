@@ -127,18 +127,18 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     }
 
     const handleCardClick = (e: React.MouseEvent) => {
-      // Only trigger place selection if the click wasn't a drag
+      // Check if click was on a control element (buttons, etc)
       const target = e.target as HTMLElement
-      if (!target.closest('[data-prevent-card-click]')) {
-        onPlaceSelect(place)
+      if (target.closest('button') || target.closest('[data-prevent-card-click="true"]')) {
+        return // Don't navigate if clicking on controls
       }
+      onPlaceSelect(place)
     }
 
     return (
       <Card 
         className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none" 
         onClick={handleCardClick}
-        data-prevent-card-click="false"
       >
         <CardContent className="p-0 h-full flex flex-col">
           {/* Image Section - Fixed 40% height */}

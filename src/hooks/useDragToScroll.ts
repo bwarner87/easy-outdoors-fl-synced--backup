@@ -61,11 +61,15 @@ export function useDragToScroll() {
   }, [])
 
   const handleClick = useCallback((e: React.MouseEvent) => {
-    // If we've dragged, prevent the click from bubbling
+    // Only prevent click if we actually dragged (moved beyond threshold)
     if (hasDragged.current) {
       e.preventDefault()
       e.stopPropagation()
+      return
     }
+    
+    // Allow click events to bubble up to child elements (like cards)
+    // This ensures card clicks work when no drag occurred
   }, [])
 
   // Touch support for mobile devices
