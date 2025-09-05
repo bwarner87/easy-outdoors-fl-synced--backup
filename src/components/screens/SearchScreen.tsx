@@ -125,6 +125,20 @@ export default function SearchScreen({
     }
   }, [designationFilter])
 
+  // Re-run search when navigating back with existing search query but no results
+  useEffect(() => {
+    // Only run search if we have a query but no results, and no active filters
+    if (searchQuery.trim() && 
+        searchResults.places.length === 0 && 
+        searchResults.pois.length === 0 &&
+        !taxonomyFilter && 
+        !designationFilter &&
+        !hasActiveFilters(searchFilters)) {
+      const results = searchAll(searchQuery)
+      setSearchResults(results)
+    }
+  }, [searchQuery, searchResults.places.length, searchResults.pois.length, taxonomyFilter, designationFilter, searchFilters])
+
   const handleSearch = (query: string) => {
     setSearchQuery(query)
     // Clear filters when doing a regular search
