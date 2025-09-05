@@ -21,6 +21,7 @@ import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } f
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
+  const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
@@ -201,18 +202,29 @@ export default function App() {
   }
 
   const handlePlaceSelect = (place: Place) => {
+    setPreviousScreen(currentScreen) // Track where we came from
     setSelectedPlace(place)
     setCurrentScreen('place-detail')
   }
 
   const handlePOISelect = (poi: POI) => {
+    setPreviousScreen(currentScreen) // Track where we came from
     setSelectedPOI(poi)
     setCurrentScreen('poi-detail')
   }
 
+  const handleBackFromPlace = () => {
+    setSelectedPlace(null)
+    // Navigate back to previous screen, default to home if none
+    setCurrentScreen(previousScreen || 'home')
+    setPreviousScreen(null)
+  }
+
   const handleBackFromPOI = () => {
     setSelectedPOI(null)
-    setCurrentScreen('home')
+    // Navigate back to previous screen, default to home if none
+    setCurrentScreen(previousScreen || 'home')
+    setPreviousScreen(null)
   }
 
   const handleNavigation = (screen: string) => {
@@ -239,6 +251,7 @@ export default function App() {
   const handlePlaceSelectFromPOI = (placeId: string) => {
     const place = getPlaceById(placeId)
     if (place) {
+      setPreviousScreen(currentScreen) // Track where we came from
       setSelectedPlace(place)
       setSelectedPOI(null)
       setCurrentScreen('place-detail')
@@ -323,7 +336,7 @@ export default function App() {
         return selectedPlace ? (
           <PlaceDetailScreen 
             place={selectedPlace} 
-            onBack={() => setCurrentScreen('home')} 
+            onBack={handleBackFromPlace} 
             onPOISelect={handlePOISelect}
             favoritesState={favoritesState}
           />
