@@ -1,4 +1,4 @@
-import { MapPin } from '@phosphor-icons/react'
+import { MapPin, MapPinArea } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 
 interface ContentTypeToggleProps {
@@ -19,7 +19,7 @@ export default function ContentTypeToggle({ value, onChange, className = '' }: C
     { 
       value: 'places' as const, 
       label: 'Places', 
-      icon: MapPin,
+      icon: MapPinArea,
       activeStyle: { backgroundColor: '#036939', color: 'white' },
       hoverStyle: 'hover:bg-green-700'
     },
