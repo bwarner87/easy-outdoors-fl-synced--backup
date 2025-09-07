@@ -119,19 +119,53 @@ export default function SearchMapView({
     }
   }, [searchResults.places, searchResults.pois, initialCenterSet])
   
-  // Combine places and POIs for display
+  // Import searchAll function for consistent filtering logic
+  const searchAll = (query: string) => {
+    const places = query ? samplePlaces.filter(place => 
+      place.name.toLowerCase().includes(query.toLowerCase()) ||
+      place.description.toLowerCase().includes(query.toLowerCase())
+    ) : samplePlaces
+    
+    const pois = query ? samplePOIs.filter(poi => 
+      poi.name.toLowerCase().includes(query.toLowerCase()) ||
+      poi.description.toLowerCase().includes(query.toLowerCase())
+    ) : samplePOIs
+    
+    return { places, pois }
+  }
+
+  // Apply same logic as SearchScreen for consistent filtering
   const hasResults = searchResults.places.length > 0 || searchResults.pois.length > 0
-  const allPlaces = hasResults ? searchResults.places : samplePlaces.slice(0, 5)
-  const allPOIs = hasResults ? searchResults.pois : samplePOIs.slice(0, 5)
   
-  // Apply filters to the data
-  const unfilteredData = {
-    places: contentType === 'pois' ? [] : allPlaces,
-    pois: contentType === 'places' ? [] : allPOIs
+  // If we have active filters but no search results, use all data to filter from
+  const hasActiveFiltersState = hasActiveFilters(searchFilters || {
+    activities: [],
+    amenities: [],
+    designations: [],
+    poiTypes: [],
+    rating: null,
+    accessibility: [],
+    other: {
+      petFriendly: false,
+      freeEntry: false,
+      familyFriendly: false,
+      favorites: false
+    }
+  })
+  
+  const baseResults = (!hasResults && hasActiveFiltersState)
+    ? searchAll('') // Get all data when applying filters without search
+    : hasResults 
+      ? searchResults 
+      : { places: samplePlaces.slice(0, 5), pois: samplePOIs.slice(0, 5) } // Default sample data
+  
+  const baseFilteredResults = {
+    places: contentType === 'pois' ? [] : baseResults.places,
+    pois: contentType === 'places' ? [] : baseResults.pois
   }
   
   const filteredData = applyFiltersToSearchResults(
-    unfilteredData, 
+    baseFilteredResults, 
     searchFilters || {}, 
     favoritesState.favoritePlaces, 
     favoritesState.favoritePOIs
