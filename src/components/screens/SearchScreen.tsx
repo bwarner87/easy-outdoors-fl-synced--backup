@@ -11,9 +11,10 @@ import {
   X
 } from '@phosphor-icons/react'
 import ResultRow from '@/components/ResultRow'
+import LocationRow from '@/components/LocationRow'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
-import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
+import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, searchLocations, type Place, type POI, type Taxonomy, type Designation, type Location } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters, getLocationName } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
@@ -27,9 +28,11 @@ interface FavoritesState {
 interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
+  onLocationSelect?: (location: Location) => void
   taxonomyFilter?: string // Added for taxonomy-based search
   designationFilter?: string // Added for designation-based search
   userLocation?: { latitude: number, longitude: number } | null
+  selectedUserLocation?: Location | null // For display purposes
   locationLoading?: boolean
   locationError?: any
   hasLocation?: boolean
@@ -54,10 +57,12 @@ interface SearchScreenProps {
 
 export default function SearchScreen({ 
   onPlaceSelect, 
-  onPOISelect, 
+  onPOISelect,
+  onLocationSelect,
   taxonomyFilter, 
   designationFilter,
   userLocation,
+  selectedUserLocation,
   locationLoading = false,
   locationError,
   hasLocation = false,
@@ -87,6 +92,17 @@ export default function SearchScreen({
   const [activeTaxonomy, setActiveTaxonomy] = useState<Taxonomy | null>(null)
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
+  const [locationResults, setLocationResults] = useState<Location[]>([])
+  
+  // Search locations when query changes
+  useEffect(() => {
+    if (searchQuery.trim()) {
+      const locations = searchLocations(searchQuery)
+      setLocationResults(locations)
+    } else {
+      setLocationResults([])
+    }
+  }, [searchQuery])
 
   // Show location prompt when switching to map view ONLY if never prompted and no location data
   useEffect(() => {
@@ -237,7 +253,7 @@ export default function SearchScreen({
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" 
             />
             <Input
-              placeholder="Search places, points of interest..."
+              placeholder="Search locations, places, points of interest..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               className="pl-10 pr-10 h-9"
@@ -352,7 +368,10 @@ export default function SearchScreen({
         <div className="px-3 py-2 bg-muted/50 border-b border-border">
           <p className="text-sm text-muted-foreground flex items-center">
             Selected Location: <span className="text-foreground font-medium ml-1 truncate">
-              {getLocationName(userLocation.latitude, userLocation.longitude)}
+              {selectedUserLocation 
+                ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
+                : getLocationName(userLocation.latitude, userLocation.longitude)
+              }
             </span>
           </p>
         </div>
@@ -365,7 +384,7 @@ export default function SearchScreen({
             {/* Show results if we have search query, filters, or taxonomy/designation filters */}
             {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters)) ? (
               <div className="p-3">
-              {filteredTotalResults > 0 ? (
+              {filteredTotalResults > 0 || locationResults.length > 0 ? (
                 <>
                   <p className="text-sm text-muted-foreground mb-3">
                     {activeTaxonomy ? (
@@ -373,40 +392,61 @@ export default function SearchScreen({
                     ) : activeDesignation ? (
                       <>Found {filteredTotalResults} {activeDesignation.name.toLowerCase()} places</>
                     ) : searchQuery ? (
-                      <>Found {filteredTotalResults} results for "{searchQuery}"</>
+                      <>Found {filteredTotalResults + locationResults.length} results for "{searchQuery}"</>
                     ) : (
                       <>Found {filteredTotalResults} results</>
                     )}
                   </p>
                   
-                  {/* Combined Results List */}
-                  <div>
-                    <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
-                      Places and Points of Interest ({filteredTotalResults})
-                    </h3>
-                    <div className="space-y-0">
-                      {/* Places first */}
-                      {filteredResults.places.map((place, index) => (
-                        <div key={`place-${place.id}`} className={index % 2 === 0 ? "bg-muted/30" : "bg-background"}>
-                          <ResultRow
-                            item={place}
-                            type="place"
-                            onSelect={() => onPlaceSelect?.(place)}
-                          />
-                        </div>
-                      ))}
-                      {/* Then POIs */}
-                      {filteredResults.pois.map((poi, index) => (
-                        <div key={`poi-${poi.id}`} className={(filteredResults.places.length + index) % 2 === 0 ? "bg-muted/30" : "bg-background"}>
-                          <ResultRow
-                            item={poi}
-                            type="poi"
-                            onSelect={() => onPOISelect?.(poi)}
-                          />
-                        </div>
-                      ))}
+                  {/* Location Results */}
+                  {locationResults.length > 0 && (
+                    <div className="mb-6">
+                      <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+                        Locations ({locationResults.length})
+                      </h3>
+                      <div className="space-y-0">
+                        {locationResults.map((location, index) => (
+                          <div key={location.id} className={index % 2 === 0 ? "bg-muted/30" : "bg-background"}>
+                            <LocationRow
+                              location={location}
+                              onSelect={() => onLocationSelect?.(location)}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
+                  
+                  {/* Combined Results List */}
+                  {filteredTotalResults > 0 && (
+                    <div>
+                      <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+                        Places and Points of Interest ({filteredTotalResults})
+                      </h3>
+                      <div className="space-y-0">
+                        {/* Places first */}
+                        {filteredResults.places.map((place, index) => (
+                          <div key={`place-${place.id}`} className={index % 2 === 0 ? "bg-muted/30" : "bg-background"}>
+                            <ResultRow
+                              item={place}
+                              type="place"
+                              onSelect={() => onPlaceSelect?.(place)}
+                            />
+                          </div>
+                        ))}
+                        {/* Then POIs */}
+                        {filteredResults.pois.map((poi, index) => (
+                          <div key={`poi-${poi.id}`} className={(filteredResults.places.length + index) % 2 === 0 ? "bg-muted/30" : "bg-background"}>
+                            <ResultRow
+                              item={poi}
+                              type="poi"
+                              onSelect={() => onPOISelect?.(poi)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="text-center py-8">

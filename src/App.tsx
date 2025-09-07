@@ -17,7 +17,7 @@ import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { useGeolocation } from '@/hooks/useGeolocation'
-import { type Place, type POI, type Taxonomy, type Designation, getPlaceById } from '@/lib/data'
+import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById } from '@/lib/data'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
@@ -61,6 +61,9 @@ export default function App() {
       favorites: false
     }
   })
+  
+  // User's manually selected location (from location search)
+  const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)
 
   // Favorites helper functions
   const isPlaceFavorite = useCallback((placeId: string): boolean => {
@@ -119,8 +122,17 @@ export default function App() {
   // Only use fallback if permission was explicitly denied or geolocation is unavailable
   const shouldUseFallback = permissionState === 'denied' || permissionState === 'unsupported' || locationError
   
-  // Use actual location or fallback to Jacksonville, FL only when appropriate
+  // Use manually selected location first, then actual location or fallback to Jacksonville, FL only when appropriate
   const userLocation = useMemo(() => {
+    // If user manually selected a location, use that
+    if (selectedUserLocation) {
+      return {
+        longitude: selectedUserLocation.longitude,
+        latitude: selectedUserLocation.latitude
+      }
+    }
+    
+    // Otherwise use geolocation if available
     if (hasLocation) {
       return {
         longitude: longitude!,
@@ -136,7 +148,7 @@ export default function App() {
     }
     
     return null
-  }, [hasLocation, longitude, latitude, shouldUseFallback])
+  }, [selectedUserLocation, hasLocation, longitude, latitude, shouldUseFallback])
 
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
@@ -156,6 +168,12 @@ export default function App() {
       sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     }
   }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation])
+
+  const handleLocationSelect = (location: Location) => {
+    setSelectedUserLocation(location)
+    // Optionally clear search query since user selected a location
+    // setSearchQuery('')
+  }
 
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     // Clear all existing search state and filters
@@ -300,10 +318,12 @@ export default function App() {
       case 'search':
         return <SearchScreen 
           onPlaceSelect={handlePlaceSelect} 
-          onPOISelect={handlePOISelect} 
+          onPOISelect={handlePOISelect}
+          onLocationSelect={handleLocationSelect}
           taxonomyFilter={selectedTaxonomy ?? undefined}
           designationFilter={selectedDesignation ?? undefined}
           userLocation={userLocation}
+          selectedUserLocation={selectedUserLocation}
           locationLoading={locationLoading}
           locationError={locationError}
           hasLocation={hasLocation}

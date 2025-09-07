@@ -29,6 +29,15 @@ export interface POI {
   calculatedDistance?: number
 }
 
+export interface Location {
+  id: string
+  name: string
+  state: string
+  type: 'city' | 'state'
+  latitude: number
+  longitude: number
+}
+
 export interface Place {
   id: string
   name: string
@@ -1003,4 +1012,70 @@ export function applyFiltersToSearchResults(
     places: filteredPlaces,
     pois: filteredPOIs
   }
+}
+
+// Location data for Florida cities and state
+export const sampleLocations: Location[] = [
+  // Major Florida cities
+  { id: 'miami-fl', name: 'Miami', state: 'FL', type: 'city', latitude: 25.7617, longitude: -80.1918 },
+  { id: 'tampa-fl', name: 'Tampa', state: 'FL', type: 'city', latitude: 27.9506, longitude: -82.4572 },
+  { id: 'orlando-fl', name: 'Orlando', state: 'FL', type: 'city', latitude: 28.5383, longitude: -81.3792 },
+  { id: 'jacksonville-fl', name: 'Jacksonville', state: 'FL', type: 'city', latitude: 30.3322, longitude: -81.6557 },
+  { id: 'tallahassee-fl', name: 'Tallahassee', state: 'FL', type: 'city', latitude: 30.4518, longitude: -84.27277 },
+  { id: 'fort-lauderdale-fl', name: 'Fort Lauderdale', state: 'FL', type: 'city', latitude: 26.1224, longitude: -80.1373 },
+  { id: 'st-petersburg-fl', name: 'St. Petersburg', state: 'FL', type: 'city', latitude: 27.7676, longitude: -82.6403 },
+  { id: 'hialeah-fl', name: 'Hialeah', state: 'FL', type: 'city', latitude: 25.8576, longitude: -80.2781 },
+  { id: 'port-st-lucie-fl', name: 'Port St. Lucie', state: 'FL', type: 'city', latitude: 27.2937, longitude: -80.3501 },
+  { id: 'cape-coral-fl', name: 'Cape Coral', state: 'FL', type: 'city', latitude: 26.5629, longitude: -81.9495 },
+  { id: 'pembroke-pines-fl', name: 'Pembroke Pines', state: 'FL', type: 'city', latitude: 26.007, longitude: -80.2962 },
+  { id: 'hollywood-fl', name: 'Hollywood', state: 'FL', type: 'city', latitude: 26.0112, longitude: -80.1495 },
+  { id: 'gainesville-fl', name: 'Gainesville', state: 'FL', type: 'city', latitude: 29.6516, longitude: -82.3248 },
+  { id: 'miramar-fl', name: 'Miramar', state: 'FL', type: 'city', latitude: 25.9873, longitude: -80.2322 },
+  { id: 'coral-springs-fl', name: 'Coral Springs', state: 'FL', type: 'city', latitude: 26.271, longitude: -80.2706 },
+  { id: 'clearwater-fl', name: 'Clearwater', state: 'FL', type: 'city', latitude: 27.9659, longitude: -82.8001 },
+  { id: 'brandon-fl', name: 'Brandon', state: 'FL', type: 'city', latitude: 27.9378, longitude: -82.2859 },
+  { id: 'palm-bay-fl', name: 'Palm Bay', state: 'FL', type: 'city', latitude: 28.0345, longitude: -80.5887 },
+  { id: 'west-palm-beach-fl', name: 'West Palm Beach', state: 'FL', type: 'city', latitude: 26.7153, longitude: -80.0534 },
+  { id: 'pompano-beach-fl', name: 'Pompano Beach', state: 'FL', type: 'city', latitude: 26.2379, longitude: -80.1248 },
+  { id: 'lakeland-fl', name: 'Lakeland', state: 'FL', type: 'city', latitude: 28.0395, longitude: -81.9498 },
+  { id: 'davie-fl', name: 'Davie', state: 'FL', type: 'city', latitude: 26.0765, longitude: -80.2522 },
+  { id: 'miami-gardens-fl', name: 'Miami Gardens', state: 'FL', type: 'city', latitude: 25.9421, longitude: -80.2456 },
+  { id: 'sunrise-fl', name: 'Sunrise', state: 'FL', type: 'city', latitude: 26.1669, longitude: -80.2567 },
+  { id: 'plantation-fl', name: 'Plantation', state: 'FL', type: 'city', latitude: 26.1267, longitude: -80.2331 },
+  { id: 'boca-raton-fl', name: 'Boca Raton', state: 'FL', type: 'city', latitude: 26.3683, longitude: -80.1289 },
+  { id: 'deltona-fl', name: 'Deltona', state: 'FL', type: 'city', latitude: 28.9005, longitude: -81.2637 },
+  { id: 'palm-coast-fl', name: 'Palm Coast', state: 'FL', type: 'city', latitude: 29.5845, longitude: -81.2078 },
+  { id: 'largo-fl', name: 'Largo', state: 'FL', type: 'city', latitude: 27.9095, longitude: -82.7873 },
+  { id: 'melbourne-fl', name: 'Melbourne', state: 'FL', type: 'city', latitude: 28.0836, longitude: -80.6081 },
+  
+  // Additional cities for better search coverage
+  { id: 'daytona-beach-fl', name: 'Daytona Beach', state: 'FL', type: 'city', latitude: 29.2108, longitude: -81.0228 },
+  { id: 'fort-myers-fl', name: 'Fort Myers', state: 'FL', type: 'city', latitude: 26.6406, longitude: -81.8723 },
+  { id: 'pensacola-fl', name: 'Pensacola', state: 'FL', type: 'city', latitude: 30.4213, longitude: -87.2169 },
+  { id: 'sarasota-fl', name: 'Sarasota', state: 'FL', type: 'city', latitude: 27.3364, longitude: -82.5307 },
+  { id: 'kissimmee-fl', name: 'Kissimmee', state: 'FL', type: 'city', latitude: 28.2920, longitude: -81.4076 },
+  { id: 'naples-fl', name: 'Naples', state: 'FL', type: 'city', latitude: 26.1420, longitude: -81.7948 },
+  { id: 'ocala-fl', name: 'Ocala', state: 'FL', type: 'city', latitude: 29.1872, longitude: -82.1401 },
+  { id: 'key-west-fl', name: 'Key West', state: 'FL', type: 'city', latitude: 24.5551, longitude: -81.7800 },
+  { id: 'panama-city-fl', name: 'Panama City', state: 'FL', type: 'city', latitude: 30.1588, longitude: -85.6602 },
+  { id: 'fort-pierce-fl', name: 'Fort Pierce', state: 'FL', type: 'city', latitude: 27.4467, longitude: -80.3256 },
+  
+  // State
+  { id: 'florida', name: 'Florida', state: 'FL', type: 'state', latitude: 27.7663, longitude: -81.6868 },
+]
+
+// Location search function
+export function searchLocations(query: string, limit: number = 3): Location[] {
+  if (!query.trim()) return []
+  
+  const lowercaseQuery = query.toLowerCase()
+  
+  return sampleLocations
+    .filter(location => {
+      const nameMatch = location.name.toLowerCase().includes(lowercaseQuery)
+      const fullNameMatch = `${location.name}, ${location.state}`.toLowerCase().includes(lowercaseQuery)
+      return nameMatch || fullNameMatch
+    })
+    .sort((a, b) => a.name.localeCompare(b.name)) // Sort A-Z
+    .slice(0, limit) // Limit to top 3 results
 }
