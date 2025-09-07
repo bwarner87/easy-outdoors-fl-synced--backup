@@ -128,13 +128,25 @@ export default function SearchMapView({
   // Center map on selected location when navigating to map view
   useEffect(() => {
     if (visible && selectedUserLocation) {
-      setViewState({
+      setViewState(prev => ({
+        ...prev,
         longitude: selectedUserLocation.longitude,
         latitude: selectedUserLocation.latitude,
         zoom: 12 // Good zoom level for city view
-      })
+      }))
     }
   }, [visible, selectedUserLocation])
+  
+  // Also center when map becomes loaded and we have a selected location
+  useEffect(() => {
+    if (mapLoaded && visible && selectedUserLocation && mapRef.current) {
+      mapRef.current.flyTo({
+        center: [selectedUserLocation.longitude, selectedUserLocation.latitude],
+        zoom: 12,
+        duration: 1000 // Smooth animation
+      })
+    }
+  }, [mapLoaded, visible, selectedUserLocation])
   
   // Import searchAll function for consistent filtering logic
   const searchAll = (query: string) => {
