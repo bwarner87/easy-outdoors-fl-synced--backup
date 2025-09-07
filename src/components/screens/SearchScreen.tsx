@@ -375,7 +375,7 @@ export default function SearchScreen({
         <div className="flex items-center justify-between">
           <div className="flex items-center min-w-0 flex-1">
             <span className="text-sm text-muted-foreground">Selected Location:</span>
-            <span className="text-foreground font-medium ml-1 truncate">
+            <span className="text-sm text-muted-foreground ml-1 truncate">
               {selectedUserLocation 
                 ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
                 : hasExplicitlyClearedLocation
