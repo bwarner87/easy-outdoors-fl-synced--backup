@@ -373,24 +373,26 @@ export default function SearchScreen({
                     <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
                       Places and Points of Interest ({filteredTotalResults})
                     </h3>
-                    <div className="space-y-0 border border-border rounded-lg overflow-hidden divide-y divide-border">
+                    <div className="space-y-0">
                       {/* Places first */}
-                      {filteredResults.places.map((place) => (
-                        <ResultRow
-                          key={`place-${place.id}`}
-                          item={place}
-                          type="place"
-                          onSelect={() => onPlaceSelect?.(place)}
-                        />
+                      {filteredResults.places.map((place, index) => (
+                        <div key={`place-${place.id}`} className={index % 2 === 0 ? "bg-muted/30" : "bg-background"}>
+                          <ResultRow
+                            item={place}
+                            type="place"
+                            onSelect={() => onPlaceSelect?.(place)}
+                          />
+                        </div>
                       ))}
                       {/* Then POIs */}
-                      {filteredResults.pois.map((poi) => (
-                        <ResultRow
-                          key={`poi-${poi.id}`}
-                          item={poi}
-                          type="poi"
-                          onSelect={() => onPOISelect?.(poi)}
-                        />
+                      {filteredResults.pois.map((poi, index) => (
+                        <div key={`poi-${poi.id}`} className={(filteredResults.places.length + index) % 2 === 0 ? "bg-muted/30" : "bg-background"}>
+                          <ResultRow
+                            item={poi}
+                            type="poi"
+                            onSelect={() => onPOISelect?.(poi)}
+                          />
+                        </div>
                       ))}
                     </div>
                   </div>
