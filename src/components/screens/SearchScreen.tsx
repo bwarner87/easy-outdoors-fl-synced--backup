@@ -10,8 +10,7 @@ import {
   MapTrifold,
   X
 } from '@phosphor-icons/react'
-import PlaceCard from '@/components/PlaceCard'
-import POICard from '@/components/POICard'
+import ResultRow from '@/components/ResultRow'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
@@ -369,44 +368,32 @@ export default function SearchScreen({
                     )}
                   </p>
                   
-                  {/* Places Results */}
-                  {filteredResults.places.length > 0 && (
-                    <div className="mb-4">
-                      <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                        Places ({filteredResults.places.length})
-                      </h3>
-                      <div className="space-y-3">
-                        {filteredResults.places.map((place) => (
-                          <PlaceCard 
-                            key={place.id} 
-                            place={place} 
-                            showDistance 
-                            onSelect={() => onPlaceSelect?.(place)}
-                            favoritesState={favoritesState}
-                          />
-                        ))}
-                      </div>
+                  {/* Combined Results List */}
+                  <div>
+                    <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">
+                      Places and Points of Interest ({filteredTotalResults})
+                    </h3>
+                    <div className="space-y-0 border border-border rounded-lg overflow-hidden divide-y divide-border">
+                      {/* Places first */}
+                      {filteredResults.places.map((place) => (
+                        <ResultRow
+                          key={`place-${place.id}`}
+                          item={place}
+                          type="place"
+                          onSelect={() => onPlaceSelect?.(place)}
+                        />
+                      ))}
+                      {/* Then POIs */}
+                      {filteredResults.pois.map((poi) => (
+                        <ResultRow
+                          key={`poi-${poi.id}`}
+                          item={poi}
+                          type="poi"
+                          onSelect={() => onPOISelect?.(poi)}
+                        />
+                      ))}
                     </div>
-                  )}
-
-                  {/* POIs Results */}
-                  {filteredResults.pois.length > 0 && (
-                    <div>
-                      <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">
-                        Points of Interest ({filteredResults.pois.length})
-                      </h3>
-                      <div className="space-y-3">
-                        {filteredResults.pois.map((poi) => (
-                          <POICard 
-                            key={poi.id} 
-                            poi={poi} 
-                            onSelect={() => onPOISelect?.(poi)}
-                            favoritesState={favoritesState}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  </div>
                 </>
               ) : (
                 <div className="text-center py-8">
