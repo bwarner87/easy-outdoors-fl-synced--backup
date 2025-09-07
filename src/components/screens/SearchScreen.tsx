@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { 
   MagnifyingGlass, 
   Funnel, 
-  MapPin,
+  MapTrifold,
   X
 } from '@phosphor-icons/react'
 import PlaceCard from '@/components/PlaceCard'
@@ -289,7 +289,7 @@ export default function SearchScreen({
             onClick={() => setSearchViewMode('map')}
             className="flex items-center gap-2"
           >
-            <MapPin size={16} />
+            <MapTrifold size={16} />
             Map
           </Button>
           
