@@ -435,7 +435,7 @@ export default function SearchScreen({
               title="Use current location"
               disabled={!hasLocation}
             >
-              <Crosshairs size={12} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+              <Crosshairs size={16} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
             </Button>
           </div>
         </div>
