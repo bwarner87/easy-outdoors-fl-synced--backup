@@ -10,7 +10,8 @@ import {
   X,
   NavigationArrow,
   ArrowLeft,
-  Funnel
+  Funnel,
+  City
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
@@ -32,6 +33,7 @@ interface SearchMapViewProps {
   onPOISelect?: (poi: POI) => void
   userLocation?: { latitude: number, longitude: number } | null
   deviceLocation?: { latitude: number, longitude: number } | null
+  selectedUserLocation?: { name: string, longitude: number, latitude: number } | null
   locationLoading?: boolean
   locationError?: any
   hasLocation?: boolean
@@ -79,6 +81,7 @@ export default function SearchMapView({
   onPOISelect, 
   userLocation, 
   deviceLocation,
+  selectedUserLocation,
   locationLoading = false, 
   locationError, 
   hasLocation = false,
@@ -471,6 +474,25 @@ export default function SearchMapView({
                   className="absolute inset-0 w-4 h-4 rounded-full animate-ping"
                   style={{ backgroundColor: '#0D3F5F', opacity: 0.3 }}
                 />
+              </div>
+            </Marker>
+          )}
+          
+          {/* Selected location marker - city icon when user has manually selected a location */}
+          {selectedUserLocation && (
+            <Marker
+              longitude={selectedUserLocation.longitude}
+              latitude={selectedUserLocation.latitude}
+            >
+              <div className="relative">
+                <div 
+                  className="w-6 h-6 rounded-full flex items-center justify-center shadow-lg"
+                  style={{ 
+                    backgroundColor: '#0D3F5F'
+                  }}
+                >
+                  <City size={16} className="text-white" />
+                </div>
               </div>
             </Marker>
           )}

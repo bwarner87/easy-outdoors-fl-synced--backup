@@ -510,6 +510,7 @@ export default function App() {
             onPOISelect={handlePOISelect}
             userLocation={userLocation}
             deviceLocation={deviceLocation}
+            selectedUserLocation={selectedUserLocation}
             locationLoading={locationLoading}
             locationError={locationError}
             hasLocation={hasLocation}
