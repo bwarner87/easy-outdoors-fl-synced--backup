@@ -14,7 +14,7 @@ import ResultRow from '@/components/ResultRow'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, type Place, type POI, type Taxonomy, type Designation } from '@/lib/data'
-import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
+import { countActiveFilters, hasActiveFilters, getLocationName } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 interface FavoritesState {
@@ -346,6 +346,17 @@ export default function SearchScreen({
           </div>
         )}
       </div>
+
+      {/* User Location Display - show when we have location data */}
+      {userLocation && (
+        <div className="px-3 py-2 bg-muted/50 border-b border-border">
+          <p className="text-sm text-muted-foreground flex items-center">
+            Selected Location: <span className="text-foreground font-medium ml-1 truncate">
+              {getLocationName(userLocation.latitude, userLocation.longitude)}
+            </span>
+          </p>
+        </div>
+      )}
 
       {/* Content - Only show list view content, map is handled at app level */}
       <div className="flex-1 flex flex-col overflow-hidden">
