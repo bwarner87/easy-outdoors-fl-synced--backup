@@ -124,6 +124,17 @@ export default function SearchMapView({
     }
   }, [searchResults.places, searchResults.pois, initialCenterSet])
   
+  // Center map on selected location when navigating to map view
+  useEffect(() => {
+    if (visible && selectedUserLocation) {
+      setViewState({
+        longitude: selectedUserLocation.longitude,
+        latitude: selectedUserLocation.latitude,
+        zoom: 12 // Good zoom level for city view
+      })
+    }
+  }, [visible, selectedUserLocation])
+  
   // Import searchAll function for consistent filtering logic
   const searchAll = (query: string) => {
     const places = query ? samplePlaces.filter(place => 
