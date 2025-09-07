@@ -36,6 +36,7 @@ interface SearchScreenProps {
   designationFilter?: string // Added for designation-based search
   userLocation?: { latitude: number, longitude: number } | null
   selectedUserLocation?: Location | null // For display purposes
+  hasExplicitlyClearedLocation?: boolean // Track if user explicitly cleared location
   locationLoading?: boolean
   locationError?: any
   hasLocation?: boolean
@@ -68,6 +69,7 @@ export default function SearchScreen({
   designationFilter,
   userLocation,
   selectedUserLocation,
+  hasExplicitlyClearedLocation = false,
   locationLoading = false,
   locationError,
   hasLocation = false,
@@ -368,48 +370,53 @@ export default function SearchScreen({
         )}
       </div>
 
-      {/* User Location Display - show when we have a manually selected location OR when using geolocation */}
-      {(selectedUserLocation || (userLocation && hasLocation)) && (
-        <div className="px-3 py-2 bg-muted/50 border-b border-border">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center min-w-0 flex-1">
-              <span className="text-sm text-muted-foreground">Selected Location:</span>
-              <span className="text-foreground font-medium ml-1 truncate">
-                {selectedUserLocation 
-                  ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
-                  : userLocation && getLocationName(userLocation.latitude, userLocation.longitude)
-                }
-              </span>
-            </div>
-            <div className="flex items-center gap-1 ml-2 flex-shrink-0">
-              {/* Clear selected location button - only show when there's a manually selected location */}
-              {selectedUserLocation && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClearSelectedLocation}
-                  className="h-6 w-6 p-0 hover:bg-muted"
-                  title="Clear selected location"
-                >
-                  <X size={12} className="text-muted-foreground" />
-                </Button>
-              )}
-              
-              {/* Use current location button */}
+      {/* User Location Display - always show location section to allow clearing */}
+      <div className="px-3 py-2 bg-muted/50 border-b border-border">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center min-w-0 flex-1">
+            <span className="text-sm text-muted-foreground">Selected Location:</span>
+            <span className="text-foreground font-medium ml-1 truncate">
+              {selectedUserLocation 
+                ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
+                : hasExplicitlyClearedLocation
+                  ? 'None'
+                  : (userLocation && hasLocation) 
+                    ? getLocationName(userLocation.latitude, userLocation.longitude)
+                    : 'None'
+              }
+            </span>
+          </div>
+          <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+            {/* Clear selected location button - show when there's a manually selected location OR when using geolocation */}
+            {(selectedUserLocation || (userLocation && hasLocation && !hasExplicitlyClearedLocation)) && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onUseCurrentLocation}
+                onClick={() => {
+                  // Always clear to blank state, not fallback to device location
+                  onClearSelectedLocation?.()
+                }}
                 className="h-6 w-6 p-0 hover:bg-muted"
-                title="Use current location"
-                disabled={!hasLocation}
+                title="Clear selected location"
               >
-                <Crosshairs size={12} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+                <X size={12} className="text-muted-foreground" />
               </Button>
-            </div>
+            )}
+            
+            {/* Use current location button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onUseCurrentLocation}
+              className="h-6 w-6 p-0 hover:bg-muted"
+              title="Use current location"
+              disabled={!hasLocation}
+            >
+              <Crosshairs size={12} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+            </Button>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Content - Only show list view content, map is handled at app level */}
       <div className="flex-1 flex flex-col overflow-hidden">

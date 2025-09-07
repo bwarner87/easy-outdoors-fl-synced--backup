@@ -64,6 +64,9 @@ export default function App() {
   
   // User's manually selected location (from location search)
   const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)
+  
+  // Track if user has explicitly cleared their location to show blank state
+  const [hasExplicitlyClearedLocation, setHasExplicitlyClearedLocation] = useKV<boolean>('hasExplicitlyClearedLocation', false)
 
   // Favorites helper functions
   const isPlaceFavorite = useCallback((placeId: string): boolean => {
@@ -132,6 +135,11 @@ export default function App() {
       }
     }
     
+    // If user has explicitly cleared location, return null (blank state)
+    if (hasExplicitlyClearedLocation) {
+      return null
+    }
+    
     // Otherwise use geolocation if available
     if (hasLocation) {
       return {
@@ -148,7 +156,7 @@ export default function App() {
     }
     
     return null
-  }, [selectedUserLocation, hasLocation, longitude, latitude, shouldUseFallback])
+  }, [selectedUserLocation, hasExplicitlyClearedLocation, hasLocation, longitude, latitude, shouldUseFallback])
 
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
@@ -171,17 +179,21 @@ export default function App() {
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
+    setHasExplicitlyClearedLocation(false) // Reset clear flag when selecting a location
     // Optionally clear search query since user selected a location
     // setSearchQuery('')
   }
 
   const handleClearSelectedLocation = () => {
+    // Clear manually selected location to blank state (not device location)
     setSelectedUserLocation(null)
+    setHasExplicitlyClearedLocation(true) // Mark as explicitly cleared
   }
 
   const handleUseCurrentLocation = () => {
     // Clear manually selected location to use geolocation
     setSelectedUserLocation(null)
+    setHasExplicitlyClearedLocation(false) // Not explicitly cleared, just using device location
     // Request permission if we don't have location access
     if (!hasLocation && permissionState === 'prompt') {
       requestPermission()
@@ -339,6 +351,7 @@ export default function App() {
           designationFilter={selectedDesignation ?? undefined}
           userLocation={userLocation}
           selectedUserLocation={selectedUserLocation}
+          hasExplicitlyClearedLocation={hasExplicitlyClearedLocation}
           locationLoading={locationLoading}
           locationError={locationError}
           hasLocation={hasLocation}
