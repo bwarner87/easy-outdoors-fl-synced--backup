@@ -31,6 +31,7 @@ interface SearchMapViewProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
   userLocation?: { latitude: number, longitude: number } | null
+  deviceLocation?: { latitude: number, longitude: number } | null
   locationLoading?: boolean
   locationError?: any
   hasLocation?: boolean
@@ -77,6 +78,7 @@ export default function SearchMapView({
   onPlaceSelect, 
   onPOISelect, 
   userLocation, 
+  deviceLocation,
   locationLoading = false, 
   locationError, 
   hasLocation = false,
@@ -275,16 +277,16 @@ export default function SearchMapView({
   }, [])
 
   const handleCenterOnLocation = useCallback(() => {
-    if (userLocation && onCenterOnLocation) {
+    if (deviceLocation && onCenterOnLocation) {
       setViewState(prev => ({
         ...prev,
-        longitude: userLocation.longitude,
-        latitude: userLocation.latitude,
+        longitude: deviceLocation.longitude,
+        latitude: deviceLocation.latitude,
         zoom: Math.max(prev.zoom, 12)
       }))
       onCenterOnLocation()
     }
-  }, [userLocation, onCenterOnLocation])
+  }, [deviceLocation, onCenterOnLocation])
 
   // Get active filters count
   const activeFiltersCount = countActiveFilters(searchFilters || {
@@ -451,11 +453,11 @@ export default function SearchMapView({
           >
           <NavigationControl position="bottom-right" />
           
-          {/* User location marker - only render when stable */}
-          {userLocation && !locationLoading && (
+          {/* User location marker - only render when stable - use deviceLocation for the blue dot */}
+          {deviceLocation && !locationLoading && (
             <Marker
-              longitude={userLocation.longitude}
-              latitude={userLocation.latitude}
+              longitude={deviceLocation.longitude}
+              latitude={deviceLocation.latitude}
             >
               <div className="relative">
                 <div 
@@ -572,11 +574,11 @@ export default function SearchMapView({
         <Button
           size="sm"
           onClick={handleCenterOnLocation}
-          disabled={!userLocation || locationLoading}
+          disabled={!deviceLocation || locationLoading}
           className="w-10 h-10 p-0 shadow-lg"
           style={{
-            backgroundColor: userLocation && !locationLoading ? '#0D3F5F' : undefined,
-            borderColor: userLocation && !locationLoading ? '#0D3F5F' : undefined,
+            backgroundColor: deviceLocation && !locationLoading ? '#0D3F5F' : undefined,
+            borderColor: deviceLocation && !locationLoading ? '#0D3F5F' : undefined,
             opacity: locationLoading ? 0.6 : 1
           }}
           title={
@@ -589,7 +591,7 @@ export default function SearchMapView({
           <NavigationArrow 
             size={18} 
             className={
-              userLocation && !locationLoading ? 'text-white' : ''
+              deviceLocation && !locationLoading ? 'text-white' : ''
             }
             style={{
               animation: locationLoading ? 'spin 1s linear infinite' : 'none'

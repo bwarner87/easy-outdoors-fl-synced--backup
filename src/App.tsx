@@ -159,6 +159,26 @@ export default function App() {
     return null
   }, [selectedUserLocation, hasExplicitlyClearedLocation, hasLocation, longitude, latitude, shouldUseFallback])
 
+  // Device location (for center button) - always uses actual device location, not selected location
+  const deviceLocation = useMemo(() => {
+    // Use actual geolocation if available
+    if (hasLocation) {
+      return {
+        longitude: longitude!,
+        latitude: latitude!
+      }
+    }
+    
+    if (shouldUseFallback) {
+      return {
+        longitude: -81.6557, // Jacksonville, FL fallback
+        latitude: 30.3322
+      }
+    }
+    
+    return null
+  }, [hasLocation, longitude, latitude, shouldUseFallback])
+
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
 
@@ -489,6 +509,7 @@ export default function App() {
             onPlaceSelect={handlePlaceSelect}
             onPOISelect={handlePOISelect}
             userLocation={userLocation}
+            deviceLocation={deviceLocation}
             locationLoading={locationLoading}
             locationError={locationError}
             hasLocation={hasLocation}
