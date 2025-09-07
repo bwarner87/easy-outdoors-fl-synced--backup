@@ -175,6 +175,19 @@ export default function App() {
     // setSearchQuery('')
   }
 
+  const handleClearSelectedLocation = () => {
+    setSelectedUserLocation(null)
+  }
+
+  const handleUseCurrentLocation = () => {
+    // Clear manually selected location to use geolocation
+    setSelectedUserLocation(null)
+    // Request permission if we don't have location access
+    if (!hasLocation && permissionState === 'prompt') {
+      requestPermission()
+    }
+  }
+
   const handleTaxonomySelect = (taxonomy: Taxonomy) => {
     // Clear all existing search state and filters
     setSearchQuery('')
@@ -320,6 +333,8 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect} 
           onPOISelect={handlePOISelect}
           onLocationSelect={handleLocationSelect}
+          onClearSelectedLocation={handleClearSelectedLocation}
+          onUseCurrentLocation={handleUseCurrentLocation}
           taxonomyFilter={selectedTaxonomy ?? undefined}
           designationFilter={selectedDesignation ?? undefined}
           userLocation={userLocation}

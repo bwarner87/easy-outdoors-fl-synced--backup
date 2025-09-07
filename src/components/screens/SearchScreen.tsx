@@ -8,7 +8,8 @@ import {
   MagnifyingGlass, 
   Funnel, 
   MapTrifold,
-  X
+  X,
+  Crosshairs
 } from '@phosphor-icons/react'
 import ResultRow from '@/components/ResultRow'
 import LocationRow from '@/components/LocationRow'
@@ -29,6 +30,8 @@ interface SearchScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
   onLocationSelect?: (location: Location) => void
+  onClearSelectedLocation?: () => void
+  onUseCurrentLocation?: () => void
   taxonomyFilter?: string // Added for taxonomy-based search
   designationFilter?: string // Added for designation-based search
   userLocation?: { latitude: number, longitude: number } | null
@@ -59,6 +62,8 @@ export default function SearchScreen({
   onPlaceSelect, 
   onPOISelect,
   onLocationSelect,
+  onClearSelectedLocation,
+  onUseCurrentLocation,
   taxonomyFilter, 
   designationFilter,
   userLocation,
@@ -366,14 +371,41 @@ export default function SearchScreen({
       {/* User Location Display - show when we have location data */}
       {userLocation && (
         <div className="px-3 py-2 bg-muted/50 border-b border-border">
-          <p className="text-sm text-muted-foreground flex items-center">
-            Selected Location: <span className="text-foreground font-medium ml-1 truncate">
-              {selectedUserLocation 
-                ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
-                : getLocationName(userLocation.latitude, userLocation.longitude)
-              }
-            </span>
-          </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center min-w-0 flex-1">
+              <span className="text-sm text-muted-foreground">Selected Location:</span>
+              <span className="text-foreground font-medium ml-1 truncate">
+                {selectedUserLocation 
+                  ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
+                  : getLocationName(userLocation.latitude, userLocation.longitude)
+                }
+              </span>
+            </div>
+            <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+              {/* Clear selected location button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClearSelectedLocation}
+                className="h-6 w-6 p-0 hover:bg-muted"
+                title="Clear selected location"
+              >
+                <X size={12} className="text-muted-foreground" />
+              </Button>
+              
+              {/* Use current location button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onUseCurrentLocation}
+                className="h-6 w-6 p-0 hover:bg-muted"
+                title="Use current location"
+                disabled={!hasLocation}
+              >
+                <Crosshairs size={12} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 
