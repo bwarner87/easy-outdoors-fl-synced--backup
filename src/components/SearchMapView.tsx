@@ -11,7 +11,8 @@ import {
   NavigationArrow,
   ArrowLeft,
   Funnel,
-  City
+  City,
+  ListDashes
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
@@ -670,7 +671,7 @@ export default function SearchMapView({
             className="w-10 h-10 p-0 shadow-lg bg-background text-foreground hover:bg-muted"
             title="Back to list view"
           >
-            <ArrowLeft size={18} />
+            <ListDashes size={18} />
           </Button>
         </div>
       )}
