@@ -165,6 +165,22 @@ export default function SearchScreen({
     }
   }, [searchQuery, taxonomyFilter, designationFilter, setSearchResults])
 
+  // Show all results when a location is selected but no other search criteria
+  useEffect(() => {
+    if (selectedUserLocation && 
+        !hasExplicitlyClearedLocation &&
+        !searchQuery.trim() && 
+        !taxonomyFilter && 
+        !designationFilter &&
+        !hasActiveFilters(searchFilters) &&
+        searchResults.places.length === 0 && 
+        searchResults.pois.length === 0) {
+      console.log('Loading all results for selected location:', selectedUserLocation.name)
+      const results = searchAll('')
+      setSearchResults(results)
+    }
+  }, [selectedUserLocation, hasExplicitlyClearedLocation, searchQuery, taxonomyFilter, designationFilter, searchFilters, searchResults, setSearchResults])
+
   // Check for stale taxonomy/designation states and clear them if they don't match the filters
   useEffect(() => {
     if (!taxonomyFilter && activeTaxonomy) {
@@ -422,8 +438,8 @@ export default function SearchScreen({
       <div className="flex-1 flex flex-col overflow-hidden">
         {searchViewMode === 'list' && (
           <div className="flex-1 overflow-auto">
-            {/* Show results if we have search query, filters, or taxonomy/designation filters */}
-            {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters)) ? (
+            {/* Show results if we have search query, filters, taxonomy/designation filters, or a selected location */}
+            {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters) || (selectedUserLocation && !hasExplicitlyClearedLocation)) ? (
               <div className="p-3">
               {filteredTotalResults > 0 || locationResults.length > 0 ? (
                 <>
@@ -450,7 +466,11 @@ export default function SearchScreen({
                           <div key={location.id} className={index % 2 === 0 ? "bg-muted/30" : "bg-background"}>
                             <LocationRow
                               location={location}
-                              onSelect={() => onLocationSelect?.(location)}
+                              onSelect={() => {
+                                // Clear search query when location is selected
+                                setSearchQuery('')
+                                onLocationSelect?.(location)
+                              }}
                             />
                           </div>
                         ))}

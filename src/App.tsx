@@ -18,6 +18,7 @@ import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersS
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById } from '@/lib/data'
+import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
@@ -188,6 +189,11 @@ export default function App() {
     // Clear manually selected location to blank state (not device location)
     setSelectedUserLocation(null)
     setHasExplicitlyClearedLocation(true) // Mark as explicitly cleared
+    
+    // Clear search results when location is cleared (unless there's other search criteria)
+    if (!searchQuery.trim() && !selectedTaxonomy && !selectedDesignation && !hasActiveFilters(searchFilters)) {
+      setSearchResults({ places: [], pois: [] })
+    }
   }
 
   const handleUseCurrentLocation = () => {
