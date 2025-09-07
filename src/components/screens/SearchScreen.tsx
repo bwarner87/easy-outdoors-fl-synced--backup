@@ -368,8 +368,8 @@ export default function SearchScreen({
         )}
       </div>
 
-      {/* User Location Display - show when we have location data */}
-      {userLocation && (
+      {/* User Location Display - show when we have a manually selected location OR when using geolocation */}
+      {(selectedUserLocation || (userLocation && hasLocation)) && (
         <div className="px-3 py-2 bg-muted/50 border-b border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center min-w-0 flex-1">
@@ -377,21 +377,23 @@ export default function SearchScreen({
               <span className="text-foreground font-medium ml-1 truncate">
                 {selectedUserLocation 
                   ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
-                  : getLocationName(userLocation.latitude, userLocation.longitude)
+                  : userLocation && getLocationName(userLocation.latitude, userLocation.longitude)
                 }
               </span>
             </div>
             <div className="flex items-center gap-1 ml-2 flex-shrink-0">
-              {/* Clear selected location button */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onClearSelectedLocation}
-                className="h-6 w-6 p-0 hover:bg-muted"
-                title="Clear selected location"
-              >
-                <X size={12} className="text-muted-foreground" />
-              </Button>
+              {/* Clear selected location button - only show when there's a manually selected location */}
+              {selectedUserLocation && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onClearSelectedLocation}
+                  className="h-6 w-6 p-0 hover:bg-muted"
+                  title="Clear selected location"
+                >
+                  <X size={12} className="text-muted-foreground" />
+                </Button>
+              )}
               
               {/* Use current location button */}
               <Button
