@@ -165,21 +165,28 @@ export default function SearchScreen({
     }
   }, [searchQuery, taxonomyFilter, designationFilter, setSearchResults])
 
-  // Show all results when a location is selected but no other search criteria
+  // Show all results when a location is available (either selected or current) but no other search criteria
   useEffect(() => {
-    if (selectedUserLocation && 
-        !hasExplicitlyClearedLocation &&
+    const hasLocationAvailable = (selectedUserLocation && !hasExplicitlyClearedLocation) || 
+                                 (userLocation && hasLocation && !hasExplicitlyClearedLocation)
+    
+    if (hasLocationAvailable && 
         !searchQuery.trim() && 
         !taxonomyFilter && 
         !designationFilter &&
         !hasActiveFilters(searchFilters) &&
         searchResults.places.length === 0 && 
         searchResults.pois.length === 0) {
-      console.log('Loading all results for selected location:', selectedUserLocation.name)
+      const locationName = selectedUserLocation 
+        ? selectedUserLocation.name 
+        : (userLocation && hasLocation) 
+          ? getLocationName(userLocation.latitude, userLocation.longitude)
+          : 'current location'
+      console.log('Loading all results for location:', locationName)
       const results = searchAll('')
       setSearchResults(results)
     }
-  }, [selectedUserLocation, hasExplicitlyClearedLocation, searchQuery, taxonomyFilter, designationFilter, searchFilters, searchResults, setSearchResults])
+  }, [selectedUserLocation, userLocation, hasLocation, hasExplicitlyClearedLocation, searchQuery, taxonomyFilter, designationFilter, searchFilters, searchResults, setSearchResults])
 
   // Check for stale taxonomy/designation states and clear them if they don't match the filters
   useEffect(() => {
@@ -438,8 +445,10 @@ export default function SearchScreen({
       <div className="flex-1 flex flex-col overflow-hidden">
         {searchViewMode === 'list' && (
           <div className="flex-1 overflow-auto">
-            {/* Show results if we have search query, filters, taxonomy/designation filters, or a selected location */}
-            {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters) || (selectedUserLocation && !hasExplicitlyClearedLocation)) ? (
+            {/* Show results if we have search query, filters, taxonomy/designation filters, or any location available */}
+            {(searchQuery || activeTaxonomy || activeDesignation || hasActiveFilters(searchFilters) || 
+              (selectedUserLocation && !hasExplicitlyClearedLocation) ||
+              (userLocation && hasLocation && !hasExplicitlyClearedLocation)) ? (
               <div className="p-3">
               {filteredTotalResults > 0 || locationResults.length > 0 ? (
                 <>
