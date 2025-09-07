@@ -258,7 +258,7 @@ export default function SearchScreen({
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" 
             />
             <Input
-              placeholder="Search locations, places, points of interest..."
+              placeholder="search locations, places, points of interest..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               className="pl-10 pr-10 h-9"
