@@ -17,7 +17,7 @@ import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { useGeolocation } from '@/hooks/useGeolocation'
-import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById } from '@/lib/data'
+import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById, searchAll } from '@/lib/data'
 import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
@@ -220,6 +220,18 @@ export default function App() {
     // Clear manually selected location to use geolocation
     setSelectedUserLocation(null)
     setHasExplicitlyClearedLocation(false) // Not explicitly cleared, just using device location
+    
+    // Clear search query when using current location
+    setSearchQuery('')
+    
+    // Clear taxonomy and designation filters to show all results for current location
+    setSelectedTaxonomy(null)
+    setSelectedDesignation(null)
+    
+    // Load all results for the current location
+    const results = searchAll('')
+    setSearchResults(results)
+    
     // Request permission if we don't have location access
     if (!hasLocation && permissionState === 'prompt') {
       requestPermission()
