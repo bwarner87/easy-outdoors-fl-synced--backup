@@ -93,6 +93,3 @@ export function useKV<T>(
 
   return [isLoaded ? value : defaultValue, setValueWrapper, deleteValue]
 }
-
-// Alias for backward compatibility with @github/spark/hooks
-export { useKV as useKV }

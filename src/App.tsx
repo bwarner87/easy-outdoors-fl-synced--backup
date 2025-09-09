@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { useKV } from '@/hooks/useKVHook'
+import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { 
   Compass, 
@@ -23,12 +23,12 @@ import { type Place, type POI, type Taxonomy, type Designation, type Location, g
 import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home', 'App')
-  const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null, 'App')
-  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null, 'App')
-  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null, 'App')
-  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null, 'App')
-  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null, 'App')
+  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
+  const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
+  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
+  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
+  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
+  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
   const [user, setUser] = useKV<{
     name: string
     email: string
@@ -39,7 +39,7 @@ export default function App() {
     email: 'explorer@example.com',
     avatar: null,
     joinDate: '2024-01-01'
-  }, 'App')
+  })
 
   // Listen for KV analytics navigation event
   useEffect(() => {
@@ -52,14 +52,14 @@ export default function App() {
   }, [setCurrentScreen])
 
   // Centralized favorites state management
-  const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [], 'App')
-  const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [], 'App')
+  const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [])
+  const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [])
 
   // Search-related state at app level for persistence
-  const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] }, 'App')
-  const [searchQuery, setSearchQuery] = useKV('searchQuery', '', 'App')
-  const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list', 'App')
-  const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both', 'App')
+  const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] })
+  const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
+  const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list')
+  const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both')
   const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
     activities: [],
     amenities: [],
@@ -73,13 +73,13 @@ export default function App() {
       familyFriendly: false,
       favorites: false
     }
-  }, 'App')
+  })
   
   // User's manually selected location (from location search)
-  const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null, 'App')
+  const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)
   
   // Track if user has explicitly cleared their location to show blank state
-  const [hasExplicitlyClearedLocation, setHasExplicitlyClearedLocation] = useKV<boolean>('hasExplicitlyClearedLocation', false, 'App')
+  const [hasExplicitlyClearedLocation, setHasExplicitlyClearedLocation] = useKV<boolean>('hasExplicitlyClearedLocation', false)
 
   // Favorites helper functions
   const isPlaceFavorite = useCallback((placeId: string): boolean => {
