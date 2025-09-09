@@ -14,9 +14,8 @@ import {
   AlertTriangle,
   TreeEvergreen
 } from '@phosphor-icons/react'
-import { type Place, type POI, getDesignationNames } from '@/lib/data'
+import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
-import POICard from '@/components/POICard'
 import FavoriteButton from '@/components/FavoriteButton'
 
 interface FavoritesState {
@@ -52,6 +51,19 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, favorite
       // Fallback for browsers without Web Share API
       navigator.clipboard.writeText(window.location.href)
     }
+  }
+
+  const formatRating = (rating?: number) => {
+    if (!rating) return 'No rating'
+    return rating.toFixed(1)
+  }
+
+  const getPOITypeDisplay = (poi: POI) => {
+    if (poi.taxonomies && poi.taxonomies.length > 0) {
+      const taxonomy = getTaxonomyById(poi.taxonomies[0])
+      return taxonomy ? taxonomy.name : poi.taxonomies[0].replace('_', ' ')
+    }
+    return 'POI'
   }
 
   return (
@@ -169,16 +181,68 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, favorite
               Points of Interest ({place.pois.length})
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 space-y-3">
-            {place.pois.map((poi) => (
-              <POICard 
-                key={poi.id} 
-                poi={poi} 
-                onSelect={onPOISelect}
-                className="border-none shadow-none bg-muted/50"
-                favoritesState={favoritesState}
-              />
-            ))}
+          <CardContent className="pt-0 p-0">
+            <div className="space-y-0">
+              {place.pois.map((poi, index) => (
+                <div key={poi.id} className={`${index % 2 === 0 ? "bg-muted/30" : "bg-background"} ${index === 0 ? 'rounded-t-lg' : ''} ${index === place.pois!.length - 1 ? 'rounded-b-lg' : ''}`}>
+                  <div className="border-b border-border last:border-b-0">
+                    <Button
+                      variant="ghost"
+                      className="w-full h-auto py-3 px-4 justify-start hover:bg-muted/30 rounded-none"
+                      onClick={() => onPOISelect?.(poi)}
+                    >
+                      <div className="flex items-start gap-3 w-full">
+                        {/* Icon */}
+                        <div className="flex-shrink-0 mt-0.5">
+                          <MapPin size={20} className="text-lime-500" />
+                        </div>
+
+                        {/* Content - 2 lines */}
+                        <div className="flex-1 min-w-0 text-left space-y-1">
+                          {/* First line: Name and Rating */}
+                          <div className="flex items-center gap-2">
+                            <div className="font-bold text-sm truncate flex-1">
+                              {poi.name}
+                            </div>
+                            <div className="flex-shrink-0 flex items-center gap-1 text-xs">
+                              <Star 
+                                size={14} 
+                                weight="fill" 
+                                className="text-yellow-400"
+                              />
+                              <span className="text-muted-foreground">
+                                {formatRating(poi.rating)}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Second line: POI Type */}
+                          <div className="text-xs text-muted-foreground">
+                            <span className="truncate">
+                              {getPOITypeDisplay(poi)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Favorite Button */}
+                        <div className="flex-shrink-0 mt-0.5">
+                          <FavoriteButton 
+                            type="poi"
+                            id={poi.id}
+                            size={16}
+                            className="h-8 w-8"
+                            favoritesState={favoritesState}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}
