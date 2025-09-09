@@ -408,6 +408,34 @@ export default function ProfileScreen() {
               </Button>
             </CardContent>
           </Card>
+
+          {/* KV Analytics - Developer Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Settings size={16} />
+                Developer Tools
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">
+                Monitor KV operations and performance metrics
+              </p>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  // Use the navigation system to show KV analytics
+                  const app = document.querySelector('[data-app-navigation]')
+                  if (app) {
+                    app.dispatchEvent(new CustomEvent('navigate-to-kv-analytics'))
+                  }
+                }}
+              >
+                <Settings size={16} className="mr-2" />
+                View KV Analytics
+              </Button>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { useKV } from '@github/spark/hooks'
+import { useKV } from '@/hooks/useKVHook'
 import { Button } from '@/components/ui/button'
 import { 
   Compass, 
@@ -15,18 +15,20 @@ import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
+import KVAnalyticsScreen from '@/components/screens/KVAnalyticsScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
+import KVMonitorWidget from '@/components/KVMonitorWidget'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById, searchAll } from '@/lib/data'
 import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
-  const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
-  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
-  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
-  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
-  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
+  const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home', 'App')
+  const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null, 'App')
+  const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null, 'App')
+  const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null, 'App')
+  const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null, 'App')
+  const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null, 'App')
   const [user, setUser] = useKV<{
     name: string
     email: string
@@ -37,17 +39,27 @@ export default function App() {
     email: 'explorer@example.com',
     avatar: null,
     joinDate: '2024-01-01'
-  })
+  }, 'App')
+
+  // Listen for KV analytics navigation event
+  useEffect(() => {
+    const handleKVAnalyticsNavigation = () => {
+      setCurrentScreen('kv-analytics')
+    }
+
+    document.addEventListener('navigate-to-kv-analytics', handleKVAnalyticsNavigation)
+    return () => document.removeEventListener('navigate-to-kv-analytics', handleKVAnalyticsNavigation)
+  }, [setCurrentScreen])
 
   // Centralized favorites state management
-  const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [])
-  const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [])
+  const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [], 'App')
+  const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [], 'App')
 
   // Search-related state at app level for persistence
-  const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] })
-  const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
-  const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list')
-  const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both')
+  const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] }, 'App')
+  const [searchQuery, setSearchQuery] = useKV('searchQuery', '', 'App')
+  const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list', 'App')
+  const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both', 'App')
   const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
     activities: [],
     amenities: [],
@@ -61,13 +73,13 @@ export default function App() {
       familyFriendly: false,
       favorites: false
     }
-  })
+  }, 'App')
   
   // User's manually selected location (from location search)
-  const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)
+  const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null, 'App')
   
   // Track if user has explicitly cleared their location to show blank state
-  const [hasExplicitlyClearedLocation, setHasExplicitlyClearedLocation] = useKV<boolean>('hasExplicitlyClearedLocation', false)
+  const [hasExplicitlyClearedLocation, setHasExplicitlyClearedLocation] = useKV<boolean>('hasExplicitlyClearedLocation', false, 'App')
 
   // Favorites helper functions
   const isPlaceFavorite = useCallback((placeId: string): boolean => {
@@ -430,6 +442,8 @@ export default function App() {
         return <AccomplishmentsScreen />
       case 'profile':
         return <ProfileScreen />
+      case 'kv-analytics':
+        return <KVAnalyticsScreen onBack={() => setCurrentScreen('profile')} />
       case 'filters':
         return <FiltersScreen 
           onBack={() => setCurrentScreen('search')}
@@ -490,13 +504,14 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-background flex flex-col overflow-hidden" data-app-navigation>
       {/* Header */}
       <header className="bg-primary text-primary-foreground p-1.5 shadow-lg flex-shrink-0 z-40">
         <div className="flex items-center justify-between max-w-md mx-auto">
           <div className="flex items-center gap-2">
             <Compass size={18} weight="bold" />
             <h1 className="text-base font-bold">Easy Outdoors FL</h1>
+            <KVMonitorWidget className="ml-2" />
           </div>
           <Button
             variant="ghost"
@@ -541,8 +556,8 @@ export default function App() {
         </div>
       </main>
 
-      {/* Bottom Navigation - Hide on filters screen */}
-      {currentScreen !== 'filters' && (
+      {/* Bottom Navigation - Hide on filters screen and KV analytics */}
+      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && (
         <div className="flex-shrink-0">
           <Navigation currentScreen={currentScreen ?? 'home'} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
         </div>
