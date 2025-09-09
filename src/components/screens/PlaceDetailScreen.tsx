@@ -119,6 +119,29 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, favorite
         </div>
       </Card>
 
+      {/* Action Buttons */}
+      <Card>
+        <CardContent className="p-4 space-y-3">
+          <Button 
+            className="w-full"
+            onClick={handleGetDirections}
+          >
+            <DirectionsIcon size={18} className="mr-2" />
+            Get Directions
+          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline">
+              <MapPin size={16} className="mr-2" />
+              View on Map
+            </Button>
+            <Button variant="outline">
+              <Camera size={16} className="mr-2" />
+              Add Photo
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Description */}
       <Card>
         <CardContent className="p-4">
@@ -278,29 +301,6 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, favorite
                 <span>{regulation}</span>
               </div>
             ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Action Buttons */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <Button 
-            className="w-full"
-            onClick={handleGetDirections}
-          >
-            <DirectionsIcon size={18} className="mr-2" />
-            Get Directions
-          </Button>
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline">
-              <MapPin size={16} className="mr-2" />
-              View on Map
-            </Button>
-            <Button variant="outline">
-              <Camera size={16} className="mr-2" />
-              Add Photo
-            </Button>
           </div>
         </CardContent>
       </Card>
