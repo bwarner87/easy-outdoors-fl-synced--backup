@@ -13,7 +13,9 @@ import {
   ArrowRight,
   MagnifyingGlass,
   Dice,
-  Mountains
+  Mountains,
+  Park,
+  PersonSimpleHike
 } from '@phosphor-icons/react'
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
 import DesignationAvatarCard from '@/components/DesignationAvatarCard'
@@ -187,12 +189,21 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             <div className="mt-auto">
               <div className="bg-background rounded p-2 space-y-1">
                 {/* Counts */}
-                <div className="flex gap-2 text-xs text-muted-foreground">
-                  <span>POIs {poiCount}</span>
+                <div className="flex gap-2 text-xs text-muted-foreground items-center">
+                  <div className="flex items-center gap-1">
+                    <MapPin size={12} />
+                    <span>{poiCount}</span>
+                  </div>
                   <span>|</span>
-                  <span>Designations {taxonomyCount}</span>
+                  <div className="flex items-center gap-1">
+                    <Park size={12} />
+                    <span>{taxonomyCount}</span>
+                  </div>
                   <span>|</span>
-                  <span>Activities {activityCount}</span>
+                  <div className="flex items-center gap-1">
+                    <PersonSimpleHike size={12} />
+                    <span>{activityCount}</span>
+                  </div>
                 </div>
                 
                 {/* Rating - Right aligned below counts */}
