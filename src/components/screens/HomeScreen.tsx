@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { 
   MapPin, 
   Sun, 
@@ -192,27 +193,55 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                 <div className="flex items-center justify-between">
                   {/* Counts */}
                   <div className="flex gap-2 text-sm text-muted-foreground items-center">
-                    <div className="flex items-center gap-1">
-                      <MapPin size={14} />
-                      <span>{poiCount}</span>
-                    </div>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="flex items-center gap-1 cursor-help">
+                          <MapPin size={14} />
+                          <span>{poiCount}</span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Points of Interest</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <span>|</span>
-                    <div className="flex items-center gap-1">
-                      <Park size={14} />
-                      <span>{taxonomyCount}</span>
-                    </div>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="flex items-center gap-1 cursor-help">
+                          <Park size={14} />
+                          <span>{taxonomyCount}</span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Feature Types</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <span>|</span>
-                    <div className="flex items-center gap-1">
-                      <PersonSimpleHike size={14} />
-                      <span>{activityCount}</span>
-                    </div>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="flex items-center gap-1 cursor-help">
+                          <PersonSimpleHike size={14} />
+                          <span>{activityCount}</span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Activities Available</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </div>
                   
                   {/* Rating - Right aligned */}
-                  <div className="flex items-center gap-1">
-                    <Star size={14} className="fill-current text-yellow-500" />
-                    <span className="text-sm font-medium">{place.rating}</span>
-                  </div>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="flex items-center gap-1 cursor-help">
+                        <Star size={14} className="fill-current text-yellow-500" />
+                        <span className="text-sm font-medium">{place.rating}</span>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Average Rating</p>
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
             </div>
