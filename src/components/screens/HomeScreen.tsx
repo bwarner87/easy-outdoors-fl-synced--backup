@@ -213,7 +213,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                         </div>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>Feature Types</p>
+                        <p>Designations</p>
                       </TooltipContent>
                     </Tooltip>
                     <span>|</span>
@@ -225,7 +225,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                         </div>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>Activities Available</p>
+                        <p>Activities</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>
@@ -239,7 +239,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                       </div>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Average Rating</p>
+                      <p>Rating</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>
