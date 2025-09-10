@@ -187,30 +187,31 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
             {/* Bottom Section */}
             <div className="mt-auto">
-              <div className="bg-background rounded p-2 space-y-1">
-                {/* Counts */}
-                <div className="flex gap-2 text-xs text-muted-foreground items-center">
-                  <div className="flex items-center gap-1">
-                    <MapPin size={12} />
-                    <span>{poiCount}</span>
+              <div className="bg-background rounded p-2">
+                {/* Single row with counts and rating */}
+                <div className="flex items-center justify-between">
+                  {/* Counts */}
+                  <div className="flex gap-2 text-sm text-muted-foreground items-center">
+                    <div className="flex items-center gap-1">
+                      <MapPin size={14} />
+                      <span>{poiCount}</span>
+                    </div>
+                    <span>|</span>
+                    <div className="flex items-center gap-1">
+                      <Park size={14} />
+                      <span>{taxonomyCount}</span>
+                    </div>
+                    <span>|</span>
+                    <div className="flex items-center gap-1">
+                      <PersonSimpleHike size={14} />
+                      <span>{activityCount}</span>
+                    </div>
                   </div>
-                  <span>|</span>
+                  
+                  {/* Rating - Right aligned */}
                   <div className="flex items-center gap-1">
-                    <Park size={12} />
-                    <span>{taxonomyCount}</span>
-                  </div>
-                  <span>|</span>
-                  <div className="flex items-center gap-1">
-                    <PersonSimpleHike size={12} />
-                    <span>{activityCount}</span>
-                  </div>
-                </div>
-                
-                {/* Rating - Right aligned below counts */}
-                <div className="flex justify-end">
-                  <div className="flex items-center gap-1">
-                    <Star size={12} className="fill-current text-yellow-500" />
-                    <span className="text-xs font-medium">{place.rating}</span>
+                    <Star size={14} className="fill-current text-yellow-500" />
+                    <span className="text-sm font-medium">{place.rating}</span>
                   </div>
                 </div>
               </div>
