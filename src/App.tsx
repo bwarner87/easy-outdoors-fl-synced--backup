@@ -191,36 +191,35 @@ export default function App() {
     return null
   }, [hasLocation, longitude, latitude, shouldUseFallback])
 
-  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
+  // Use persistent storage for tracking if user has been prompted for location
+  const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useKV('hasSeenWelcomePrompt', false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
   const [showLocationConfirmation, setShowLocationConfirmation] = useState(false)
 
-  // Initialize hasSeenWelcomePrompt from sessionStorage after component mounts
-  useEffect(() => {
-    setHasSeenWelcomePrompt(sessionStorage.getItem('has-seen-welcome-location-prompt') === 'true')
-  }, [])
-
   // Show welcome location prompt immediately on app start for new users
+  // Only show if user hasn't been prompted before AND doesn't already have location permission
   useEffect(() => {
-    if (shouldShowPrompt && !hasSeenWelcomePrompt && !hasLocation) {
-      // Only show if we don't already have location data
+    if (shouldShowPrompt && !hasSeenWelcomePrompt && !hasLocation && permissionState === 'prompt') {
+      // Only show if we don't already have location data and permission hasn't been granted before
       setShowWelcomeLocationPrompt(true)
       setHasSeenWelcomePrompt(true)
-      // Store in session storage so it persists only for this session
-      sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     }
-  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation])
+  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, setHasSeenWelcomePrompt])
 
-  // Track permission state changes to show confirmation only when granted for the first time
+  // Track if user has already been shown the location confirmation to avoid repeating it
+  const [hasSeenLocationConfirmation, setHasSeenLocationConfirmation] = useKV('hasSeenLocationConfirmation', false)
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
   
   useEffect(() => {
     // Show confirmation only when permission state changes from prompt/denied/unsupported to granted
+    // AND user hasn't already seen the confirmation before
     if (permissionState === 'granted' && 
         previousPermissionState && 
         previousPermissionState !== 'granted' &&
-        hasLocation) {
+        hasLocation &&
+        !hasSeenLocationConfirmation) {
       setShowLocationConfirmation(true)
+      setHasSeenLocationConfirmation(true) // Mark as seen to prevent future showings
       // Auto-close after 3 seconds
       const timer = setTimeout(() => {
         setShowLocationConfirmation(false)
@@ -228,7 +227,7 @@ export default function App() {
       return () => clearTimeout(timer)
     }
     setPreviousPermissionState(permissionState)
-  }, [permissionState, previousPermissionState, hasLocation])
+  }, [permissionState, previousPermissionState, hasLocation, hasSeenLocationConfirmation, setHasSeenLocationConfirmation])
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
