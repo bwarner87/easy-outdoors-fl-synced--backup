@@ -198,31 +198,53 @@ export default function App() {
 
   // Show welcome location prompt immediately on app start for new users
   // Only show if user hasn't been prompted before AND doesn't already have location permission
+  // AND this is truly a new session without cached location data
   useEffect(() => {
-    if (shouldShowPrompt && !hasSeenWelcomePrompt && !hasLocation && permissionState === 'prompt') {
-      // Only show if we don't already have location data and permission hasn't been granted before
+    // Only show welcome prompt if:
+    // 1. We should show prompt (from geolocation hook)
+    // 2. User hasn't seen welcome prompt before
+    // 3. We don't have location data
+    // 4. Permission state is 'prompt' (not granted/denied from previous session)
+    // 5. We don't have a valid cached location from previous session
+    const hasValidCachedData = userLocation !== null
+    
+    if (shouldShowPrompt && 
+        !hasSeenWelcomePrompt && 
+        !hasLocation && 
+        permissionState === 'prompt' &&
+        !hasValidCachedData) {
       setShowWelcomeLocationPrompt(true)
       setHasSeenWelcomePrompt(true)
     }
-  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, setHasSeenWelcomePrompt])
+  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, userLocation, setHasSeenWelcomePrompt])
 
   // Track if user has already been shown the location confirmation to avoid repeating it
-  const [hasSeenLocationConfirmation, setHasSeenLocationConfirmation] = useKV('hasSeenLocationConfirmation', false)
+  // Only track this in session storage, not persistent storage - we only want to show it once per permission grant
+  const [hasSeenLocationConfirmation, setHasSeenLocationConfirmation] = useState(false)
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
+  const [isInitialLoad, setIsInitialLoad] = useState(true)
+  
+  // Mark initial load as complete after first render
+  useEffect(() => {
+    const timer = setTimeout(() => setIsInitialLoad(false), 100)
+    return () => clearTimeout(timer)
+  }, [])
   
   useEffect(() => {
     // Only show confirmation if:
-    // 1. Permission state changes from non-granted to granted
-    // 2. User has location data
-    // 3. User hasn't seen confirmation before in this session or ever
-    // 4. This is a real permission change, not initialization
-    if (permissionState === 'granted' && 
+    // 1. This is NOT the initial app load (avoid showing on startup)
+    // 2. Permission state changes from non-granted to granted
+    // 3. User has location data
+    // 4. User hasn't seen confirmation in this session
+    // 5. This is a real permission change, not initialization
+    if (!isInitialLoad &&
+        permissionState === 'granted' && 
         previousPermissionState !== null && // Ensure this isn't the first state update
         previousPermissionState !== 'granted' &&
         hasLocation &&
         !hasSeenLocationConfirmation) {
       setShowLocationConfirmation(true)
-      setHasSeenLocationConfirmation(true) // Mark as seen to prevent future showings
+      setHasSeenLocationConfirmation(true) // Mark as seen to prevent future showings in this session
       // Auto-close after 3 seconds
       const timer = setTimeout(() => {
         setShowLocationConfirmation(false)
@@ -234,7 +256,7 @@ export default function App() {
     if (previousPermissionState !== null || permissionState !== 'prompt') {
       setPreviousPermissionState(permissionState)
     }
-  }, [permissionState, previousPermissionState, hasLocation, hasSeenLocationConfirmation, setHasSeenLocationConfirmation])
+  }, [isInitialLoad, permissionState, previousPermissionState, hasLocation, hasSeenLocationConfirmation])
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
