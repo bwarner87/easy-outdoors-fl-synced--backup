@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { 
   Compass, 
   User
@@ -18,7 +19,9 @@ import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersS
 import KVAnalyticsScreen from '@/components/screens/KVAnalyticsScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import KVMonitorWidget from '@/components/KVMonitorWidget'
+import MapAppSelectionModal from '@/components/MapAppSelectionModal'
 import { useGeolocation } from '@/hooks/useGeolocation'
+import { useMapDirections } from '@/hooks/useMapDirections'
 import { type Place, type POI, type Taxonomy, type Designation, type Location, getPlaceById, searchAll } from '@/lib/data'
 import { hasActiveFilters } from '@/lib/utils'
 
@@ -223,6 +226,15 @@ export default function App() {
   const [hasSeenLocationConfirmation, setHasSeenLocationConfirmation] = useState(false)
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
   const [isInitialLoad, setIsInitialLoad] = useState(true)
+
+  // Map directions functionality
+  const {
+    handleGetDirections,
+    showMapAppSelection,
+    pendingDestination,
+    handleMapAppSelection,
+    handleCloseMapAppSelection
+  } = useMapDirections()
   
   // Mark initial load as complete after first render
   useEffect(() => {
@@ -504,6 +516,7 @@ export default function App() {
             place={selectedPlace} 
             onBack={handleBackFromPlace} 
             onPOISelect={handlePOISelect}
+            onGetDirections={handleGetDirections}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 
@@ -523,6 +536,7 @@ export default function App() {
             poi={selectedPOI} 
             onBack={handleBackFromPOI}
             onPlaceSelect={handlePlaceSelectFromPOI}
+            onGetDirections={handleGetDirections}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 
@@ -552,7 +566,8 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden" data-app-navigation>
+    <TooltipProvider>
+      <div className="h-screen bg-background flex flex-col overflow-hidden" data-app-navigation>
       {/* Header */}
       <header className="bg-primary text-primary-foreground p-1.5 shadow-lg flex-shrink-0 z-40">
         <div className="flex items-center justify-between max-w-md mx-auto">
@@ -631,6 +646,15 @@ export default function App() {
         permissionState="granted"
         error={null}
       />
-    </div>
+
+      {/* Map App Selection Modal */}
+      <MapAppSelectionModal
+        isOpen={showMapAppSelection}
+        onClose={handleCloseMapAppSelection}
+        onSelectApp={handleMapAppSelection}
+        destinationName={pendingDestination?.name || ''}
+      />
+      </div>
+    </TooltipProvider>
   )
 }

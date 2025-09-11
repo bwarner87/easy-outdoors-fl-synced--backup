@@ -1,0 +1,61 @@
+import { useState, useCallback } from 'react'
+import { useKV } from '@github/spark/hooks'
+import { type Place, type POI } from '@/lib/data'
+import { openDirections, getDirectionsTarget, type MapApp } from '@/lib/mapDirections'
+
+export function useMapDirections() {
+  const [userSettings, setUserSettings] = useKV('userSettings', {
+    defaultMapsApp: 'None'
+  })
+  
+  const [showMapAppSelection, setShowMapAppSelection] = useState(false)
+  const [pendingDestination, setPendingDestination] = useState<{
+    item: Place | POI
+    name: string
+  } | null>(null)
+
+  const handleGetDirections = useCallback((item: Place | POI) => {
+    const target = getDirectionsTarget(item)
+    
+    // If user has a preferred app set (not "None"), use it directly
+    if (userSettings.defaultMapsApp !== 'None') {
+      openDirections(target, userSettings.defaultMapsApp as MapApp)
+      return
+    }
+    
+    // Otherwise, show the app selection modal
+    setPendingDestination({ item, name: item.name })
+    setShowMapAppSelection(true)
+  }, [userSettings.defaultMapsApp])
+
+  const handleMapAppSelection = useCallback((app: MapApp, rememberChoice: boolean) => {
+    if (!pendingDestination) return
+    
+    // If user wants to remember their choice, update their settings
+    if (rememberChoice) {
+      setUserSettings(prev => ({ ...prev, defaultMapsApp: app }))
+    }
+    
+    // Open directions with the selected app
+    const target = getDirectionsTarget(pendingDestination.item)
+    openDirections(target, app)
+    
+    // Clean up
+    setPendingDestination(null)
+    setShowMapAppSelection(false)
+  }, [pendingDestination, setUserSettings])
+
+  const handleCloseMapAppSelection = useCallback(() => {
+    setPendingDestination(null)
+    setShowMapAppSelection(false)
+  }, [])
+
+  return {
+    handleGetDirections,
+    showMapAppSelection,
+    pendingDestination,
+    handleMapAppSelection,
+    handleCloseMapAppSelection,
+    defaultMapsApp: userSettings.defaultMapsApp
+  }
+}

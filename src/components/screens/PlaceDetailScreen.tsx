@@ -29,15 +29,21 @@ interface PlaceDetailScreenProps {
   place: Place
   onBack: () => void
   onPOISelect?: (poi: POI) => void
+  onGetDirections?: (place: Place) => void
   favoritesState: FavoritesState
 }
 
-export default function PlaceDetailScreen({ place, onBack, onPOISelect, favoritesState }: PlaceDetailScreenProps) {
+export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   const handleGetDirections = () => {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&destination_place_id=${place.name}`
-    window.open(url, '_blank')
+    if (onGetDirections) {
+      onGetDirections(place)
+    } else {
+      // Fallback to Google Maps if no handler provided
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}&destination_place_id=${place.name}`
+      window.open(url, '_blank')
+    }
   }
 
   const handleShare = () => {
