@@ -87,7 +87,9 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     } else {
       setState(prev => ({
         ...prev,
-        hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
+        hasPrompted: hasShownPermissionPrompt || hasSeenWelcomePromptThisSession,
+        // Set initial permission state to 'granted' if we have cached permission, to avoid state changes
+        permissionState: hasPermission ? 'granted' : prev.permissionState
       }))
     }
   }, [hasShownPermissionPrompt, hasValidCachedLocation, lastKnownLocation, hasSeenWelcomePromptThisSession])

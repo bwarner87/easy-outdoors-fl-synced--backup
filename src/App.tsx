@@ -128,7 +128,7 @@ export default function App() {
     hasLocation, 
     permissionState, 
     shouldShowPrompt, 
-    requestPermission 
+    requestPermission
   } = useGeolocation({
     enableHighAccuracy: false, // Use faster, less accurate location
     timeout: 5000, // Reduce timeout for faster response
@@ -211,10 +211,13 @@ export default function App() {
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
   
   useEffect(() => {
-    // Show confirmation only when permission state changes from prompt/denied/unsupported to granted
-    // AND user hasn't already seen the confirmation before
+    // Only show confirmation if:
+    // 1. Permission state changes from non-granted to granted
+    // 2. User has location data
+    // 3. User hasn't seen confirmation before in this session or ever
+    // 4. This is a real permission change, not initialization
     if (permissionState === 'granted' && 
-        previousPermissionState && 
+        previousPermissionState !== null && // Ensure this isn't the first state update
         previousPermissionState !== 'granted' &&
         hasLocation &&
         !hasSeenLocationConfirmation) {
@@ -226,7 +229,11 @@ export default function App() {
       }, 3000)
       return () => clearTimeout(timer)
     }
-    setPreviousPermissionState(permissionState)
+    
+    // Always track previous permission state, but only after the first update
+    if (previousPermissionState !== null || permissionState !== 'prompt') {
+      setPreviousPermissionState(permissionState)
+    }
   }, [permissionState, previousPermissionState, hasLocation, hasSeenLocationConfirmation, setHasSeenLocationConfirmation])
 
   const handleLocationSelect = (location: Location) => {

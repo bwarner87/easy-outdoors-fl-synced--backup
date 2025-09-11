@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Location Storage</title>
+</head>
+<body>
+    <h1>Debug Location Storage</h1>
+    <button onclick="checkStorage()">Check Storage</button>
+    <button onclick="clearStorage()">Clear Storage</button>
+    <pre id="output"></pre>
+    
+    <script>
+        function checkStorage() {
+            const output = document.getElementById('output')
+            let result = 'Storage Contents:\n\n'
+            
+            // Check localStorage
+            result += 'LocalStorage:\n'
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i)
+                const value = localStorage.getItem(key)
+                result += `  ${key}: ${value}\n`
+            }
+            
+            // Check sessionStorage
+            result += '\nSessionStorage:\n'
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i)
+                const value = sessionStorage.getItem(key)
+                result += `  ${key}: ${value}\n`
+            }
+            
+            output.textContent = result
+        }
+        
+        function clearStorage() {
+            localStorage.clear()
+            sessionStorage.clear()
+            document.getElementById('output').textContent = 'Storage cleared!'
+        }
+        
+        // Auto-check on load
+        checkStorage()
+    </script>
+</body>
+</html>
