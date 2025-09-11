@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { 
   User, 
   Settings, 
@@ -51,6 +52,10 @@ export default function ProfileScreen() {
     socialUpdates: true
   })
 
+  const [userSettings, setUserSettings] = useKV('userSettings', {
+    defaultMapsApp: 'None'
+  })
+
   const { favoritePlaces, favoritePOIs } = useFavorites()
   
   // Get actual Place and POI objects from IDs
@@ -70,6 +75,10 @@ export default function ProfileScreen() {
 
   const updateNotifications = (key: string, value: boolean) => {
     setNotifications(prev => ({ ...prev, [key]: value }))
+  }
+
+  const updateUserSettings = (key: string, value: string) => {
+    setUserSettings(prev => ({ ...prev, [key]: value }))
   }
 
   return (
@@ -280,6 +289,34 @@ export default function ProfileScreen() {
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-3">
+          {/* User Settings */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Settings size={16} />
+                User Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="defaultMapsApp">Default Maps App</Label>
+                <Select 
+                  value={userSettings.defaultMapsApp} 
+                  onValueChange={(value) => updateUserSettings('defaultMapsApp', value)}
+                >
+                  <SelectTrigger className="mt-2">
+                    <SelectValue placeholder="Select your preferred maps app" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="None">None</SelectItem>
+                    <SelectItem value="Apple Maps">Apple Maps</SelectItem>
+                    <SelectItem value="Google Maps">Google Maps</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Privacy Settings */}
           <Card>
             <CardHeader>
