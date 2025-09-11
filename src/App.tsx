@@ -193,6 +193,7 @@ export default function App() {
 
   const [hasSeenWelcomePrompt, setHasSeenWelcomePrompt] = useState(false)
   const [showWelcomeLocationPrompt, setShowWelcomeLocationPrompt] = useState(false)
+  const [showLocationConfirmation, setShowLocationConfirmation] = useState(false)
 
   // Initialize hasSeenWelcomePrompt from sessionStorage after component mounts
   useEffect(() => {
@@ -209,6 +210,25 @@ export default function App() {
       sessionStorage.setItem('has-seen-welcome-location-prompt', 'true')
     }
   }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation])
+
+  // Track permission state changes to show confirmation only when granted for the first time
+  const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
+  
+  useEffect(() => {
+    // Show confirmation only when permission state changes from prompt/denied/unsupported to granted
+    if (permissionState === 'granted' && 
+        previousPermissionState && 
+        previousPermissionState !== 'granted' &&
+        hasLocation) {
+      setShowLocationConfirmation(true)
+      // Auto-close after 3 seconds
+      const timer = setTimeout(() => {
+        setShowLocationConfirmation(false)
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+    setPreviousPermissionState(permissionState)
+  }, [permissionState, previousPermissionState, hasLocation])
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
@@ -573,6 +593,15 @@ export default function App() {
         }}
         permissionState={permissionState}
         error={locationError}
+      />
+
+      {/* Location Confirmation Dialog - only show immediately after granting permission */}
+      <LocationPermissionPrompt
+        isOpen={showLocationConfirmation}
+        onClose={() => setShowLocationConfirmation(false)}
+        onEnableLocation={() => {}}
+        permissionState="granted"
+        error={null}
       />
     </div>
   )
