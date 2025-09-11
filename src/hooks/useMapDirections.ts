@@ -14,19 +14,26 @@ export function useMapDirections() {
     name: string
   } | null>(null)
 
-  const handleGetDirections = useCallback((item: Place | POI) => {
+  const handleGetDirections = useCallback(async (item: Place | POI) => {
     const target = getDirectionsTarget(item)
     
+    // Get the most current user settings from KV to ensure we have the latest preference
+    const currentSettings = await spark.kv.get<{ defaultMapsApp: string }>('userSettings') || { defaultMapsApp: 'None' }
+    
+    console.log('Map directions - current settings:', currentSettings)
+    
     // If user has a preferred app set (not "None"), use it directly
-    if (userSettings.defaultMapsApp !== 'None') {
-      openDirections(target, userSettings.defaultMapsApp as MapApp)
+    if (currentSettings.defaultMapsApp !== 'None') {
+      console.log('Using preferred app:', currentSettings.defaultMapsApp)
+      openDirections(target, currentSettings.defaultMapsApp as MapApp)
       return
     }
     
     // Otherwise, show the app selection modal
+    console.log('No preference set, showing modal')
     setPendingDestination({ item, name: item.name })
     setShowMapAppSelection(true)
-  }, [userSettings.defaultMapsApp])
+  }, [])
 
   const handleMapAppSelection = useCallback((app: MapApp, rememberChoice: boolean) => {
     if (!pendingDestination) return

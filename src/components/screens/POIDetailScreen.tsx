@@ -25,16 +25,16 @@ interface POIDetailScreenProps {
   onBack: () => void
   onNavigate?: () => void
   onPlaceSelect?: (placeId: string) => void
-  onGetDirections?: (poi: POI) => void
+  onGetDirections?: (poi: POI) => Promise<void>
   favoritesState: FavoritesState
 }
 
 export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
 
-  const handleGetDirections = () => {
+  const handleGetDirections = async () => {
     if (onGetDirections) {
-      onGetDirections(poi)
+      await onGetDirections(poi)
     } else {
       // Fallback to Apple Maps if no handler provided
       const url = `https://maps.apple.com/?q=${poi.lat},${poi.lon}&ll=${poi.lat},${poi.lon}&t=m`
