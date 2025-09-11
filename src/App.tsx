@@ -234,7 +234,7 @@ export default function App() {
     pendingDestination,
     handleMapAppSelection,
     handleCloseMapAppSelection
-  } = useMapDirections()
+  } = useMapDirections(selectedUserLocation)
   
   // Mark initial load as complete after first render
   useEffect(() => {
