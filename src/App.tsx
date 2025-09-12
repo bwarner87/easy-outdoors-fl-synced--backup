@@ -55,24 +55,7 @@ export default function App() {
     return () => document.removeEventListener('navigate-to-kv-analytics', handleKVAnalyticsNavigation)
   }, [setCurrentScreen])
 
-  // Listen for parent frame messages for handling external URL opening in sandboxed environments
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'openExternal' && event.data?.url) {
-        console.log('Received openExternal message from child frame:', event.data.url)
-        
-        // Try to open the URL in the parent context
-        try {
-          window.open(event.data.url, '_blank', 'noopener,noreferrer')
-        } catch (error) {
-          console.log('Parent frame failed to open URL:', error)
-        }
-      }
-    }
 
-    window.addEventListener('message', handleMessage)
-    return () => window.removeEventListener('message', handleMessage)
-  }, [])
 
   // Centralized favorites state management
   const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [])

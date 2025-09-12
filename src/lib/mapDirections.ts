@@ -51,20 +51,12 @@ function buildNavLinks(
 }
 
 /**
- * Opens directions in the specified map application.
- * Handles sandboxed environments by attempting multiple strategies:
- * 1. Post message to parent frame (for iframe/webview environments)
- * 2. Use VS Code webview API if available
- * 3. Standard window.open
- * 4. Fallback to showing URL with clipboard copy
- * 
- * Includes debouncing to prevent double tab opening.
+ * Opens directions in the specified map application using window.open
  * 
  * @param target - The destination coordinates and name
  * @param mapApp - The map application to use ('Apple Maps' or 'Google Maps')
  * @param selectedLocation - Optional origin location from user's selection
  */
-
 export function openDirections(target: DirectionsTarget, mapApp: MapApp, selectedLocation?: Location | null) {
   const { latitude, longitude } = target
   
@@ -85,45 +77,37 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
   const url = mapApp === 'Apple Maps' ? apple : google
   console.log(`Final URL for ${mapApp}:`, url)
   
-  // Simple, direct approach - try window.open first
-  const openLink = (url: string, appName: string) => {
-    console.log('Attempting to open URL:', url)
+  // Use window.open - this is the standard approach that works reliably
+  try {
+    console.log('Opening URL in new tab:', url)
+    const newWindow = window.open(url, '_blank', 'noopener,noreferrer')
     
-    // Try window.open first - this works in most environments
-    try {
-      console.log('Using window.open...')
-      const newWindow = window.open(url, '_blank', 'noopener,noreferrer')
-      
-      if (newWindow && !newWindow.closed) {
-        console.log('Successfully opened window')
-        toast.success('Opening directions', {
-          description: `Launching ${appName}`,
-          duration: 2000
-        })
-        return
-      } else {
-        console.log('Window.open returned null or window was blocked')
-      }
-    } catch (error) {
-      console.log('Window.open failed:', error)
-    }
-    
-    // If window.open failed, try location.href as a fallback
-    try {
-      console.log('Trying location.href fallback...')
-      window.location.href = url
+    if (newWindow) {
       toast.success('Opening directions', {
-        description: `Redirecting to ${appName}`,
+        description: `Launching ${mapApp}`,
         duration: 2000
       })
-      return
-    } catch (error) {
-      console.log('Location.href failed:', error)
+    } else {
+      // If popup was blocked, show fallback message
+      toast.error('Popup blocked', {
+        description: 'Please allow popups and try again, or copy the URL below',
+        duration: 5000
+      })
+      
+      // Copy URL to clipboard as fallback
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          toast.info('URL copied to clipboard', {
+            description: 'Paste it in your browser to get directions',
+            duration: 5000
+          })
+        })
+      }
     }
+  } catch (error) {
+    console.log('Window.open failed:', error)
     
-    // Final fallback: copy URL to clipboard
-    console.log('All strategies failed, copying URL to clipboard')
-    
+    // Copy URL to clipboard as fallback
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(() => {
         toast.error('Unable to open maps app', {
@@ -143,7 +127,4 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
       })
     }
   }
-  
-  // Execute immediately
-  openLink(url, mapApp)
 }
