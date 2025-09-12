@@ -10,8 +10,7 @@ import {
   DollarSign,
   Navigation as DirectionsIcon,
   Share,
-  Camera,
-  AlertTriangle
+  Camera
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
@@ -292,8 +291,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
       {/* Regulations */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <AlertTriangle size={18} className="text-amber-500" />
+          <CardTitle className="text-base">
             Rules & Regulations
           </CardTitle>
         </CardHeader>
