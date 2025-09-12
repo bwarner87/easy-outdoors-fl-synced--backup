@@ -24,20 +24,22 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
   
   switch (mapApp) {
     case 'Apple Maps':
-      // Apple Maps URL scheme
+      // Apple Maps URL - using http format that works in browsers
       if (selectedLocation) {
-        // Include starting location when selected location is available
-        url = `maps://maps.apple.com/?saddr=${selectedLocation.latitude},${selectedLocation.longitude}&daddr=${latitude},${longitude}&dirflg=d&t=m`
+        // Format selected location as "City,State" if it has a name, otherwise use coordinates
+        const originString = selectedLocation.name ? encodeURIComponent(selectedLocation.name) : `${selectedLocation.latitude},${selectedLocation.longitude}`
+        url = `http://maps.apple.com/?saddr=${originString}&daddr=${latitude},${longitude}&dirflg=d`
       } else {
         // Let Apple Maps use current location
-        url = `maps://maps.apple.com/?daddr=${latitude},${longitude}&dirflg=d&t=m`
+        url = `http://maps.apple.com/?daddr=${latitude},${longitude}&dirflg=d`
       }
       break
     case 'Google Maps':
-      // Google Maps URL
+      // Google Maps URL - using the exact format from your working example
       if (selectedLocation) {
-        // Include starting location when selected location is available
-        url = `https://www.google.com/maps/dir/?api=1&origin=${selectedLocation.latitude},${selectedLocation.longitude}&destination=${latitude},${longitude}&travelmode=driving`
+        // Format selected location as "City,State" if it has a name, otherwise use coordinates
+        const originString = selectedLocation.name ? encodeURIComponent(selectedLocation.name) : `${selectedLocation.latitude},${selectedLocation.longitude}`
+        url = `https://www.google.com/maps/dir/?api=1&origin=${originString}&destination=${latitude},${longitude}&travelmode=driving`
       } else {
         // Let Google Maps use current location
         url = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&travelmode=driving`
