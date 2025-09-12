@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { type Place, type POI, type Location } from '@/lib/data'
 import { openDirections, getDirectionsTarget, type MapApp } from '@/lib/mapDirections'
@@ -13,8 +13,20 @@ export function useMapDirections(selectedLocation?: Location | null) {
     item: Place | POI
     name: string
   } | null>(null)
+  
+  // Debounce mechanism to prevent double clicks
+  const lastClickTime = useRef<number>(0)
+  const debounceDelay = 1000 // 1 second
 
   const handleGetDirections = useCallback(async (item: Place | POI) => {
+    // Prevent rapid successive clicks
+    const now = Date.now()
+    if (now - lastClickTime.current < debounceDelay) {
+      console.log('Ignoring rapid click')
+      return
+    }
+    lastClickTime.current = now
+    
     const target = getDirectionsTarget(item)
     
     // Get the most current user settings from KV to ensure we have the latest preference

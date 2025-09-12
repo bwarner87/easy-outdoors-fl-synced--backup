@@ -1,4 +1,5 @@
 import { type Place, type POI, type Location } from '@/lib/data'
+import { toast } from 'sonner'
 
 export type MapApp = 'Apple Maps' | 'Google Maps'
 
@@ -16,6 +17,14 @@ export function getDirectionsTarget(item: Place | POI): DirectionsTarget {
   }
 }
 
+/**
+ * Builds navigation URLs for Google Maps and Apple Maps
+ * @param lat - Destination latitude
+ * @param lng - Destination longitude  
+ * @param origin - Optional origin location string
+ * @param mode - Travel mode (driving, walking, bicycling, transit)
+ * @returns Object with google and apple map URLs
+ */
 function buildNavLinks(
   lat: number,
   lng: number,
@@ -41,6 +50,21 @@ function buildNavLinks(
   return { google: google.toString(), apple: apple.toString() }
 }
 
+/**
+ * Opens directions in the specified map application.
+ * Handles sandboxed environments by attempting multiple strategies:
+ * 1. Post message to parent frame (for iframe/webview environments)
+ * 2. Use VS Code webview API if available
+ * 3. Standard window.open
+ * 4. Fallback to showing URL with clipboard copy
+ * 
+ * Includes debouncing to prevent double tab opening.
+ * 
+ * @param target - The destination coordinates and name
+ * @param mapApp - The map application to use ('Apple Maps' or 'Google Maps')
+ * @param selectedLocation - Optional origin location from user's selection
+ */
+
 export function openDirections(target: DirectionsTarget, mapApp: MapApp, selectedLocation?: Location | null) {
   const { latitude, longitude } = target
   
@@ -61,56 +85,93 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
   const url = mapApp === 'Apple Maps' ? apple : google
   console.log(`Final URL for ${mapApp}:`, url)
   
-  // Multiple fallback strategies for opening links in sandboxed environments
-  const openLink = (url: string) => {
+  // For sandboxed environments, try posting to parent frame first
+  const openInSandboxedEnvironment = (url: string) => {
+    try {
+      // Check if we're in an iframe/sandboxed environment
+      if (window.parent !== window) {
+        console.log('Detected iframe environment, posting to parent...')
+        // Try to post message to parent to open URL
+        window.parent.postMessage({
+          type: 'openExternal',
+          url: url
+        }, '*')
+        
+        // Also try VS Code webview API if available
+        if ((window as any).acquireVsCodeApi) {
+          console.log('VS Code environment detected, using acquireVsCodeApi...')
+          const vscode = (window as any).acquireVsCodeApi()
+          vscode.postMessage({
+            command: 'openExternal',
+            url: url
+          })
+        }
+        
+        return true
+      }
+    } catch (error) {
+      console.log('Parent frame communication failed:', error)
+    }
+    return false
+  }
+  
+  // Simple, single-strategy approach to avoid multiple tabs
+  const openLink = (url: string, appName: string) => {
     console.log('Attempting to open URL:', url)
     
+    // First try sandboxed environment strategies
+    if (openInSandboxedEnvironment(url)) {
+      console.log('Delegated to parent frame')
+      toast.success('Opening directions', {
+        description: `Launching ${appName}`,
+        duration: 2000
+      })
+      return
+    }
+    
+    // For non-sandboxed environments, use simple window.open
     try {
-      // Strategy 1: Try window.open with specific parameters
+      console.log('Using window.open...')
       const newWindow = window.open(url, '_blank', 'noopener,noreferrer')
       
-      // Check if window was blocked
-      if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-        console.log('Window.open was blocked, trying fallback...')
-        throw new Error('Window blocked')
+      if (newWindow) {
+        console.log('Successfully opened window')
+        toast.success('Opening directions', {
+          description: `Launching ${appName}`,
+          duration: 2000
+        })
+        return
+      } else {
+        console.log('Window.open returned null, likely blocked')
       }
-      
-      console.log('Successfully opened window')
-      return
     } catch (error) {
       console.log('Window.open failed:', error)
     }
     
-    try {
-      // Strategy 2: Try creating a temporary link and clicking it
-      console.log('Trying link click fallback...')
-      const link = document.createElement('a')
-      link.href = url
-      link.target = '_blank'
-      link.rel = 'noopener noreferrer'
-      
-      // Temporarily add to DOM
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      
-      console.log('Link click attempted')
-      return
-    } catch (error) {
-      console.log('Link click failed:', error)
-    }
+    // Final fallback: show user the URL
+    console.log('All strategies failed, showing URL to user')
     
-    try {
-      // Strategy 3: Try using location assignment as last resort
-      console.log('Trying location assignment fallback...')
-      window.location.assign(url)
-    } catch (error) {
-      console.log('All strategies failed:', error)
-      // Show user the URL as final fallback
-      alert(`Please copy and paste this URL into your browser: ${url}`)
+    // Try to copy to clipboard if possible
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        toast.error('Unable to open maps app', {
+          description: 'URL copied to clipboard. Please paste it in your browser.',
+          duration: 5000
+        })
+      }).catch(() => {
+        toast.error('Unable to open maps app', {
+          description: `Please open this link: ${url}`,
+          duration: 8000
+        })
+      })
+    } else {
+      toast.error('Unable to open maps app', {
+        description: `Please open this link: ${url}`,
+        duration: 8000
+      })
     }
   }
   
-  // Execute the link opening with a small delay to ensure clean execution
-  setTimeout(() => openLink(url), 50)
+  // Execute immediately without timeout to prevent double execution
+  openLink(url, mapApp)
 }
