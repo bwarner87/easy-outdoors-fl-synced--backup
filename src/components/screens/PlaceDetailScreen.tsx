@@ -11,8 +11,7 @@ import {
   Navigation as DirectionsIcon,
   Share,
   Camera,
-  AlertTriangle,
-  TreeEvergreen
+  AlertTriangle
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
@@ -205,8 +204,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
       {place.pois && place.pois.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <TreeEvergreen size={18} className="text-primary" />
+            <CardTitle className="text-base">
               Points of Interest ({place.pois.length})
             </CardTitle>
           </CardHeader>
