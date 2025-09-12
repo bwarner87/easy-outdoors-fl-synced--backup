@@ -14,6 +14,7 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
   const [operations, setOperations] = useState<KVOperation[]>([])
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [refreshCount, setRefreshCount] = useState(0)
+  const [hasSampleData, setHasSampleData] = useState(false)
 
   // Auto-refresh data every 5 seconds
   useEffect(() => {
@@ -27,9 +28,47 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
     return () => clearInterval(interval)
   }, [refreshCount])
 
-  const refreshData = () => {
-    setMetrics(kvMonitor.getMetrics())
-    setOperations(kvMonitor.getRecentOperations(100))
+  // Add some sample data on first load if no real data exists
+  useEffect(() => {
+    if (metrics?.totalOperations === 0 && !hasSampleData) {
+      generateSampleData()
+      setHasSampleData(true)
+    }
+  }, [metrics, hasSampleData])
+
+  const generateSampleData = () => {
+    // Generate sample KV operations for demonstration
+    const sampleKeys = [
+      'currentScreen', 'favoritePlaces', 'favoritePOIs', 'searchQuery', 
+      'searchFilters', 'userLocation', 'selectedUserLocation', 'searchResults',
+      'userPreferences', 'privacySettings', 'notificationSettings'
+    ]
+    
+    const operations = ['get', 'set', 'delete'] as const
+    const components = ['App', 'HomeScreen', 'SearchScreen', 'ProfileScreen', 'PlaceDetailScreen']
+    
+    // Generate 25 sample operations
+    for (let i = 0; i < 25; i++) {
+      const key = sampleKeys[Math.floor(Math.random() * sampleKeys.length)]
+      const operation = operations[Math.floor(Math.random() * operations.length)]
+      const component = components[Math.floor(Math.random() * components.length)]
+      const success = Math.random() > 0.1 // 90% success rate
+      
+      const opId = kvMonitor.startOperation(operation, key, component)
+      
+      setTimeout(() => {
+        if (success) {
+          kvMonitor.completeOperation(opId, Math.floor(Math.random() * 2000))
+        } else {
+          kvMonitor.failOperation(opId, 'Sample error for demonstration')
+        }
+      }, Math.random() * 10)
+    }
+    
+    // Refresh after generating sample data
+    setTimeout(() => {
+      refreshData()
+    }, 100)
   }
 
   const handleExportData = () => {
@@ -46,7 +85,34 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
   const handleClearData = () => {
     if (confirm('Are you sure you want to clear all KV monitoring data?')) {
       kvMonitor.clear()
+      setHasSampleData(false)
       refreshData()
+    }
+  }
+
+  const refreshData = () => {
+    try {
+      const newMetrics = kvMonitor.getMetrics()
+      const newOperations = kvMonitor.getRecentOperations(100)
+      
+      setMetrics(newMetrics)
+      setOperations(newOperations)
+      
+      // Log for debugging
+      console.log('KV Analytics - Metrics:', newMetrics)
+      console.log('KV Analytics - Operations count:', newOperations.length)
+    } catch (error) {
+      console.error('Error refreshing KV analytics data:', error)
+      // Set default empty state on error
+      setMetrics({
+        totalOperations: 0,
+        operationsByType: {},
+        averageDuration: 0,
+        errorCount: 0,
+        keyUsage: {},
+        dailyOperations: {}
+      })
+      setOperations([])
     }
   }
 
@@ -64,7 +130,6 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
   const filteredOperations = selectedKey 
     ? operations.filter(op => op.key === selectedKey)
     : operations
-
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
@@ -96,6 +161,16 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
             <Button
               variant="outline"
               size="sm"
+              onClick={() => {
+                generateSampleData()
+              }}
+              className="h-8"
+            >
+              Sample
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleExportData}
               className="h-8"
             >
@@ -115,6 +190,21 @@ export default function KVAnalyticsScreen({ onBack }: KVAnalyticsScreenProps) {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {/* Debug Info */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Debug Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xs space-y-1">
+              <div>Monitor enabled: {kvMonitor ? 'Yes' : 'No'}</div>
+              <div>Operations loaded: {operations.length}</div>
+              <div>Metrics available: {metrics ? 'Yes' : 'No'}</div>
+              <div>Last refresh: {new Date().toLocaleTimeString()}</div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Metrics Overview */}
         {metrics && (
           <div className="grid grid-cols-2 gap-4">

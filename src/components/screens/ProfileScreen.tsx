@@ -461,11 +461,8 @@ export default function ProfileScreen() {
               <Button 
                 variant="outline" 
                 onClick={() => {
-                  // Use the navigation system to show KV analytics
-                  const app = document.querySelector('[data-app-navigation]')
-                  if (app) {
-                    app.dispatchEvent(new CustomEvent('navigate-to-kv-analytics'))
-                  }
+                  // Navigate directly to KV analytics using the event dispatch
+                  document.dispatchEvent(new CustomEvent('navigate-to-kv-analytics'))
                 }}
               >
                 <Settings size={16} className="mr-2" />
