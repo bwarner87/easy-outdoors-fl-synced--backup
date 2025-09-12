@@ -19,7 +19,7 @@ import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
 import KVAnalyticsScreen from '@/components/screens/KVAnalyticsScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
-import KVMonitorWidget from '@/components/KVMonitorWidget'
+
 import MapAppSelectionModal from '@/components/MapAppSelectionModal'
 import { useGeolocation } from '@/hooks/useGeolocation'
 import { useMapDirections } from '@/hooks/useMapDirections'
@@ -577,7 +577,6 @@ export default function App() {
           <div className="flex items-center gap-2">
             <Compass size={18} weight="bold" />
             <h1 className="text-base font-bold">Easy Outdoors FL</h1>
-            <KVMonitorWidget className="ml-2" />
           </div>
           <Button
             variant="ghost"
