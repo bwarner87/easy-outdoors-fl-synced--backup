@@ -1,5 +1,4 @@
 import { type Place, type POI, type Location } from '@/lib/data'
-import { toast } from 'sonner'
 
 export type MapApp = 'Apple Maps' | 'Google Maps'
 
@@ -80,51 +79,8 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
   // Use window.open - this is the standard approach that works reliably
   try {
     console.log('Opening URL in new tab:', url)
-    const newWindow = window.open(url, '_blank', 'noopener,noreferrer')
-    
-    if (newWindow) {
-      toast.success('Opening directions', {
-        description: `Launching ${mapApp}`,
-        duration: 2000
-      })
-    } else {
-      // If popup was blocked, show fallback message
-      toast.error('Popup blocked', {
-        description: 'Please allow popups and try again, or copy the URL below',
-        duration: 5000
-      })
-      
-      // Copy URL to clipboard as fallback
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => {
-          toast.info('URL copied to clipboard', {
-            description: 'Paste it in your browser to get directions',
-            duration: 5000
-          })
-        })
-      }
-    }
+    window.open(url, '_blank', 'noopener,noreferrer')
   } catch (error) {
     console.log('Window.open failed:', error)
-    
-    // Copy URL to clipboard as fallback
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => {
-        toast.error('Unable to open maps app', {
-          description: 'URL copied to clipboard. Please paste it in your browser.',
-          duration: 5000
-        })
-      }).catch(() => {
-        toast.error('Unable to open maps app', {
-          description: `Please copy this link: ${url}`,
-          duration: 8000
-        })
-      })
-    } else {
-      toast.error('Unable to open maps app', {
-        description: `Please copy this link: ${url}`,
-        duration: 8000
-      })
-    }
   }
 }
