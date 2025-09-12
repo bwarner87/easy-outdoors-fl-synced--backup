@@ -49,9 +49,9 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
       throw new Error(`Unsupported map app: ${mapApp}`)
   }
   
-  // Try to open the URL
+  // Try to open the URL - use noopener,noreferrer to avoid iframe blocking
   try {
-    window.open(url, '_blank')
+    window.open(url, '_blank', 'noopener,noreferrer')
   } catch (error) {
     console.error('Failed to open directions:', error)
     // Fallback to Google Maps web if native app fails
@@ -59,7 +59,7 @@ export function openDirections(target: DirectionsTarget, mapApp: MapApp, selecte
       const fallbackUrl = selectedLocation 
         ? `https://www.google.com/maps/dir/?api=1&origin=${selectedLocation.latitude},${selectedLocation.longitude}&destination=${latitude},${longitude}&travelmode=driving`
         : `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&travelmode=driving`
-      window.open(fallbackUrl, '_blank')
+      window.open(fallbackUrl, '_blank', 'noopener,noreferrer')
     }
   }
 }
