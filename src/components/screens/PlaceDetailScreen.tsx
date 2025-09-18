@@ -10,7 +10,8 @@ import {
   CurrencyCircleDollar,
   Navigation as DirectionsIcon,
   Share,
-  Camera
+  Camera,
+  Globe
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
@@ -64,6 +65,12 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
     }
   }
 
+  const handleVisitWebsite = () => {
+    if (place.website) {
+      window.open(place.website, '_blank', 'noopener,noreferrer')
+    }
+  }
+
   const formatRating = (rating?: number) => {
     if (!rating) return 'No rating'
     return rating.toFixed(1)
@@ -111,6 +118,11 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               className="h-8 w-8"
               favoritesState={favoritesState}
             />
+            {place.website && (
+              <Button variant="ghost" size="icon" onClick={handleVisitWebsite} className="h-8 w-8">
+                <Globe size={16} />
+              </Button>
+            )}
             <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
               <Share size={16} />
             </Button>

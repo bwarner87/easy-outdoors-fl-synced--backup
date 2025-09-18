@@ -57,6 +57,7 @@ export interface Place {
   calculatedDistance?: number
   pois?: POI[] // POIs within this place
   designations?: string[] // Designation IDs
+  website?: string // Official website URL
   // Filter attributes
   allowsPets: boolean
   wheelchairAccessible: boolean
@@ -85,6 +86,7 @@ export const samplePlaces: Place[] = [
     regulations: ['No glass containers', 'No pets in springs', 'Stay on marked trails'],
     reason: 'Perfect for your love of swimming and photography',
     designations: ['state_park'],
+    website: 'https://www.floridastateparks.org/parks-and-trails/ichetucknee-springs-state-park',
     allowsPets: false,
     wheelchairAccessible: true,
     hasRestrooms: true,
@@ -110,6 +112,7 @@ export const samplePlaces: Place[] = [
     regulations: ['Stay on designated trails', 'No feeding wildlife', 'Leashed pets only'],
     reason: 'Excellent birding matches your interests',
     designations: ['state_park', 'national_wildlife_refuge'],
+    website: 'https://www.floridastateparks.org/parks-and-trails/paynes-prairie-preserve-state-park',
     allowsPets: true,
     wheelchairAccessible: false,
     hasRestrooms: true,
@@ -135,6 +138,7 @@ export const samplePlaces: Place[] = [
     regulations: ['Certification required for scuba', 'No children under 6', 'Safety briefing required'],
     reason: 'Unique photography opportunities underground',
     designations: ['historic_landmark'],
+    website: 'https://devilsden.com',
     allowsPets: false,
     wheelchairAccessible: false,
     hasRestrooms: true,
@@ -160,6 +164,7 @@ export const samplePlaces: Place[] = [
     regulations: ['No swimming during manatee season', 'Quiet observation required', 'No flash photography of manatees'],
     reason: 'Amazing wildlife photography with manatees',
     designations: ['state_park', 'national_wildlife_refuge'],
+    website: 'https://www.floridastateparks.org/parks-and-trails/blue-spring-state-park',
     allowsPets: true,
     wheelchairAccessible: true,
     hasRestrooms: true,
@@ -185,6 +190,7 @@ export const samplePlaces: Place[] = [
     regulations: ['No glass in swimming area', 'Leashed pets only', 'No diving'],
     reason: 'Perfect for easy hiking and water activities',
     designations: ['state_park'],
+    website: 'https://www.floridastateparks.org/parks-and-trails/rainbow-springs-state-park',
     allowsPets: true,
     wheelchairAccessible: true,
     hasRestrooms: true,
