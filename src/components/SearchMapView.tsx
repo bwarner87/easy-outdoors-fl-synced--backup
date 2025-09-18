@@ -615,7 +615,7 @@ export default function SearchMapView({
         </Map>
       </div>
 
-      {/* Location Center Button and Filter Button */}
+      {/* Location Center Button, Filter Button, and Content Type Toggle */}
       <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
         <Button
           size="sm"
@@ -672,6 +672,16 @@ export default function SearchMapView({
             )}
           </div>
         )}
+        
+        {/* Content Type Toggle - Vertical Layout */}
+        {setContentType && (
+          <ContentTypeToggle
+            value={contentType}
+            onChange={setContentType}
+            className="shadow-lg"
+            vertical={true}
+          />
+        )}
       </div>
 
       {/* Back Button */}
@@ -688,16 +698,7 @@ export default function SearchMapView({
         </div>
       )}
 
-      {/* Content Type Toggle */}
-      {setContentType && (
-        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-10">
-          <ContentTypeToggle
-            value={contentType}
-            onChange={setContentType}
-            className="shadow-lg"
-          />
-        </div>
-      )}
+
     </div>
   )
 }
