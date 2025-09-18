@@ -48,10 +48,11 @@ interface HomeScreenProps {
   onDesignationSelect?: (designation: Designation) => void
   onNavigateToSearch?: () => void
   onNavigateToMapWithPlace?: (place: Place) => void
+  onSurpriseMe?: (place: Place) => void
   favoritesState: FavoritesState
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, favoritesState }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -86,15 +87,18 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   }
 
   const handleSurpriseMe = () => {
-    // Generate random search terms for nature features
-    const randomTerms = ['spring', 'waterfall', 'trail', 'cave', 'preserve', 'forest', 'lake', 'river']
-    const randomTerm = randomTerms[Math.floor(Math.random() * randomTerms.length)]
+    // Get all available places
+    const allPlaces = samplePlaces
+    if (allPlaces.length === 0) return
     
-    // Navigate to search with random term
-    if (onNavigateToSearch) {
-      onNavigateToSearch()
+    // Select a random place
+    const randomIndex = Math.floor(Math.random() * allPlaces.length)
+    const randomPlace = allPlaces[randomIndex]
+    
+    // Call the surprise me handler which will track navigation properly
+    if (onSurpriseMe) {
+      onSurpriseMe(randomPlace)
     }
-    // TODO: Pass random term to search screen for auto-search
   }
 
   const countPOIsInPlace = (place: Place): number => {

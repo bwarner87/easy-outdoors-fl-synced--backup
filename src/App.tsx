@@ -420,6 +420,13 @@ export default function App() {
     console.log('Centering on user location')
   }, [])
 
+  const handleSurpriseMe = (place: Place) => {
+    // Set previous screen to home to ensure back navigation returns to home
+    setPreviousScreen('home')
+    setSelectedPlace(place)
+    setCurrentScreen('place-detail')
+  }
+
   const handlePlaceSelectFromPOI = (placeId: string) => {
     const place = getPlaceById(placeId)
     if (place) {
@@ -451,6 +458,7 @@ export default function App() {
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
+          onSurpriseMe={handleSurpriseMe}
           favoritesState={favoritesState}
         />
       case 'search':
@@ -532,6 +540,7 @@ export default function App() {
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
+          onSurpriseMe={handleSurpriseMe}
           favoritesState={favoritesState}
         />
       case 'poi-detail':
@@ -552,6 +561,7 @@ export default function App() {
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
+          onSurpriseMe={handleSurpriseMe}
           favoritesState={favoritesState}
         />
       default:
@@ -564,6 +574,7 @@ export default function App() {
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
+          onSurpriseMe={handleSurpriseMe}
           favoritesState={favoritesState}
         />
     }
