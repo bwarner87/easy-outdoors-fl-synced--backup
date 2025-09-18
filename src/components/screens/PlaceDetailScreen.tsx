@@ -7,7 +7,7 @@ import {
   Star, 
   MapPin, 
   Clock, 
-  DollarSign,
+  CurrencyCircleDollar,
   Navigation as DirectionsIcon,
   Share,
   Camera
@@ -176,7 +176,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <DollarSign size={24} className="mx-auto mb-2 text-primary" />
+            <CurrencyCircleDollar size={24} className="mx-auto mb-2 text-primary" />
             <p className="text-sm font-medium">Entry Fee</p>
             <p className="text-xs text-muted-foreground">{place.fees}</p>
           </CardContent>
