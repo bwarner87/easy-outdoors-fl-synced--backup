@@ -13,7 +13,7 @@ import {
   Sparkle,
   ArrowRight,
   MagnifyingGlass,
-  Dice,
+  MagicWand,
   Mountains,
   Park,
   PersonSimpleHike
@@ -295,7 +295,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               className="h-10 w-10 p-0 bg-white/10 hover:bg-white/20 text-white"
               title="Surprise me"
             >
-              <Dice size={16} />
+              <MagicWand size={16} />
             </Button>
           </div>
         </CardContent>
