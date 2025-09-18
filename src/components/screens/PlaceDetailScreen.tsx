@@ -28,11 +28,18 @@ interface PlaceDetailScreenProps {
   onBack: () => void
   onPOISelect?: (poi: POI) => void
   onGetDirections?: (place: Place) => Promise<void>
+  onNavigateToMapWithPlace?: (place: Place) => void
   favoritesState: FavoritesState
 }
 
-export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, favoritesState }: PlaceDetailScreenProps) {
+export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, onNavigateToMapWithPlace, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+
+  const handleViewOnMap = () => {
+    if (onNavigateToMapWithPlace) {
+      onNavigateToMapWithPlace(place)
+    }
+  }
 
   const handleGetDirections = async () => {
     if (onGetDirections) {
@@ -134,7 +141,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
             Get Directions
           </Button>
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleViewOnMap}>
               <MapPin size={16} className="mr-2" />
               View on Map
             </Button>

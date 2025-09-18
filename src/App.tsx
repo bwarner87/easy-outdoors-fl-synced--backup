@@ -520,6 +520,7 @@ export default function App() {
             onBack={handleBackFromPlace} 
             onPOISelect={handlePOISelect}
             onGetDirections={handleGetDirections}
+            onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 
