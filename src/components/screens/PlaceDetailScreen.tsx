@@ -8,7 +8,8 @@ import {
   MapPin, 
   Clock, 
   CurrencyCircleDollar,
-  Navigation as DirectionsIcon,
+  TrafficSign,
+  MapPinArea,
   Share,
   Camera,
   Globe
@@ -144,22 +145,15 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
 
       {/* Action Buttons */}
       <Card>
-        <CardContent className="p-4 space-y-3">
-          <Button 
-            className="w-full"
-            onClick={handleGetDirections}
-          >
-            <DirectionsIcon size={18} className="mr-2" />
-            Get Directions
-          </Button>
+        <CardContent className="p-4">
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" onClick={handleViewOnMap}>
-              <MapPin size={16} className="mr-2" />
-              View on Map
+            <Button onClick={handleGetDirections}>
+              <TrafficSign size={16} className="mr-2" />
+              Get Directions
             </Button>
-            <Button variant="outline">
-              <Camera size={16} className="mr-2" />
-              Add Photo
+            <Button variant="outline" onClick={handleViewOnMap}>
+              <MapPinArea size={16} className="mr-2" />
+              View on Map
             </Button>
           </div>
         </CardContent>
