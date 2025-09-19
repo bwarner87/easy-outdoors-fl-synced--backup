@@ -774,7 +774,7 @@ export default function SearchMapView({
 
       {/* Bottom Card List */}
       {(placesToShow.length > 0 || poisToShow.length > 0) && showBottomCards && (
-        <div className="absolute bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-sm border-t border-border">
+        <div className="absolute bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border">
           {/* Toggle Button */}
           <div className="flex justify-center pt-2">
             <Button
