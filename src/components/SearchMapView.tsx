@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
+import { useDragToScroll } from '@/hooks/useDragToScroll'
 import { 
   NavigationArrow as DirectionsIcon,
   X,
@@ -117,6 +118,9 @@ export default function SearchMapView({
   const [mapLoaded, setMapLoaded] = useState(false)
   const [selectedItem, setSelectedItem] = useState<{ item: Place | POI, itemType: 'place' | 'poi' } | null>(null)
   const [showBottomCards, setShowBottomCards] = useState(true)
+  
+  // Add drag-to-scroll functionality for the horizontal card list
+  const dragProps = useDragToScroll()
   
   // Track when we need to center on search results
   const [lastCenteredResultsId, setLastCenteredResultsId] = useState<string | null>(null)
@@ -785,7 +789,10 @@ export default function SearchMapView({
           
           {/* Horizontal Scrollable Card List */}
           <div className="p-3">
-            <div className="flex gap-3 overflow-x-auto pb-2">
+            <div 
+              className="flex gap-3 overflow-x-auto pb-2"
+              {...dragProps}
+            >
               {/* Place cards */}
               {placesToShow.map((place) => (
                 <Card 
