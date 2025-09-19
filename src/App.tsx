@@ -360,43 +360,61 @@ export default function App() {
   }
 
   const handlePlaceSelect = (place: Place) => {
-    setPreviousScreen(currentScreen) // Track where we came from
+    // Track where we came from, including view mode for search screen
+    if (currentScreen === 'search') {
+      setPreviousScreen(`search-${searchViewMode}`) // 'search-map' or 'search-list'
+    } else {
+      setPreviousScreen(currentScreen)
+    }
     setSelectedPlace(place)
     setCurrentScreen('place-detail')
   }
 
   const handlePOISelect = (poi: POI) => {
-    setPreviousScreen(currentScreen) // Track where we came from
+    // Track where we came from, including view mode for search screen
+    if (currentScreen === 'search') {
+      setPreviousScreen(`search-${searchViewMode}`) // 'search-map' or 'search-list'
+    } else {
+      setPreviousScreen(currentScreen)
+    }
     setSelectedPOI(poi)
     setCurrentScreen('poi-detail')
   }
 
   const handleBackFromPlace = () => {
     setSelectedPlace(null)
-    // Navigate back to previous screen, default to home if none
+    // Navigate back to previous screen, handling search view mode
     const targetScreen = previousScreen || 'home'
-    setCurrentScreen(targetScreen)
+    
+    if (targetScreen.startsWith('search-')) {
+      const viewMode = targetScreen.split('-')[1] as 'map' | 'list'
+      setSearchViewMode(viewMode)
+      setCurrentScreen('search')
+    } else {
+      setCurrentScreen(targetScreen)
+    }
+    
     setPreviousScreen(null)
     
-    // If navigating back to search, ensure view mode is set to list and don't clear search state
-    if (targetScreen === 'search') {
-      setSearchViewMode('list')
-      // Don't clear search query or results when navigating back
-    }
+    // Don't clear search query or results when navigating back
   }
 
   const handleBackFromPOI = () => {
     setSelectedPOI(null)
-    // Navigate back to previous screen, default to home if none
+    // Navigate back to previous screen, handling search view mode
     const targetScreen = previousScreen || 'home'
-    setCurrentScreen(targetScreen)
+    
+    if (targetScreen.startsWith('search-')) {
+      const viewMode = targetScreen.split('-')[1] as 'map' | 'list'
+      setSearchViewMode(viewMode)
+      setCurrentScreen('search')
+    } else {
+      setCurrentScreen(targetScreen)
+    }
+    
     setPreviousScreen(null)
     
-    // If navigating back to search, ensure view mode is set to list and don't clear search state
-    if (targetScreen === 'search') {
-      setSearchViewMode('list')
-      // Don't clear search query or results when navigating back
-    }
+    // Don't clear search query or results when navigating back
   }
 
   const handleNavigation = (screen: string) => {
