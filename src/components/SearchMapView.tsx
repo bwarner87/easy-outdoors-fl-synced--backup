@@ -107,55 +107,79 @@ export default function SearchMapView({
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
   
-  // Center map on place if only one place is provided (e.g., from home screen map pin click)
-  const [initialCenterSet, setInitialCenterSet] = useState(false)
-  const [lastSingleItemId, setLastSingleItemId] = useState<string | null>(null)
+  // Track when we need to center on search results
+  const [lastCenteredResultsId, setLastCenteredResultsId] = useState<string | null>(null)
   
   useEffect(() => {
-    // Reset the flag when component becomes visible (navigating to map view)
-    if (visible) {
-      setInitialCenterSet(false)
-    }
-  }, [visible])
-  
-  useEffect(() => {
+    // Always center when becoming visible and we have search results
+    if (!visible) return
+    
     const isSinglePlace = searchResults.places.length === 1 && searchResults.pois.length === 0
     const isSinglePOI = searchResults.pois.length === 1 && searchResults.places.length === 0
     
     if (isSinglePlace) {
       const place = searchResults.places[0]
-      // Only center if this is a different place or we haven't centered yet
-      if (!initialCenterSet || lastSingleItemId !== place.id) {
-        setViewState({
-          longitude: place.lon,
-          latitude: place.lat,
-          zoom: 14 // Zoom in closer for single place view
-        })
-        setInitialCenterSet(true)
-        setLastSingleItemId(place.id)
-      }
+      const currentResultsId = `place-${place.id}`
+      
+      // Always center when visible, regardless of whether we've centered before
+      setViewState({
+        longitude: place.lon,
+        latitude: place.lat,
+        zoom: 14 // Zoom in closer for single place view
+      })
+      setLastCenteredResultsId(currentResultsId)
     } else if (isSinglePOI) {
       const poi = searchResults.pois[0]
-      // Only center if this is a different POI or we haven't centered yet
-      if (!initialCenterSet || lastSingleItemId !== poi.id) {
+      const currentResultsId = `poi-${poi.id}`
+      
+      // Always center when visible, regardless of whether we've centered before
+      setViewState({
+        longitude: poi.lon,
+        latitude: poi.lat,
+        zoom: 15 // Zoom in even closer for single POI view
+      })
+      setLastCenteredResultsId(currentResultsId)
+    } else if (searchResults.places.length > 0 || searchResults.pois.length > 0) {
+      // For multiple results, fit bounds to show all results
+      const allItems = [...searchResults.places, ...searchResults.pois]
+      if (allItems.length > 1) {
+        const lngs = allItems.map(item => item.lon)
+        const lats = allItems.map(item => item.lat)
+        const minLng = Math.min(...lngs)
+        const maxLng = Math.max(...lngs)
+        const minLat = Math.min(...lats)
+        const maxLat = Math.max(...lats)
+        
+        // Calculate center and appropriate zoom
+        const centerLng = (minLng + maxLng) / 2
+        const centerLat = (minLat + maxLat) / 2
+        
+        // Simple zoom calculation based on bounds
+        const lngDiff = maxLng - minLng
+        const latDiff = maxLat - minLat
+        const maxDiff = Math.max(lngDiff, latDiff)
+        
+        let zoom = 10
+        if (maxDiff < 0.01) zoom = 14
+        else if (maxDiff < 0.05) zoom = 12
+        else if (maxDiff < 0.1) zoom = 11
+        else if (maxDiff < 0.5) zoom = 9
+        else zoom = 8
+        
         setViewState({
-          longitude: poi.lon,
-          latitude: poi.lat,
-          zoom: 15 // Zoom in even closer for single POI view
+          longitude: centerLng,
+          latitude: centerLat,
+          zoom: zoom
         })
-        setInitialCenterSet(true)
-        setLastSingleItemId(poi.id)
+        setLastCenteredResultsId(`multi-${allItems.length}`)
       }
-    } else if (!isSinglePlace && !isSinglePOI) {
-      // Reset flag when search results change away from single item
-      setInitialCenterSet(false)
-      setLastSingleItemId(null)
     }
-  }, [searchResults.places, searchResults.pois, initialCenterSet, lastSingleItemId])
+  }, [visible, searchResults.places, searchResults.pois])
   
-  // Center map on selected location when navigating to map view
+  // Center map on selected location when navigating to map view, but only if no specific results to show
   useEffect(() => {
-    if (visible && selectedUserLocation) {
+    if (visible && selectedUserLocation && 
+        searchResults.places.length === 0 && searchResults.pois.length === 0) {
       setViewState(prev => ({
         ...prev,
         longitude: selectedUserLocation.longitude,
@@ -163,18 +187,7 @@ export default function SearchMapView({
         zoom: 12 // Good zoom level for city view
       }))
     }
-  }, [visible, selectedUserLocation])
-  
-  // Also center when map becomes loaded and we have a selected location
-  useEffect(() => {
-    if (mapLoaded && visible && selectedUserLocation && mapRef.current) {
-      mapRef.current.flyTo({
-        center: [selectedUserLocation.longitude, selectedUserLocation.latitude],
-        zoom: 12,
-        duration: 1000 // Smooth animation
-      })
-    }
-  }, [mapLoaded, visible, selectedUserLocation])
+  }, [visible, selectedUserLocation, searchResults.places.length, searchResults.pois.length])
   
   // Import searchAll function for consistent filtering logic
   const searchAll = (query: string) => {

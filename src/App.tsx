@@ -442,6 +442,11 @@ export default function App() {
     setSearchResults({ places: [place], pois: [] })
     setSearchQuery('') // Clear search query
     setSelectedPlace(place) // Keep place selected for potential navigation
+    
+    // Clear any previous location state that might interfere with centering
+    setSelectedUserLocation(null)
+    setHasExplicitlyClearedLocation(false)
+    
     setSearchViewMode('map') // Switch to map view
     setCurrentScreen('search') // Navigate to search screen
   }
@@ -451,6 +456,11 @@ export default function App() {
     setSearchResults({ places: [], pois: [poi] })
     setSearchQuery('') // Clear search query
     setSelectedPOI(poi) // Keep POI selected for potential navigation
+    
+    // Clear any previous location state that might interfere with centering
+    setSelectedUserLocation(null)
+    setHasExplicitlyClearedLocation(false)
+    
     setSearchViewMode('map') // Switch to map view
     setCurrentScreen('search') // Navigate to search screen
   }
