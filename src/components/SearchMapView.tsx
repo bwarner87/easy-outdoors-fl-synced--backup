@@ -774,21 +774,21 @@ export default function SearchMapView({
 
       {/* Bottom Card List */}
       {(placesToShow.length > 0 || poisToShow.length > 0) && showBottomCards && (
-        <div className="absolute bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-t border-border">
+        <div className="absolute bottom-0 left-0 right-0 z-50">
           {/* Toggle Button */}
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center pt-2 pb-2">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowBottomCards(false)}
-              className="h-8 w-8 p-0"
+              className="h-8 w-8 p-0 bg-background/95 backdrop-blur-sm shadow-lg border border-border"
             >
               <EyeSlash size={16} />
             </Button>
           </div>
           
           {/* Horizontal Scrollable Card List */}
-          <div className="p-3">
+          <div className="px-3 pb-3">
             <div 
               className="flex gap-3 overflow-x-auto pb-2"
               {...dragProps}
@@ -798,7 +798,7 @@ export default function SearchMapView({
                 <Card 
                   key={`place-${place.id}`}
                   id={`card-place-${place.id}`}
-                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-lg transition-all duration-200 ${
+                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg ${
                     selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -874,7 +874,7 @@ export default function SearchMapView({
                 <Card 
                   key={`poi-${poi.id}`}
                   id={`card-poi-${poi.id}`}
-                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-lg transition-all duration-200 ${
+                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg ${
                     selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -943,7 +943,7 @@ export default function SearchMapView({
           <Button
             size="sm"
             onClick={() => setShowBottomCards(true)}
-            className="shadow-lg bg-background text-foreground hover:bg-muted"
+            className="shadow-lg bg-background/95 backdrop-blur-sm border border-border text-foreground hover:bg-muted/95"
             title="Show results"
           >
             <Eye size={16} />
