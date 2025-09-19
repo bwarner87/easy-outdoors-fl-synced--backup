@@ -446,6 +446,15 @@ export default function App() {
     setCurrentScreen('search') // Navigate to search screen
   }
 
+  const handleNavigateToMapWithPOI = (poi: POI) => {
+    // Set the POI as search result to focus the map on it
+    setSearchResults({ places: [], pois: [poi] })
+    setSearchQuery('') // Clear search query
+    setSelectedPOI(poi) // Keep POI selected for potential navigation
+    setSearchViewMode('map') // Switch to map view
+    setCurrentScreen('search') // Navigate to search screen
+  }
+
   const renderScreen = () => {
     switch (currentScreen) {
       case 'home':
@@ -550,6 +559,7 @@ export default function App() {
             onBack={handleBackFromPOI}
             onPlaceSelect={handlePlaceSelectFromPOI}
             onGetDirections={handleGetDirections}
+            onNavigateToMapWithPOI={handleNavigateToMapWithPOI}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 

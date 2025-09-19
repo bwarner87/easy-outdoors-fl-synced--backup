@@ -119,8 +119,16 @@ export default function SearchMapView({
         zoom: 14 // Zoom in closer for single place view
       })
       setInitialCenterSet(true)
-    } else if (searchResults.places.length !== 1 || searchResults.pois.length !== 0) {
-      // Reset flag when search results change away from single place
+    } else if (searchResults.pois.length === 1 && searchResults.places.length === 0 && !initialCenterSet) {
+      const poi = searchResults.pois[0]
+      setViewState({
+        longitude: poi.lon,
+        latitude: poi.lat,
+        zoom: 15 // Zoom in even closer for single POI view
+      })
+      setInitialCenterSet(true)
+    } else if ((searchResults.places.length !== 1 && searchResults.pois.length !== 1) || (searchResults.places.length > 0 && searchResults.pois.length > 0)) {
+      // Reset flag when search results change away from single item
       setInitialCenterSet(false)
     }
   }, [searchResults.places, searchResults.pois, initialCenterSet])

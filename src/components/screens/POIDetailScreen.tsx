@@ -27,11 +27,18 @@ interface POIDetailScreenProps {
   onNavigate?: () => void
   onPlaceSelect?: (placeId: string) => void
   onGetDirections?: (poi: POI) => Promise<void>
+  onNavigateToMapWithPOI?: (poi: POI) => void
   favoritesState: FavoritesState
 }
 
-export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, favoritesState }: POIDetailScreenProps) {
+export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, onNavigateToMapWithPOI, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
+
+  const handleViewOnMap = () => {
+    if (onNavigateToMapWithPOI) {
+      onNavigateToMapWithPOI(poi)
+    }
+  }
 
   const handleGetDirections = async () => {
     if (onGetDirections) {
@@ -113,7 +120,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               <TrafficSign size={16} className="mr-2" />
               Get Directions
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleViewOnMap}>
               <MapPinArea size={16} className="mr-2" />
               View on Map
             </Button>
