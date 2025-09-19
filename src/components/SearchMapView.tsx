@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import Supercluster from 'supercluster'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import { 
   NavigationArrow as DirectionsIcon,
@@ -12,7 +13,15 @@ import {
   ArrowLeft,
   Funnel,
   City,
-  ListDashes
+  ListDashes,
+  MapPin,
+  MapPinArea,
+  Star,
+  Heart,
+  Park,
+  PersonSimpleHike,
+  EyeSlash,
+  Eye
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
@@ -106,9 +115,31 @@ export default function SearchMapView({
   })
   const [popupData, setPopupData] = useState<PopupData | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<{ item: Place | POI, itemType: 'place' | 'poi' } | null>(null)
+  const [showBottomCards, setShowBottomCards] = useState(true)
   
   // Track when we need to center on search results
   const [lastCenteredResultsId, setLastCenteredResultsId] = useState<string | null>(null)
+  
+  // Clear selected item when view state changes significantly (e.g., zooming/panning away)
+  useEffect(() => {
+    // Optional: Clear selection when user moves map significantly
+    // This provides a clean UX when user navigates away from selected area
+  }, [viewState])
+
+  // Scroll to selected card when marker is clicked
+  useEffect(() => {
+    if (selectedItem && showBottomCards) {
+      const cardElement = document.getElementById(`card-${selectedItem.itemType}-${selectedItem.item.id}`)
+      if (cardElement) {
+        cardElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'nearest', 
+          inline: 'center' 
+        })
+      }
+    }
+  }, [selectedItem, showBottomCards])
   
   useEffect(() => {
     // Always center when becoming visible and we have search results
@@ -336,12 +367,9 @@ export default function SearchMapView({
   }, [unifiedCluster])
 
   const handleMarkerClick = useCallback((item: Place | POI, itemType: 'place' | 'poi') => {
-    setPopupData({
-      item,
-      itemType,
-      longitude: item.lon,
-      latitude: item.lat
-    })
+    // Set selected item and close any popup
+    setSelectedItem({ item, itemType })
+    setPopupData(null)
   }, [])
 
   const handleCenterOnLocation = useCallback(() => {
@@ -453,6 +481,7 @@ export default function SearchMapView({
     } else if (item) {
       // Render individual marker based on type
       const itemType = feature.properties.itemType
+      const isSelected = selectedItem?.item.id === item.id && selectedItem?.itemType === itemType
       
       if (itemType === 'place') {
         return (
@@ -468,7 +497,7 @@ export default function SearchMapView({
               <svg width="24" height="24" viewBox="0 0 24 24">
                 <path 
                   d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" 
-                  fill="#036939" 
+                  fill={isSelected ? "#965716" : "#036939"} 
                   stroke="white" 
                   strokeWidth="2"
                 />
@@ -489,7 +518,7 @@ export default function SearchMapView({
               onClick={() => handleMarkerClick(item, 'poi')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16">
-                <circle cx="8" cy="8" r="7" fill="#66C800" stroke="white" strokeWidth="2" />
+                <circle cx="8" cy="8" r="7" fill={isSelected ? "#965716" : "#66C800"} stroke="white" strokeWidth="2" />
                 <circle cx="8" cy="8" r="3" fill="white" />
               </svg>
             </div>
@@ -735,6 +764,182 @@ export default function SearchMapView({
             title="Back to list view"
           >
             <ListDashes size={18} />
+          </Button>
+        </div>
+      )}
+
+      {/* Bottom Card List */}
+      {(placesToShow.length > 0 || poisToShow.length > 0) && showBottomCards && (
+        <div className="absolute bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-sm border-t border-border">
+          {/* Toggle Button */}
+          <div className="flex justify-center pt-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowBottomCards(false)}
+              className="h-8 w-8 p-0"
+            >
+              <EyeSlash size={16} />
+            </Button>
+          </div>
+          
+          {/* Horizontal Scrollable Card List */}
+          <div className="p-3">
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {/* Place cards */}
+              {placesToShow.map((place) => (
+                <Card 
+                  key={`place-${place.id}`}
+                  id={`card-place-${place.id}`}
+                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-lg transition-all duration-200 ${
+                    selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
+                      ? 'ring-2 ring-primary' 
+                      : ''
+                  }`}
+                  onClick={() => {
+                    setSelectedItem({ item: place, itemType: 'place' })
+                    onPlaceSelect?.(place)
+                  }}
+                >
+                  <CardContent className="p-3">
+                    <div className="flex items-start gap-3">
+                      {/* Icon */}
+                      <div className="flex-shrink-0 mt-1">
+                        <MapPinArea size={20} className="text-primary" />
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              favoritesState.togglePlaceFavorite(place.id)
+                            }}
+                            className="h-6 w-6 p-0 flex-shrink-0"
+                          >
+                            <Heart 
+                              size={14} 
+                              weight={favoritesState.isPlaceFavorite(place.id) ? 'fill' : 'regular'}
+                              className={favoritesState.isPlaceFavorite(place.id) ? 'text-red-500' : 'text-muted-foreground'}
+                            />
+                          </Button>
+                        </div>
+                        
+                        {/* Rating */}
+                        {place.rating && (
+                          <div className="flex items-center gap-1 mt-1">
+                            <Star size={12} weight="fill" className="text-yellow-500" />
+                            <span className="text-xs text-muted-foreground">{place.rating}</span>
+                          </div>
+                        )}
+                        
+                        {/* Designations */}
+                        <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                          <Park size={12} />
+                          <span className="line-clamp-1">
+                            {getDesignationNames(place.designations || []).join(', ') || 'No designations'}
+                          </span>
+                        </div>
+                        
+                        {/* Counts */}
+                        <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <MapPin size={12} />
+                            <span>{place.pointsOfInterest?.length || 0}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <PersonSimpleHike size={12} />
+                            <span>{place.activities?.length || 0}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+              
+              {/* POI cards */}
+              {poisToShow.map((poi) => (
+                <Card 
+                  key={`poi-${poi.id}`}
+                  id={`card-poi-${poi.id}`}
+                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-lg transition-all duration-200 ${
+                    selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
+                      ? 'ring-2 ring-primary' 
+                      : ''
+                  }`}
+                  onClick={() => {
+                    setSelectedItem({ item: poi, itemType: 'poi' })
+                    onPOISelect?.(poi)
+                  }}
+                >
+                  <CardContent className="p-3">
+                    <div className="flex items-start gap-3">
+                      {/* Icon */}
+                      <div className="flex-shrink-0 mt-1">
+                        <MapPin size={20} className="text-lime-600" />
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              favoritesState.togglePOIFavorite(poi.id)
+                            }}
+                            className="h-6 w-6 p-0 flex-shrink-0"
+                          >
+                            <Heart 
+                              size={14} 
+                              weight={favoritesState.isPOIFavorite(poi.id) ? 'fill' : 'regular'}
+                              className={favoritesState.isPOIFavorite(poi.id) ? 'text-red-500' : 'text-muted-foreground'}
+                            />
+                          </Button>
+                        </div>
+                        
+                        {/* Rating */}
+                        {poi.rating && (
+                          <div className="flex items-center gap-1 mt-1">
+                            <Star size={12} weight="fill" className="text-yellow-500" />
+                            <span className="text-xs text-muted-foreground">{poi.rating}</span>
+                          </div>
+                        )}
+                        
+                        {/* Feature Type */}
+                        <div className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                          {poi.taxonomies?.map(taxId => {
+                            const taxonomy = getTaxonomyById(taxId)
+                            return taxonomy?.name
+                          }).filter(Boolean).join(', ') || 'Feature'}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Show Bottom Cards Button - when cards are hidden */}
+      {(placesToShow.length > 0 || poisToShow.length > 0) && !showBottomCards && (
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-20">
+          <Button
+            size="sm"
+            onClick={() => setShowBottomCards(true)}
+            className="shadow-lg bg-background text-foreground hover:bg-muted"
+            title="Show results"
+          >
+            <Eye size={16} />
           </Button>
         </div>
       )}
