@@ -109,29 +109,49 @@ export default function SearchMapView({
   
   // Center map on place if only one place is provided (e.g., from home screen map pin click)
   const [initialCenterSet, setInitialCenterSet] = useState(false)
+  const [lastSingleItemId, setLastSingleItemId] = useState<string | null>(null)
   
   useEffect(() => {
-    if (searchResults.places.length === 1 && searchResults.pois.length === 0 && !initialCenterSet) {
-      const place = searchResults.places[0]
-      setViewState({
-        longitude: place.lon,
-        latitude: place.lat,
-        zoom: 14 // Zoom in closer for single place view
-      })
-      setInitialCenterSet(true)
-    } else if (searchResults.pois.length === 1 && searchResults.places.length === 0 && !initialCenterSet) {
-      const poi = searchResults.pois[0]
-      setViewState({
-        longitude: poi.lon,
-        latitude: poi.lat,
-        zoom: 15 // Zoom in even closer for single POI view
-      })
-      setInitialCenterSet(true)
-    } else if ((searchResults.places.length !== 1 && searchResults.pois.length !== 1) || (searchResults.places.length > 0 && searchResults.pois.length > 0)) {
-      // Reset flag when search results change away from single item
+    // Reset the flag when component becomes visible (navigating to map view)
+    if (visible) {
       setInitialCenterSet(false)
     }
-  }, [searchResults.places, searchResults.pois, initialCenterSet])
+  }, [visible])
+  
+  useEffect(() => {
+    const isSinglePlace = searchResults.places.length === 1 && searchResults.pois.length === 0
+    const isSinglePOI = searchResults.pois.length === 1 && searchResults.places.length === 0
+    
+    if (isSinglePlace) {
+      const place = searchResults.places[0]
+      // Only center if this is a different place or we haven't centered yet
+      if (!initialCenterSet || lastSingleItemId !== place.id) {
+        setViewState({
+          longitude: place.lon,
+          latitude: place.lat,
+          zoom: 14 // Zoom in closer for single place view
+        })
+        setInitialCenterSet(true)
+        setLastSingleItemId(place.id)
+      }
+    } else if (isSinglePOI) {
+      const poi = searchResults.pois[0]
+      // Only center if this is a different POI or we haven't centered yet
+      if (!initialCenterSet || lastSingleItemId !== poi.id) {
+        setViewState({
+          longitude: poi.lon,
+          latitude: poi.lat,
+          zoom: 15 // Zoom in even closer for single POI view
+        })
+        setInitialCenterSet(true)
+        setLastSingleItemId(poi.id)
+      }
+    } else if (!isSinglePlace && !isSinglePOI) {
+      // Reset flag when search results change away from single item
+      setInitialCenterSet(false)
+      setLastSingleItemId(null)
+    }
+  }, [searchResults.places, searchResults.pois, initialCenterSet, lastSingleItemId])
   
   // Center map on selected location when navigating to map view
   useEffect(() => {
