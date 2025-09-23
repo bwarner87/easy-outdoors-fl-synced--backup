@@ -179,11 +179,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
           {/* Content Section - 60% height */}
           <div className="h-[60%] px-3 pb-3 flex flex-col overflow-hidden">
-            {/* Title - No top padding, directly adjacent to image */}
-            <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2 pt-2">{place.name}</h4>
-            
-            {/* Place Name */}
-            <p className="text-xs text-muted-foreground mb-2">{place.name}</p>
+            {/* Title - No padding, directly adjacent to image */}
+            <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
 
             {/* Bottom Section */}
             <div className="mt-auto">

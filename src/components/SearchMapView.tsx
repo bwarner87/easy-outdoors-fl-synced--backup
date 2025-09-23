@@ -841,7 +841,7 @@ export default function SearchMapView({
                   
                   {/* Content below image */}
                   <CardContent className="px-3 pb-3 flex-1">
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2">
                       <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
                       
                       {/* Rating */}
@@ -923,7 +923,7 @@ export default function SearchMapView({
                   
                   {/* Content below image */}
                   <CardContent className="px-3 pb-3 flex-1">
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2">
                       <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
                       
                       {/* Rating */}
