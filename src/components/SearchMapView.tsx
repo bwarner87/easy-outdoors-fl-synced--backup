@@ -798,7 +798,7 @@ export default function SearchMapView({
                 <Card 
                   key={`place-${place.id}`}
                   id={`card-place-${place.id}`}
-                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden ${
+                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden ${
                     selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -808,8 +808,8 @@ export default function SearchMapView({
                     onPlaceSelect?.(place)
                   }}
                 >
-                  {/* Image placeholder - top 30% of card */}
-                  <div className="relative h-16 w-full bg-gradient-to-br from-primary/20 to-secondary/20">
+                  {/* Image placeholder - top 40% of card */}
+                  <div className="relative h-16 w-full bg-gradient-to-br from-primary/20 to-secondary/20" style={{ height: '40%' }}>
                     {/* Overlay icons in upper right */}
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
@@ -875,7 +875,7 @@ export default function SearchMapView({
                 <Card 
                   key={`poi-${poi.id}`}
                   id={`card-poi-${poi.id}`}
-                  className={`flex-shrink-0 w-64 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden ${
+                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden ${
                     selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -885,8 +885,8 @@ export default function SearchMapView({
                     onPOISelect?.(poi)
                   }}
                 >
-                  {/* Image placeholder - top 30% of card */}
-                  <div className="relative h-16 w-full bg-gradient-to-br from-lime-100 to-lime-200">
+                  {/* Image placeholder - top 40% of card */}
+                  <div className="relative h-16 w-full bg-gradient-to-br from-lime-100 to-lime-200" style={{ height: '40%' }}>
                     {/* Overlay icons in upper right */}
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
