@@ -809,66 +809,68 @@ export default function SearchMapView({
                     onPlaceSelect?.(place)
                   }}
                 >
-                  {/* Image placeholder - top 40% of card */}
-                  <div className="relative h-16 w-full" style={{ height: '40%' }}>
-                    <img 
-                      src={cardImagePlaceholder} 
-                      alt={place.name}
-                      className="w-full h-full object-cover"
-                    />
-                    {/* Overlay icons in upper right */}
-                    <div className="absolute top-2 right-2 flex items-center gap-1">
-                      <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
-                        <MapPinArea size={14} className="text-primary" />
+                  <CardContent className="p-0 h-full flex flex-col">
+                    {/* Image placeholder - top 40% of card */}
+                    <div className="relative h-16 w-full" style={{ height: '40%' }}>
+                      <img 
+                        src={cardImagePlaceholder} 
+                        alt={place.name}
+                        className="w-full h-full object-cover"
+                      />
+                      {/* Overlay icons in upper right */}
+                      <div className="absolute top-2 right-2 flex items-center gap-1">
+                        <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
+                          <MapPinArea size={14} className="text-primary" />
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            favoritesState.togglePlaceFavorite(place.id)
+                          }}
+                          className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
+                        >
+                          <Heart 
+                            size={14} 
+                            weight={favoritesState.isPlaceFavorite(place.id) ? 'fill' : 'regular'}
+                            className={favoritesState.isPlaceFavorite(place.id) ? 'text-red-500' : 'text-muted-foreground'}
+                          />
+                        </Button>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          favoritesState.togglePlaceFavorite(place.id)
-                        }}
-                        className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
-                      >
-                        <Heart 
-                          size={14} 
-                          weight={favoritesState.isPlaceFavorite(place.id) ? 'fill' : 'regular'}
-                          className={favoritesState.isPlaceFavorite(place.id) ? 'text-red-500' : 'text-muted-foreground'}
-                        />
-                      </Button>
                     </div>
-                  </div>
-                  
-                  {/* Content below image */}
-                  <CardContent className="px-3 pb-3 flex-1">
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
-                      
-                      {/* Rating */}
-                      {place.rating && (
-                        <div className="flex items-center gap-1">
-                          <Star size={12} weight="fill" className="text-yellow-500" />
-                          <span className="text-xs text-muted-foreground">{place.rating}</span>
+                    
+                    {/* Content below image */}
+                    <div className="px-3 pb-3 pt-2 flex-1">
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
+                        
+                        {/* Rating */}
+                        {place.rating && (
+                          <div className="flex items-center gap-1">
+                            <Star size={12} weight="fill" className="text-yellow-500" />
+                            <span className="text-xs text-muted-foreground">{place.rating}</span>
+                          </div>
+                        )}
+                        
+                        {/* Designations */}
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Park size={12} />
+                          <span className="line-clamp-1">
+                            {getDesignationNames(place.designations || []).join(', ') || 'No designations'}
+                          </span>
                         </div>
-                      )}
-                      
-                      {/* Designations */}
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Park size={12} />
-                        <span className="line-clamp-1">
-                          {getDesignationNames(place.designations || []).join(', ') || 'No designations'}
-                        </span>
-                      </div>
-                      
-                      {/* Counts */}
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={12} />
-                          <span>{place.pointsOfInterest?.length || 0}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <PersonSimpleHike size={12} />
-                          <span>{place.activities?.length || 0}</span>
+                        
+                        {/* Counts */}
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <MapPin size={12} />
+                            <span>{place.pointsOfInterest?.length || 0}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <PersonSimpleHike size={12} />
+                            <span>{place.activities?.length || 0}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -891,55 +893,57 @@ export default function SearchMapView({
                     onPOISelect?.(poi)
                   }}
                 >
-                  {/* Image placeholder - top 40% of card */}
-                  <div className="relative h-16 w-full" style={{ height: '40%' }}>
-                    <img 
-                      src={cardImagePlaceholder} 
-                      alt={poi.name}
-                      className="w-full h-full object-cover"
-                    />
-                    {/* Overlay icons in upper right */}
-                    <div className="absolute top-2 right-2 flex items-center gap-1">
-                      <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
-                        <MapPin size={14} className="text-lime-600" />
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          favoritesState.togglePOIFavorite(poi.id)
-                        }}
-                        className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
-                      >
-                        <Heart 
-                          size={14} 
-                          weight={favoritesState.isPOIFavorite(poi.id) ? 'fill' : 'regular'}
-                          className={favoritesState.isPOIFavorite(poi.id) ? 'text-red-500' : 'text-muted-foreground'}
-                        />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  {/* Content below image */}
-                  <CardContent className="px-3 pb-3 flex-1">
-                    <div className="space-y-2">
-                      <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
-                      
-                      {/* Rating */}
-                      {poi.rating && (
-                        <div className="flex items-center gap-1">
-                          <Star size={12} weight="fill" className="text-yellow-500" />
-                          <span className="text-xs text-muted-foreground">{poi.rating}</span>
+                  <CardContent className="p-0 h-full flex flex-col">
+                    {/* Image placeholder - top 40% of card */}
+                    <div className="relative h-16 w-full" style={{ height: '40%' }}>
+                      <img 
+                        src={cardImagePlaceholder} 
+                        alt={poi.name}
+                        className="w-full h-full object-cover"
+                      />
+                      {/* Overlay icons in upper right */}
+                      <div className="absolute top-2 right-2 flex items-center gap-1">
+                        <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
+                          <MapPin size={14} className="text-lime-600" />
                         </div>
-                      )}
-                      
-                      {/* Feature Type */}
-                      <div className="text-xs text-muted-foreground line-clamp-1">
-                        {poi.taxonomies?.map(taxId => {
-                          const taxonomy = getTaxonomyById(taxId)
-                          return taxonomy?.name
-                        }).filter(Boolean).join(', ') || 'Feature'}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            favoritesState.togglePOIFavorite(poi.id)
+                          }}
+                          className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
+                        >
+                          <Heart 
+                            size={14} 
+                            weight={favoritesState.isPOIFavorite(poi.id) ? 'fill' : 'regular'}
+                            className={favoritesState.isPOIFavorite(poi.id) ? 'text-red-500' : 'text-muted-foreground'}
+                          />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {/* Content below image */}
+                    <div className="px-3 pb-3 pt-2 flex-1">
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
+                        
+                        {/* Rating */}
+                        {poi.rating && (
+                          <div className="flex items-center gap-1">
+                            <Star size={12} weight="fill" className="text-yellow-500" />
+                            <span className="text-xs text-muted-foreground">{poi.rating}</span>
+                          </div>
+                        )}
+                        
+                        {/* Feature Type */}
+                        <div className="text-xs text-muted-foreground line-clamp-1">
+                          {poi.taxonomies?.map(taxId => {
+                            const taxonomy = getTaxonomyById(taxId)
+                            return taxonomy?.name
+                          }).filter(Boolean).join(', ') || 'Feature'}
+                        </div>
                       </div>
                     </div>
                   </CardContent>

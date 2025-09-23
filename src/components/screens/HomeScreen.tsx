@@ -178,8 +178,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
           </div>
 
           {/* Content Section - 60% height */}
-          <div className="h-[60%] px-3 pb-3 flex flex-col overflow-hidden">
-            {/* Title - No padding, directly adjacent to image */}
+          <div className="h-[60%] px-3 pb-3 pt-2 flex flex-col overflow-hidden">
+            {/* Title - Right below image with minimal spacing */}
             <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
 
             {/* Bottom Section */}
