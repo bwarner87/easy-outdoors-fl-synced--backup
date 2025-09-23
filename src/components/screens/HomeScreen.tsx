@@ -34,6 +34,7 @@ import {
   type Taxonomy, 
   type Designation 
 } from '@/lib/data'
+import cardImagePlaceholder from '@/assets/images/card_image_placeholder.jpg'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
@@ -150,18 +151,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         <CardContent className="p-0 h-full flex flex-col">
           {/* Image Section - Fixed 40% height */}
           <div className="relative h-[40%] bg-muted overflow-hidden">
-            {place.image ? (
-              <img 
-                src={place.image} 
-                alt={place.name}
-                className="w-full h-full object-cover"
-                draggable={false}
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Mountains size={24} className="text-muted-foreground" />
-              </div>
-            )}
+            <img 
+              src={cardImagePlaceholder} 
+              alt={place.name}
+              className="w-full h-full object-cover"
+              draggable={false}
+            />
             {/* Overlay Icons */}
             <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
               <Button 

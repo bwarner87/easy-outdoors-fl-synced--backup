@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react'
 import { type Place } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
+import cardImagePlaceholder from '@/assets/images/card_image_placeholder.jpg'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
@@ -48,15 +49,11 @@ export default function PlaceCard({
         <div className="flex gap-2 flex-1">
           {/* Place Image */}
           <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-            {place.image ? (
-              <img 
-                src={place.image} 
-                alt={place.name}
-                className="w-full h-full object-cover rounded-lg"
-              />
-            ) : (
-              <MapPin size={20} className="text-muted-foreground" />
-            )}
+            <img 
+              src={cardImagePlaceholder} 
+              alt={place.name}
+              className="w-full h-full object-cover rounded-lg"
+            />
           </div>
 
           {/* Place Info */}

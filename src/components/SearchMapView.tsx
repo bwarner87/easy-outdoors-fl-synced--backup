@@ -27,6 +27,7 @@ import {
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
 import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
+import cardImagePlaceholder from '@/assets/images/card_image_placeholder.jpg'
 
 interface FavoritesState {
   favoritePlaces: string[]
@@ -809,7 +810,12 @@ export default function SearchMapView({
                   }}
                 >
                   {/* Image placeholder - top 40% of card */}
-                  <div className="relative h-16 w-full bg-gradient-to-br from-primary/20 to-secondary/20" style={{ height: '40%' }}>
+                  <div className="relative h-16 w-full" style={{ height: '40%' }}>
+                    <img 
+                      src={cardImagePlaceholder} 
+                      alt={place.name}
+                      className="w-full h-full object-cover"
+                    />
                     {/* Overlay icons in upper right */}
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
@@ -886,7 +892,12 @@ export default function SearchMapView({
                   }}
                 >
                   {/* Image placeholder - top 40% of card */}
-                  <div className="relative h-16 w-full bg-gradient-to-br from-lime-100 to-lime-200" style={{ height: '40%' }}>
+                  <div className="relative h-16 w-full" style={{ height: '40%' }}>
+                    <img 
+                      src={cardImagePlaceholder} 
+                      alt={poi.name}
+                      className="w-full h-full object-cover"
+                    />
                     {/* Overlay icons in upper right */}
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
