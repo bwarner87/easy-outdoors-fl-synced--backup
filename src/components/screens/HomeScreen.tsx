@@ -148,13 +148,13 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none" 
         onClick={handleCardClick}
       >
-        <CardContent className="p-0 h-full flex flex-col">
-          {/* Image Section - Fixed 40% height */}
-          <div className="relative h-[40%] bg-muted overflow-hidden">
+        <CardContent className="p-0 h-full flex flex-col relative">
+          {/* Image Section - Absolute positioned to start from very top */}
+          <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '40%' }}>
             <img 
               src={cardImagePlaceholder} 
               alt={place.name}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover block"
               draggable={false}
             />
             {/* Overlay Icons */}
@@ -177,8 +177,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             </div>
           </div>
 
-          {/* Content Section - 60% height */}
-          <div className="h-[60%] px-3 pb-3 pt-2 flex flex-col overflow-hidden">
+          {/* Content Section - positioned below image with top margin */}
+          <div className="px-3 pb-3 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '40%', height: '60%' }}>
             {/* Title - Right below image with minimal spacing */}
             <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
 
