@@ -841,7 +841,7 @@ export default function SearchMapView({
                     </div>
                     
                     {/* Content below image */}
-                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '50%' }}>
+                    <div className="px-3 pb-3 pt-3 flex-1" style={{ marginTop: '50%' }}>
                       <div className="space-y-2">
                         <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
                         
@@ -925,7 +925,7 @@ export default function SearchMapView({
                     </div>
                     
                     {/* Content below image */}
-                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '50%' }}>
+                    <div className="px-3 pb-3 pt-3 flex-1" style={{ marginTop: '50%' }}>
                       <div className="space-y-2">
                         <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
                         
