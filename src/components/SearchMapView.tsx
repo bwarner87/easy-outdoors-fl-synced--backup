@@ -806,9 +806,12 @@ export default function SearchMapView({
                     id={`card-place-${place.id}`}
                     className={`cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none p-0 ${
                       selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
-                        ? 'ring-2 ring-primary' 
+                        ? 'ring-2' 
                         : ''
                     }`}
+                    style={{
+                      borderColor: selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' ? '#965716' : undefined
+                    }}
                     onClick={() => {
                       setSelectedItem({ item: place, itemType: 'place' })
                       onPlaceSelect?.(place)
@@ -894,9 +897,12 @@ export default function SearchMapView({
                   id={`card-poi-${poi.id}`}
                   className={`cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none p-0 ${
                     selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
-                      ? 'ring-2 ring-primary' 
+                      ? 'ring-2' 
                       : ''
                   }`}
+                  style={{
+                    borderColor: selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' ? '#965716' : undefined
+                  }}
                   onClick={() => {
                     setSelectedItem({ item: poi, itemType: 'poi' })
                     onPOISelect?.(poi)
