@@ -795,95 +795,104 @@ export default function SearchMapView({
               {...dragProps}
             >
               {/* Place cards */}
-              {placesToShow.map((place) => (
-                <Card 
-                  key={`place-${place.id}`}
-                  id={`card-place-${place.id}`}
-                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col p-0 ${
-                    selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
-                      ? 'ring-2 ring-primary' 
-                      : ''
-                  }`}
-                  onClick={() => {
-                    setSelectedItem({ item: place, itemType: 'place' })
-                    onPlaceSelect?.(place)
-                  }}
-                >
-                  <CardContent className="p-0 h-full flex flex-col relative">
-                    {/* Image placeholder - absolute positioned to start from very top */}
-                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '50%' }}>
-                      <img 
-                        src={cardImagePlaceholder} 
-                        alt={place.name}
-                        className="w-full h-full object-cover block"
-                      />
-                      {/* Overlay icons in upper right */}
-                      <div className="absolute top-2 right-2 flex items-center gap-1">
-                        <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
-                          <MapPinArea size={14} className="text-primary" />
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            favoritesState.togglePlaceFavorite(place.id)
-                          }}
-                          className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
-                        >
-                          <Heart 
-                            size={14} 
-                            weight={favoritesState.isPlaceFavorite(place.id) ? 'fill' : 'regular'}
-                            className={favoritesState.isPlaceFavorite(place.id) ? 'text-red-500' : 'text-muted-foreground'}
-                          />
-                        </Button>
-                      </div>
-                    </div>
-                    
-                    {/* Content below image */}
-                    <div className="px-3 pb-3 pt-3 flex-1" style={{ marginTop: '50%' }}>
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
-                        
-                        {/* Rating */}
-                        {place.rating && (
-                          <div className="flex items-center gap-1">
-                            <Star size={12} weight="fill" className="text-yellow-500" />
-                            <span className="text-xs text-muted-foreground">{place.rating}</span>
-                          </div>
-                        )}
-                        
-                        {/* Designations */}
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Park size={12} />
-                          <span className="line-clamp-1">
-                            {getDesignationNames(place.designations || []).join(', ') || 'No designations'}
-                          </span>
-                        </div>
-                        
-                        {/* Counts */}
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <MapPin size={12} />
-                            <span>{place.pointsOfInterest?.length || 0}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <PersonSimpleHike size={12} />
-                            <span>{place.activities?.length || 0}</span>
-                          </div>
+              {placesToShow.map((place) => {
+                const poiCount = place.pointsOfInterest?.length || 0
+                const activityCount = place.activities?.length || 0
+                const designationsCount = place.designations?.length || 0
+                
+                return (
+                  <Card 
+                    key={`place-${place.id}`}
+                    id={`card-place-${place.id}`}
+                    className={`cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none p-0 ${
+                      selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
+                        ? 'ring-2 ring-primary' 
+                        : ''
+                    }`}
+                    onClick={() => {
+                      setSelectedItem({ item: place, itemType: 'place' })
+                      onPlaceSelect?.(place)
+                    }}
+                  >
+                    <CardContent className="p-0 h-full flex flex-col relative">
+                      {/* Image Section - Absolute positioned to start from very top */}
+                      <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '50%' }}>
+                        <img 
+                          src={cardImagePlaceholder} 
+                          alt={place.name}
+                          className="w-full h-full object-cover block"
+                          draggable={false}
+                        />
+                        {/* Overlay Icons - No map pin for map view */}
+                        <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              favoritesState.togglePlaceFavorite(place.id)
+                            }}
+                            className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
+                          >
+                            <Heart 
+                              size={12} 
+                              weight={favoritesState.isPlaceFavorite(place.id) ? 'fill' : 'regular'}
+                              className={favoritesState.isPlaceFavorite(place.id) ? 'text-red-500' : 'text-muted-foreground'}
+                            />
+                          </Button>
                         </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+
+                      {/* Content Section - positioned below image with top margin */}
+                      <div className="px-3 pb-2 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                        {/* Title - Right below image with adequate spacing */}
+                        <h4 className="font-semibold text-sm leading-tight mb-3 line-clamp-2">{place.name}</h4>
+
+                        {/* Bottom Section */}
+                        <div className="mt-auto">
+                          <div className="bg-background rounded p-2">
+                            {/* Single row with counts and rating */}
+                            <div className="flex items-center justify-between">
+                              {/* Counts */}
+                              <div className="flex gap-2 text-sm text-muted-foreground items-center">
+                                <div className="flex items-center gap-1">
+                                  <MapPin size={14} />
+                                  <span>{poiCount}</span>
+                                </div>
+                                <span>|</span>
+                                <div className="flex items-center gap-1">
+                                  <Park size={14} />
+                                  <span>{designationsCount}</span>
+                                </div>
+                                <span>|</span>
+                                <div className="flex items-center gap-1">
+                                  <PersonSimpleHike size={14} />
+                                  <span>{activityCount}</span>
+                                </div>
+                              </div>
+                              
+                              {/* Rating - Right aligned */}
+                              {place.rating && (
+                                <div className="flex items-center gap-1">
+                                  <Star size={14} className="fill-current text-yellow-500" />
+                                  <span className="text-sm font-medium">{place.rating}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
               
               {/* POI cards */}
               {poisToShow.map((poi) => (
                 <Card 
                   key={`poi-${poi.id}`}
                   id={`card-poi-${poi.id}`}
-                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col p-0 ${
+                  className={`cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none p-0 ${
                     selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -894,18 +903,16 @@ export default function SearchMapView({
                   }}
                 >
                   <CardContent className="p-0 h-full flex flex-col relative">
-                    {/* Image placeholder - absolute positioned to start from very top */}
-                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '50%' }}>
+                    {/* Image Section - Absolute positioned to start from very top */}
+                    <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '50%' }}>
                       <img 
                         src={cardImagePlaceholder} 
                         alt={poi.name}
                         className="w-full h-full object-cover block"
+                        draggable={false}
                       />
-                      {/* Overlay icons in upper right */}
-                      <div className="absolute top-2 right-2 flex items-center gap-1">
-                        <div className="bg-background/90 backdrop-blur-sm rounded-full p-1">
-                          <MapPin size={14} className="text-lime-600" />
-                        </div>
+                      {/* Overlay Icons - No map pin for map view */}
+                      <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
                         <Button
                           variant="ghost"
                           size="sm"
@@ -913,36 +920,43 @@ export default function SearchMapView({
                             e.stopPropagation()
                             favoritesState.togglePOIFavorite(poi.id)
                           }}
-                          className="h-6 w-6 p-0 bg-background/90 backdrop-blur-sm rounded-full hover:bg-background/100"
+                          className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
                         >
                           <Heart 
-                            size={14} 
+                            size={12} 
                             weight={favoritesState.isPOIFavorite(poi.id) ? 'fill' : 'regular'}
                             className={favoritesState.isPOIFavorite(poi.id) ? 'text-red-500' : 'text-muted-foreground'}
                           />
                         </Button>
                       </div>
                     </div>
-                    
-                    {/* Content below image */}
-                    <div className="px-3 pb-3 pt-3 flex-1" style={{ marginTop: '50%' }}>
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
-                        
-                        {/* Rating */}
-                        {poi.rating && (
-                          <div className="flex items-center gap-1">
-                            <Star size={12} weight="fill" className="text-yellow-500" />
-                            <span className="text-xs text-muted-foreground">{poi.rating}</span>
+
+                    {/* Content Section - positioned below image with top margin */}
+                    <div className="px-3 pb-2 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                      {/* Title - Right below image with adequate spacing */}
+                      <h4 className="font-semibold text-sm leading-tight mb-3 line-clamp-2">{poi.name}</h4>
+
+                      {/* Bottom Section */}
+                      <div className="mt-auto">
+                        <div className="bg-background rounded p-2">
+                          {/* Single row with feature type and rating */}
+                          <div className="flex items-center justify-between">
+                            {/* Feature Type */}
+                            <div className="text-sm text-muted-foreground line-clamp-1">
+                              {poi.taxonomies?.map(taxId => {
+                                const taxonomy = getTaxonomyById(taxId)
+                                return taxonomy?.name
+                              }).filter(Boolean).join(', ') || 'Feature'}
+                            </div>
+                            
+                            {/* Rating - Right aligned */}
+                            {poi.rating && (
+                              <div className="flex items-center gap-1">
+                                <Star size={14} className="fill-current text-yellow-500" />
+                                <span className="text-sm font-medium">{poi.rating}</span>
+                              </div>
+                            )}
                           </div>
-                        )}
-                        
-                        {/* Feature Type */}
-                        <div className="text-xs text-muted-foreground line-clamp-1">
-                          {poi.taxonomies?.map(taxId => {
-                            const taxonomy = getTaxonomyById(taxId)
-                            return taxonomy?.name
-                          }).filter(Boolean).join(', ') || 'Feature'}
                         </div>
                       </div>
                     </div>
