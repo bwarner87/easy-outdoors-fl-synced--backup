@@ -799,7 +799,7 @@ export default function SearchMapView({
                 <Card 
                   key={`place-${place.id}`}
                   id={`card-place-${place.id}`}
-                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col ${
+                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col p-0 ${
                     selectedItem?.item.id === place.id && selectedItem?.itemType === 'place' 
                       ? 'ring-2 ring-primary' 
                       : ''
@@ -883,7 +883,7 @@ export default function SearchMapView({
                 <Card 
                   key={`poi-${poi.id}`}
                   id={`card-poi-${poi.id}`}
-                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col ${
+                  className={`flex-shrink-0 w-64 h-40 cursor-pointer hover:shadow-xl transition-all duration-200 bg-background/95 backdrop-blur-sm border border-border shadow-lg overflow-hidden flex flex-col p-0 ${
                     selectedItem?.item.id === poi.id && selectedItem?.itemType === 'poi' 
                       ? 'ring-2 ring-primary' 
                       : ''

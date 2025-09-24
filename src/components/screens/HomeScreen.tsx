@@ -145,7 +145,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
 
     return (
       <Card 
-        className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none" 
+        className="cursor-pointer hover:shadow-md transition-shadow h-48 w-60 flex-shrink-0 overflow-hidden select-none p-0" 
         onClick={handleCardClick}
       >
         <CardContent className="p-0 h-full flex flex-col relative">
