@@ -811,7 +811,7 @@ export default function SearchMapView({
                 >
                   <CardContent className="p-0 h-full flex flex-col relative">
                     {/* Image placeholder - absolute positioned to start from very top */}
-                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '40%' }}>
+                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '50%' }}>
                       <img 
                         src={cardImagePlaceholder} 
                         alt={place.name}
@@ -841,7 +841,7 @@ export default function SearchMapView({
                     </div>
                     
                     {/* Content below image */}
-                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '40%' }}>
+                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '50%' }}>
                       <div className="space-y-2">
                         <h3 className="font-semibold text-sm line-clamp-1">{place.name}</h3>
                         
@@ -895,7 +895,7 @@ export default function SearchMapView({
                 >
                   <CardContent className="p-0 h-full flex flex-col relative">
                     {/* Image placeholder - absolute positioned to start from very top */}
-                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '40%' }}>
+                    <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{ height: '50%' }}>
                       <img 
                         src={cardImagePlaceholder} 
                         alt={poi.name}
@@ -925,7 +925,7 @@ export default function SearchMapView({
                     </div>
                     
                     {/* Content below image */}
-                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '40%' }}>
+                    <div className="px-3 pb-3 pt-2 flex-1" style={{ marginTop: '50%' }}>
                       <div className="space-y-2">
                         <h3 className="font-semibold text-sm line-clamp-1">{poi.name}</h3>
                         

@@ -150,7 +150,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       >
         <CardContent className="p-0 h-full flex flex-col relative">
           {/* Image Section - Absolute positioned to start from very top */}
-          <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '40%' }}>
+          <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '50%' }}>
             <img 
               src={cardImagePlaceholder} 
               alt={place.name}
@@ -178,7 +178,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
           </div>
 
           {/* Content Section - positioned below image with top margin */}
-          <div className="px-3 pb-3 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '40%', height: '60%' }}>
+          <div className="px-3 pb-3 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
             {/* Title - Right below image with minimal spacing */}
             <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2">{place.name}</h4>
 
