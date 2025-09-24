@@ -844,12 +844,12 @@ export default function SearchMapView({
                       </div>
 
                       {/* Content Section - positioned below image with top margin */}
-                      <div className="px-3 pb-2 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
-                        {/* Title - Right below image with adequate spacing */}
-                        <h4 className="font-semibold text-sm leading-tight mb-3 line-clamp-2">{place.name}</h4>
+                      <div className="px-3 pb-2 pt-2 flex flex-col justify-between overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                        {/* Title - Right below image with minimal spacing */}
+                        <h4 className="font-semibold text-sm leading-tight mb-1 line-clamp-2">{place.name}</h4>
 
                         {/* Bottom Section */}
-                        <div className="mt-auto">
+                        <div>
                           <div className="bg-background rounded p-2">
                             {/* Single row with counts and rating */}
                             <div className="flex items-center justify-between">
@@ -932,12 +932,12 @@ export default function SearchMapView({
                     </div>
 
                     {/* Content Section - positioned below image with top margin */}
-                    <div className="px-3 pb-2 pt-2 flex flex-col overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
-                      {/* Title - Right below image with adequate spacing */}
-                      <h4 className="font-semibold text-sm leading-tight mb-3 line-clamp-2">{poi.name}</h4>
+                    <div className="px-3 pb-2 pt-2 flex flex-col justify-between overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                      {/* Title - Right below image with minimal spacing */}
+                      <h4 className="font-semibold text-sm leading-tight mb-1 line-clamp-2">{poi.name}</h4>
 
                       {/* Bottom Section */}
-                      <div className="mt-auto">
+                      <div>
                         <div className="bg-background rounded p-2">
                           {/* Single row with feature type and rating */}
                           <div className="flex items-center justify-between">
