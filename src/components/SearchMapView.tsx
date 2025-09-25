@@ -847,9 +847,9 @@ export default function SearchMapView({
                       </div>
 
                       {/* Content Section - positioned below image with top margin */}
-                      <div className="px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                      <div className="px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden" style={{ marginTop: '40%', height: '50%' }}>
                         {/* Title - allow space for two lines */}
-                        <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2" style={{ minHeight: '2.5rem' }}>{place.name}</h4>
+                        <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2" style={{ minHeight: '1rem' }}>{place.name}</h4>
 
                         {/* Bottom Section */}
                         <div>
@@ -938,9 +938,9 @@ export default function SearchMapView({
                     </div>
 
                     {/* Content Section - positioned below image with top margin */}
-                    <div className="px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
+                    <div className="px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden" style={{ marginTop: '40%', height: '50%' }}>
                       {/* Title - allow space for two lines */}
-                      <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2" style={{ minHeight: '2.5rem' }}>{poi.name}</h4>
+                      <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2" style={{ minHeight: '1rem' }}>{poi.name}</h4>
 
                       {/* Bottom Section */}
                       <div>

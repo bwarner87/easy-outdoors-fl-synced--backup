@@ -27,59 +27,24 @@ export default function POICard({ poi, onSelect, className = '', favoritesState 
 
   return (
     <Card 
-      className={`cursor-pointer hover:shadow-lg transition-shadow ${className}`}
+      className="cursor-pointer hover:shadow-md transition-shadow h-40 w-56 flex-shrink-0 overflow-hidden select-none p-0"
       onClick={handleClick}
     >
-      <CardContent className="p-4">
-        <div className="flex justify-between items-start mb-2">
-          <div className="flex-1">
-            <h3 className="font-semibold text-base line-clamp-2 mb-1">{poi.name}</h3>
-            <div className="flex items-center gap-1 mb-2">
-              {poi.rating ? (
-                <>
-                  <Star size={14} weight="fill" className="text-yellow-500" />
-                  <span className="text-sm font-medium">{poi.rating}</span>
-                </>
-              ) : (
-                <span className="text-sm text-muted-foreground">No rating</span>
-              )}
-              {poi.calculatedDistance && (
-                <>
-                  <span className="text-muted-foreground mx-1">•</span>
-                  <MapPin size={14} className="text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">
-                    {poi.calculatedDistance.toFixed(1)} mi
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-          <FavoriteButton 
-            type="poi"
-            id={poi.id}
-            size={16}
-            className="h-8 w-8 p-0"
-            favoritesState={favoritesState}
-          />
+      <CardContent className="p-0 h-full flex flex-col relative">
+        {/* Image */}
+        <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '50%' }}>
+          <img src={cardImagePlaceholder} alt={poi.name} className="w-full h-full object-cover block" draggable={false} />
         </div>
 
-        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-          {poi.description}
-        </p>
+        {/* Content */}
+        <div className="absolute left-0 right-0 top-1/2 bottom-0 px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden">
+          <h4 className="font-semibold text-sm leading-tight mb-1 line-clamp-2" style={{ minHeight: '2rem' }}>{poi.name}</h4>
 
-        <div className="flex flex-wrap gap-1">
-          {poi.taxonomies.map(taxonomyId => {
-            const taxonomy = getTaxonomyById(taxonomyId)
-            return taxonomy ? (
-              <Badge 
-                key={taxonomyId} 
-                variant="secondary" 
-                className="text-xs"
-              >
-                {taxonomy.name}
-              </Badge>
-            ) : null
-          })}
+          <div className="bg-background rounded p-1">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              {/* details and rating */}
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>

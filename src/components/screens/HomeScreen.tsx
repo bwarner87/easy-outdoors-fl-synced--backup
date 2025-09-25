@@ -177,71 +177,71 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
             </div>
           </div>
 
-          {/* Content Section - positioned below image with top margin */}
-          <div className="px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden" style={{ marginTop: '50%', height: '50%' }}>
-            {/* Title - allow space for two lines */}
-            <h4 className="font-semibold text-sm leading-tight mb-2 line-clamp-2" style={{ minHeight: '2.5rem' }}>{place.name}</h4>
-
-            {/* Bottom Section */}
-            <div>
-              <div className="bg-background rounded p-2">
-                {/* Single row with counts and rating */}
-                <div className="flex items-center justify-between">
-                  {/* Counts */}
-                  <div className="flex gap-2 text-sm text-muted-foreground items-center">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div className="flex items-center gap-1 cursor-help">
-                          <MapPin size={14} />
-                          <span>{poiCount}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Points of Interest</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <span>|</span>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div className="flex items-center gap-1 cursor-help">
-                          <Park size={14} />
-                          <span>{taxonomyCount}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Designations</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    <span>|</span>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div className="flex items-center gap-1 cursor-help">
-                          <PersonSimpleHike size={14} />
-                          <span>{activityCount}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Activities</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  
-                  {/* Rating - Right aligned */}
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="flex items-center gap-1 cursor-help">
-                        <Star size={14} className="fill-current text-yellow-500" />
-                        <span className="text-sm font-medium">{place.rating}</span>
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Rating</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Content Section - absolutely positioned under the image to avoid extra margin/overflow */}
+          <div className="absolute left-0 right-0 top-1/2 bottom-0 px-3 pb-2 pt-1 flex flex-col justify-between overflow-hidden">
+            {/* Title - reduced minHeight and bottom margin so it sits just under the image */}
+            <h4 className="font-semibold text-sm leading-tight mb-1 line-clamp-2" style={{ minHeight: '2rem' }}>{place.name}</h4>
+ 
+             {/* Bottom Section */}
+             <div>
+              <div className="bg-background rounded p-1">
+                 {/* Single row with counts and rating */}
+                 <div className="flex items-center justify-between">
+                   {/* Counts */}
+                   <div className="flex gap-2 text-sm text-muted-foreground items-center">
+                     <Tooltip>
+                       <TooltipTrigger asChild>
+                         <div className="flex items-center gap-1 cursor-help">
+                           <MapPin size={14} />
+                           <span>{poiCount}</span>
+                         </div>
+                       </TooltipTrigger>
+                       <TooltipContent>
+                         <p>Points of Interest</p>
+                       </TooltipContent>
+                     </Tooltip>
+                     <span>|</span>
+                     <Tooltip>
+                       <TooltipTrigger asChild>
+                         <div className="flex items-center gap-1 cursor-help">
+                           <Park size={14} />
+                           <span>{taxonomyCount}</span>
+                         </div>
+                       </TooltipTrigger>
+                       <TooltipContent>
+                         <p>Designations</p>
+                       </TooltipContent>
+                     </Tooltip>
+                     <span>|</span>
+                     <Tooltip>
+                       <TooltipTrigger asChild>
+                         <div className="flex items-center gap-1 cursor-help">
+                           <PersonSimpleHike size={14} />
+                           <span>{activityCount}</span>
+                         </div>
+                       </TooltipTrigger>
+                       <TooltipContent>
+                         <p>Activities</p>
+                       </TooltipContent>
+                     </Tooltip>
+                   </div>
+                   
+                   {/* Rating - Right aligned */}
+                   <Tooltip>
+                     <TooltipTrigger asChild>
+                       <div className="flex items-center gap-1 cursor-help">
+                         <Star size={14} className="fill-current text-yellow-500" />
+                         <span className="text-sm font-medium">{place.rating}</span>
+                       </div>
+                     </TooltipTrigger>
+                     <TooltipContent>
+                       <p>Rating</p>
+                     </TooltipContent>
+                   </Tooltip>
+                 </div>
+               </div>
+             </div>
+           </div>
         </CardContent>
       </Card>
     )
