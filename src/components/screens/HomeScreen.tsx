@@ -42,6 +42,18 @@ interface FavoritesState {
   isPOIFavorite: (poiId: string) => boolean
   togglePlaceFavorite: (placeId: string) => void
   togglePOIFavorite: (poiId: string) => void
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
 }
 
 interface HomeScreenProps {

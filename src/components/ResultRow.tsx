@@ -1,14 +1,34 @@
 import { Star, MapPin, MapPinArea } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { type Place, type POI, getTaxonomyById } from '@/lib/data'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
+
+interface FavoritesState {
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
+}
 
 interface ResultRowProps {
   item: Place | POI
   type: 'place' | 'poi'
   onSelect: () => void
+  favoritesState: FavoritesState
 }
 
-export default function ResultRow({ item, type, onSelect }: ResultRowProps) {
+export default function ResultRow({ item, type, onSelect, favoritesState }: ResultRowProps) {
+  const { cyclePlaceState, cyclePOIState } = useSavedDiscovered(favoritesState)
+  
   const truncateText = (text: string, maxLength: number = 20) => {
     return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text
   }
@@ -57,15 +77,24 @@ export default function ResultRow({ item, type, onSelect }: ResultRowProps) {
               <div className="font-bold text-sm truncate flex-1">
                 {item.name}
               </div>
-              <div className="flex-shrink-0 flex items-center gap-1 text-xs">
-                <Star 
-                  size={14} 
-                  weight="fill" 
-                  className="text-yellow-400"
+              <div className="flex-shrink-0 flex items-center gap-1">
+                {/* Saved/Discovered Button */}
+                <SavedDiscoveredButton
+                  isSaved={type === 'place' ? favoritesState.isPlaceSaved(item.id) : favoritesState.isPOISaved(item.id)}
+                  isDiscovered={type === 'place' ? favoritesState.isPlaceDiscovered(item.id) : favoritesState.isPOIDiscovered(item.id)}
+                  onToggle={() => type === 'place' ? cyclePlaceState(item.id) : cyclePOIState(item.id)}
                 />
-                <span className="text-muted-foreground">
-                  {formatRating(item.rating)}
-                </span>
+                {/* Rating */}
+                <div className="flex items-center gap-1 text-xs">
+                  <Star 
+                    size={14} 
+                    weight="fill" 
+                    className="text-yellow-400"
+                  />
+                  <span className="text-muted-foreground">
+                    {formatRating(item.rating)}
+                  </span>
+                </div>
               </div>
             </div>
 

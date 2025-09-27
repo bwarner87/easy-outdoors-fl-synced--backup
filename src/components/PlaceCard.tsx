@@ -1,5 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { 
   MapPin, 
   Star, 
@@ -9,6 +10,8 @@ import {
 } from '@phosphor-icons/react'
 import { type Place } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 import cardImagePlaceholder from '@/assets/images/card_image_placeholder.jpg'
 
 interface FavoritesState {
@@ -16,6 +19,18 @@ interface FavoritesState {
   isPOIFavorite: (poiId: string) => boolean
   togglePlaceFavorite: (placeId: string) => void
   togglePOIFavorite: (poiId: string) => void
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
 }
 
 interface PlaceCardProps {
@@ -35,6 +50,8 @@ export default function PlaceCard({
   onSelect,
   favoritesState
 }: PlaceCardProps) {
+  const { cyclePlaceState } = useSavedDiscovered(favoritesState)
+  
   const handleClick = () => {
     if (onClick) {
       onClick()
@@ -49,9 +66,30 @@ export default function PlaceCard({
         {/* Image section: absolute to align with top edge of card */}
         <div className="absolute top-0 left-0 right-0 bg-muted overflow-hidden" style={{ height: '50%' }}>
           <img src={cardImagePlaceholder} alt={place.name} className="w-full h-full object-cover block" draggable={false} />
-          {/* overlay controls (favorite, map) - keep data-prevent-card-click */}
+          {/* overlay controls (favorite, saved/discovered, map) - keep data-prevent-card-click */}
           <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
-            {/* ...overlay buttons... */}
+            <FavoriteButton
+              isFavorite={favoritesState.isPlaceFavorite(place.id)}
+              onToggle={() => favoritesState.togglePlaceFavorite(place.id)}
+              className="bg-background/80 backdrop-blur-sm"
+            />
+            <SavedDiscoveredButton
+              isSaved={favoritesState.isPlaceSaved(place.id)}
+              isDiscovered={favoritesState.isPlaceDiscovered(place.id)}
+              onToggle={() => cyclePlaceState(place.id)}
+              className="bg-background/80 backdrop-blur-sm"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0 bg-background/80 backdrop-blur-sm hover:bg-background"
+              onClick={(e) => {
+                e.stopPropagation()
+                // Navigate to map view logic here
+              }}
+            >
+              <MapPin size={14} />
+            </Button>
           </div>
         </div>
 

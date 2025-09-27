@@ -61,6 +61,12 @@ export default function App() {
   const [favoritePlaces, setFavoritePlaces] = useKV<string[]>('favoritePlaces', [])
   const [favoritePOIs, setFavoritePOIs] = useKV<string[]>('favoritePOIs', [])
 
+  // Centralized saved/discovered state management
+  const [savedPlaces, setSavedPlaces] = useKV<string[]>('savedPlaces', [])
+  const [savedPOIs, setSavedPOIs] = useKV<string[]>('savedPOIs', [])
+  const [discoveredPlaces, setDiscoveredPlaces] = useKV<string[]>('discoveredPlaces', [])
+  const [discoveredPOIs, setDiscoveredPOIs] = useKV<string[]>('discoveredPOIs', [])
+
   // Search-related state at app level for persistence
   const [searchResults, setSearchResults] = useKV<{ places: Place[]; pois: POI[] }>('searchResults', { places: [], pois: [] })
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
@@ -116,14 +122,96 @@ export default function App() {
     })
   }, [setFavoritePOIs])
 
+  // Saved helper functions
+  const isPlaceSaved = useCallback((placeId: string): boolean => {
+    return (savedPlaces ?? []).includes(placeId)
+  }, [savedPlaces])
+
+  const isPOISaved = useCallback((poiId: string): boolean => {
+    return (savedPOIs ?? []).includes(poiId)
+  }, [savedPOIs])
+
+  const togglePlaceSaved = useCallback((placeId: string) => {
+    setSavedPlaces((current = []) => {
+      if (current.includes(placeId)) {
+        return current.filter(id => id !== placeId)
+      } else {
+        return [...current, placeId]
+      }
+    })
+  }, [setSavedPlaces])
+
+  const togglePOISaved = useCallback((poiId: string) => {
+    setSavedPOIs((current = []) => {
+      if (current.includes(poiId)) {
+        return current.filter(id => id !== poiId)
+      } else {
+        return [...current, poiId]
+      }
+    })
+  }, [setSavedPOIs])
+
+  // Discovered helper functions
+  const isPlaceDiscovered = useCallback((placeId: string): boolean => {
+    return (discoveredPlaces ?? []).includes(placeId)
+  }, [discoveredPlaces])
+
+  const isPOIDiscovered = useCallback((poiId: string): boolean => {
+    return (discoveredPOIs ?? []).includes(poiId)
+  }, [discoveredPOIs])
+
+  const togglePlaceDiscovered = useCallback((placeId: string) => {
+    setDiscoveredPlaces((current = []) => {
+      if (current.includes(placeId)) {
+        return current.filter(id => id !== placeId)
+      } else {
+        return [...current, placeId]
+      }
+    })
+  }, [setDiscoveredPlaces])
+
+  const togglePOIDiscovered = useCallback((poiId: string) => {
+    setDiscoveredPOIs((current = []) => {
+      if (current.includes(poiId)) {
+        return current.filter(id => id !== poiId)
+      } else {
+        return [...current, poiId]
+      }
+    })
+  }, [setDiscoveredPOIs])
+
   const favoritesState = useMemo(() => ({
     favoritePlaces: favoritePlaces ?? [],
     favoritePOIs: favoritePOIs ?? [],
     isPlaceFavorite,
     isPOIFavorite,
     togglePlaceFavorite,
-    togglePOIFavorite
-  }), [favoritePlaces, favoritePOIs, isPlaceFavorite, isPOIFavorite, togglePlaceFavorite, togglePOIFavorite])
+    togglePOIFavorite,
+    // Saved state
+    savedPlaces: savedPlaces ?? [],
+    savedPOIs: savedPOIs ?? [],
+    isPlaceSaved,
+    isPOISaved,
+    togglePlaceSaved,
+    togglePOISaved,
+    // Discovered state
+    discoveredPlaces: discoveredPlaces ?? [],
+    discoveredPOIs: discoveredPOIs ?? [],
+    isPlaceDiscovered,
+    isPOIDiscovered,
+    togglePlaceDiscovered,
+    togglePOIDiscovered
+  }), [
+    favoritePlaces, favoritePOIs, 
+    isPlaceFavorite, isPOIFavorite, 
+    togglePlaceFavorite, togglePOIFavorite,
+    savedPlaces, savedPOIs,
+    isPlaceSaved, isPOISaved,
+    togglePlaceSaved, togglePOISaved,
+    discoveredPlaces, discoveredPOIs,
+    isPlaceDiscovered, isPOIDiscovered,
+    togglePlaceDiscovered, togglePOIDiscovered
+  ])
 
   // Location permission handling - centralized for the entire app
   const { 

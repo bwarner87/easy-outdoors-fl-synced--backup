@@ -17,9 +17,10 @@ import {
   Download,
   Edit,
   MapPin,
-  Star
+  Star,
+  Flag
 } from '@phosphor-icons/react'
-import { getDesignationNames, getPlaceById, getPOIById } from '@/lib/data'
+import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById } from '@/lib/data'
 import { useFavorites } from '@/hooks/useFavorites'
 
 export default function ProfileScreen() {
@@ -58,9 +59,19 @@ export default function ProfileScreen() {
 
   const { favoritePlaces, favoritePOIs } = useFavorites()
   
+  // Get saved/discovered data from KV store
+  const [savedPlaces] = useKV<string[]>('savedPlaces', [])
+  const [savedPOIs] = useKV<string[]>('savedPOIs', [])
+  const [discoveredPlaces] = useKV<string[]>('discoveredPlaces', [])
+  const [discoveredPOIs] = useKV<string[]>('discoveredPOIs', [])
+  
   // Get actual Place and POI objects from IDs
-  const favoriteePlacesObjects = favoritePlaces.map(id => getPlaceById(id)).filter(Boolean)
+  const favoritePlacesObjects = favoritePlaces.map(id => getPlaceById(id)).filter(Boolean)
   const favoritePOIsObjects = favoritePOIs.map(id => getPOIById(id)).filter(Boolean)
+  const savedPlacesObjects = savedPlaces.map(id => getPlaceById(id)).filter(Boolean)
+  const savedPOIsObjects = savedPOIs.map(id => getPOIById(id)).filter(Boolean)
+  const discoveredPlacesObjects = discoveredPlaces.map(id => getPlaceById(id)).filter(Boolean)
+  const discoveredPOIsObjects = discoveredPOIs.map(id => getPOIById(id)).filter(Boolean)
 
   const [activeTab, setActiveTab] = useState('profile')
   const [isEditing, setIsEditing] = useState(false)
@@ -84,10 +95,12 @@ export default function ProfileScreen() {
   return (
     <div className="p-2">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3 mb-2">
-          <TabsTrigger value="profile" className="text-sm">Profile</TabsTrigger>
-          <TabsTrigger value="preferences" className="text-sm">Preferences</TabsTrigger>
-          <TabsTrigger value="settings" className="text-sm">Settings</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-5 mb-2">
+          <TabsTrigger value="profile" className="text-xs">Profile</TabsTrigger>
+          <TabsTrigger value="favorites" className="text-xs">Favorites</TabsTrigger>
+          <TabsTrigger value="saved" className="text-xs">Saved</TabsTrigger>
+          <TabsTrigger value="discovered" className="text-xs">Discovered</TabsTrigger>
+          <TabsTrigger value="settings" className="text-xs">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-2">
@@ -177,11 +190,43 @@ export default function ProfileScreen() {
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 <Heart size={16} className="text-red-500" />
-                Favorite Places
+                Activity Summary
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <p className="text-lg font-bold text-red-500">{favoritePlacesObjects.length + favoritePOIsObjects.length}</p>
+                  <p className="text-sm text-muted-foreground">Favorites</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-[#0D3F5F]">{savedPlacesObjects.length + savedPOIsObjects.length}</p>
+                  <p className="text-sm text-muted-foreground">Saved</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-[#036939]">{discoveredPlacesObjects.length + discoveredPOIsObjects.length}</p>
+                  <p className="text-sm text-muted-foreground">Discovered</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-primary">12</p>
+                  <p className="text-sm text-muted-foreground">Visited</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="favorites" className="space-y-2">
+          {/* Favorite Places */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Heart size={16} className="text-red-500" />
+                Favorite Places & POIs
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {favoriteePlacesObjects.map((place) => (
+              {favoritePlacesObjects.map((place) => (
                 <div key={place.id} className="flex items-center justify-between p-2 rounded border">
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-muted-foreground" />
@@ -202,11 +247,14 @@ export default function ProfileScreen() {
                     <span className="text-sm">{poi.name}</span>
                   </div>
                   <Badge variant="outline" className="text-xs">
-                    POI
+                    {poi.taxonomies && poi.taxonomies.length > 0 
+                      ? poi.taxonomies.map(id => getTaxonomyById(id)?.name).filter(Boolean).join(', ')
+                      : 'POI'
+                    }
                   </Badge>
                 </div>
               ))}
-              {favoriteePlacesObjects.length === 0 && favoritePOIsObjects.length === 0 && (
+              {favoritePlacesObjects.length === 0 && favoritePOIsObjects.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   No favorites yet. Start exploring and save your favorite places!
                 </p>
@@ -215,7 +263,101 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="preferences" className="space-y-3">
+        <TabsContent value="saved" className="space-y-2">
+          {/* Saved Places */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Flag size={16} className="text-[#0D3F5F]" weight="fill" />
+                Saved Places & POIs
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {savedPlacesObjects.map((place) => (
+                <div key={place.id} className="flex items-center justify-between p-2 rounded border">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={16} className="text-muted-foreground" />
+                    <span className="text-sm">{place.name}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs capitalize">
+                    {place.designations && place.designations.length > 0 
+                      ? getDesignationNames(place.designations).join(', ')
+                      : 'Unknown'
+                    }
+                  </Badge>
+                </div>
+              ))}
+              {savedPOIsObjects.map((poi) => (
+                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                  <div className="flex items-center gap-2">
+                    <Star size={16} className="text-muted-foreground" />
+                    <span className="text-sm">{poi.name}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs">
+                    {poi.taxonomies && poi.taxonomies.length > 0 
+                      ? poi.taxonomies.map(id => getTaxonomyById(id)?.name).filter(Boolean).join(', ')
+                      : 'POI'
+                    }
+                  </Badge>
+                </div>
+              ))}
+              {savedPlacesObjects.length === 0 && savedPOIsObjects.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No saved places yet. Save places to find them easily later!
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="discovered" className="space-y-2">
+          {/* Discovered Places */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Flag size={16} className="text-[#036939]" weight="fill" />
+                Discovered Places & POIs
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {discoveredPlacesObjects.map((place) => (
+                <div key={place.id} className="flex items-center justify-between p-2 rounded border">
+                  <div className="flex items-center gap-2">
+                    <MapPin size={16} className="text-muted-foreground" />
+                    <span className="text-sm">{place.name}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs capitalize">
+                    {place.designations && place.designations.length > 0 
+                      ? getDesignationNames(place.designations).join(', ')
+                      : 'Unknown'
+                    }
+                  </Badge>
+                </div>
+              ))}
+              {discoveredPOIsObjects.map((poi) => (
+                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                  <div className="flex items-center gap-2">
+                    <Star size={16} className="text-muted-foreground" />
+                    <span className="text-sm">{poi.name}</span>
+                  </div>
+                  <Badge variant="outline" className="text-xs">
+                    {poi.taxonomies && poi.taxonomies.length > 0 
+                      ? poi.taxonomies.map(id => getTaxonomyById(id)?.name).filter(Boolean).join(', ')
+                      : 'POI'
+                    }
+                  </Badge>
+                </div>
+              ))}
+              {discoveredPlacesObjects.length === 0 && discoveredPOIsObjects.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No discovered places yet. Mark places as discovered when you visit them!
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="settings" className="space-y-3">
           {/* Activity Preferences */}
           <Card>
             <CardHeader>
@@ -288,7 +430,7 @@ export default function ProfileScreen() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="settings" className="space-y-3">
+        <TabsContent value="preferences" className="space-y-3">
           {/* User Settings */}
           <Card>
             <CardHeader>

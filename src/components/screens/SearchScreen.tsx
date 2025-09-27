@@ -25,6 +25,18 @@ interface FavoritesState {
   isPOIFavorite: (poiId: string) => boolean
   togglePlaceFavorite: (placeId: string) => void
   togglePOIFavorite: (poiId: string) => void
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
 }
 
 interface SearchScreenProps {
@@ -508,6 +520,7 @@ export default function SearchScreen({
                               item={place}
                               type="place"
                               onSelect={() => onPlaceSelect?.(place)}
+                              favoritesState={favoritesState}
                             />
                           </div>
                         ))}
@@ -518,6 +531,7 @@ export default function SearchScreen({
                               item={poi}
                               type="poi"
                               onSelect={() => onPOISelect?.(poi)}
+                              favoritesState={favoritesState}
                             />
                           </div>
                         ))}

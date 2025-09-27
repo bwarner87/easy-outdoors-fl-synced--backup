@@ -13,12 +13,26 @@ import {
 } from '@phosphor-icons/react'
 import { type POI, getTaxonomyById, getPlaceById, getDesignationNames } from '@/lib/data'
 import FavoriteButton from '@/components/FavoriteButton'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
   isPOIFavorite: (poiId: string) => boolean
   togglePlaceFavorite: (placeId: string) => void
   togglePOIFavorite: (poiId: string) => void
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
 }
 
 interface POIDetailScreenProps {
@@ -33,6 +47,7 @@ interface POIDetailScreenProps {
 
 export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, onNavigateToMapWithPOI, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
+  const { cyclePOIState } = useSavedDiscovered(favoritesState)
 
   const handleViewOnMap = () => {
     if (onNavigateToMapWithPOI) {
@@ -91,6 +106,12 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
             </div>
           </div>
           <div className="flex gap-1 mt-1">
+            <SavedDiscoveredButton
+              isSaved={favoritesState.isPOISaved(poi.id)}
+              isDiscovered={favoritesState.isPOIDiscovered(poi.id)}
+              onToggle={() => cyclePOIState(poi.id)}
+              className="h-8 w-8"
+            />
             <FavoriteButton 
               type="poi"
               id={poi.id}

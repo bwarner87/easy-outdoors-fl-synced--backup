@@ -17,12 +17,26 @@ import {
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
 import FavoriteButton from '@/components/FavoriteButton'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
   isPOIFavorite: (poiId: string) => boolean
   togglePlaceFavorite: (placeId: string) => void
   togglePOIFavorite: (poiId: string) => void
+  savedPlaces: string[]
+  savedPOIs: string[]
+  discoveredPlaces: string[]
+  discoveredPOIs: string[]
+  isPlaceSaved: (placeId: string) => boolean
+  isPOISaved: (poiId: string) => boolean
+  isPlaceDiscovered: (placeId: string) => boolean
+  isPOIDiscovered: (poiId: string) => boolean
+  togglePlaceSaved: (placeId: string) => void
+  togglePOISaved: (poiId: string) => void
+  togglePlaceDiscovered: (placeId: string) => void
+  togglePOIDiscovered: (poiId: string) => void
 }
 
 interface PlaceDetailScreenProps {
@@ -36,6 +50,7 @@ interface PlaceDetailScreenProps {
 
 export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, onNavigateToMapWithPlace, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const { cyclePlaceState } = useSavedDiscovered(favoritesState)
 
   const handleViewOnMap = () => {
     if (onNavigateToMapWithPlace) {
@@ -138,6 +153,12 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
             </div>
           </div>
           <div className="flex gap-1 mt-1">
+            <SavedDiscoveredButton
+              isSaved={favoritesState.isPlaceSaved(place.id)}
+              isDiscovered={favoritesState.isPlaceDiscovered(place.id)}
+              onToggle={() => cyclePlaceState(place.id)}
+              className="h-8 w-8"
+            />
             <FavoriteButton 
               type="place"
               id={place.id}
