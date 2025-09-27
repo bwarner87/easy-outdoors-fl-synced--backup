@@ -310,25 +310,6 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
         </Card>
       )}
 
-      {/* Accessibility Features */}
-      {(place.wheelchairAccessible || place.amenities.some(amenity => isAccessibilityAmenity(amenity))) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Accessibility Features</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-1 gap-2">
-              {getAccessibilityFeatures().map((feature, index) => (
-                <div key={`${feature}-${index}`} className="flex items-center gap-2 text-sm">
-                  <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                  <span className="capitalize">{feature}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Amenities */}
       {place.amenities.some(amenity => !isAccessibilityAmenity(amenity)) && (
         <Card>
@@ -345,6 +326,25 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
                     <span className="capitalize">{amenity}</span>
                   </div>
                 ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Accessibility Features */}
+      {(place.wheelchairAccessible || place.amenities.some(amenity => isAccessibilityAmenity(amenity))) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Accessibility Features</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 gap-2">
+              {getAccessibilityFeatures().map((feature, index) => (
+                <div key={`${feature}-${index}`} className="flex items-center gap-2 text-sm">
+                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#0D3F5F' }}></div>
+                  <span className="capitalize">{feature}</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
