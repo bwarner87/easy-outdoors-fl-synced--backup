@@ -10,7 +10,7 @@ import {
   Funnel, 
   MapTrifold,
   X,
-  Crosshairs
+  Crosshair
 } from '@phosphor-icons/react'
 import ResultRow from '@/components/ResultRow'
 import LocationRow from '@/components/LocationRow'
@@ -437,7 +437,7 @@ export default function SearchScreen({
                   className="h-6 w-6 p-0 hover:bg-muted"
                   disabled={!hasLocation}
                 >
-                  <Crosshairs size={16} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+                  <Crosshair size={16} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
