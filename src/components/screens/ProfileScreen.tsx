@@ -188,8 +188,7 @@ export default function ProfileScreen() {
           {/* Favorite Places */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Heart size={16} className="text-red-500" />
+              <CardTitle className="text-base">
                 Activity Summary
               </CardTitle>
             </CardHeader>
