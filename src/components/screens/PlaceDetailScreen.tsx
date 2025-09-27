@@ -145,11 +145,6 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               className="h-8 w-8"
               favoritesState={favoritesState}
             />
-            {place.website && (
-              <Button variant="ghost" size="icon" onClick={handleVisitWebsite} className="h-8 w-8">
-                <Globe size={16} />
-              </Button>
-            )}
             <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
               <Share size={16} />
             </Button>
@@ -182,6 +177,14 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               View on Map
             </Button>
           </div>
+          {place.website && (
+            <div className="flex justify-center mt-3">
+              <Button variant="outline" onClick={handleVisitWebsite}>
+                <Globe size={16} className="mr-2" />
+                Visit Website
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
