@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
 import { useDragToScroll } from '@/hooks/useDragToScroll'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 import { 
   NavigationArrow as DirectionsIcon,
   X,
@@ -134,6 +136,9 @@ export default function SearchMapView({
   
   // Add drag-to-scroll functionality for the horizontal card list
   const dragProps = useDragToScroll()
+  
+  // Hook for saved/discovered state management
+  const { cyclePlaceState, cyclePOIState } = useSavedDiscovered(favoritesState)
   
   // Track when we need to center on search results
   const [lastCenteredResultsId, setLastCenteredResultsId] = useState<string | null>(null)
@@ -838,8 +843,14 @@ export default function SearchMapView({
                           className="w-full h-full object-cover block"
                           draggable={false}
                         />
-                        {/* Overlay Icons - No map pin for map view */}
+                        {/* Overlay Icons - Favorite and Saved/Discovered flags */}
                         <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
+                          <SavedDiscoveredButton
+                            isSaved={favoritesState.isPlaceSaved(place.id)}
+                            isDiscovered={favoritesState.isPlaceDiscovered(place.id)}
+                            onToggle={() => cyclePlaceState(place.id)}
+                            className="bg-white/80 hover:bg-white/90"
+                          />
                           <Button
                             variant="ghost"
                             size="sm"
@@ -929,8 +940,14 @@ export default function SearchMapView({
                         className="w-full h-full object-cover block"
                         draggable={false}
                       />
-                      {/* Overlay Icons - No map pin for map view */}
+                      {/* Overlay Icons - Favorite and Saved/Discovered flags */}
                       <div className="absolute top-2 right-2 flex gap-1" data-prevent-card-click="true">
+                        <SavedDiscoveredButton
+                          isSaved={favoritesState.isPOISaved(poi.id)}
+                          isDiscovered={favoritesState.isPOIDiscovered(poi.id)}
+                          onToggle={() => cyclePOIState(poi.id)}
+                          className="bg-white/80 hover:bg-white/90"
+                        />
                         <Button
                           variant="ghost"
                           size="sm"
