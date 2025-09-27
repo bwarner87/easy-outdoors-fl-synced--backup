@@ -12,7 +12,9 @@ import {
   MapPinArea,
   Share,
   Camera,
-  Globe
+  Globe,
+  Wheelchair,
+  Path
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
@@ -75,6 +77,24 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
   const formatRating = (rating?: number) => {
     if (!rating) return 'No rating'
     return rating.toFixed(1)
+  }
+
+  const getAmenityIcon = (amenity: string) => {
+    const lowerAmenity = amenity.toLowerCase()
+    if (lowerAmenity.includes('wheelchair') || lowerAmenity.includes('accessible')) {
+      return <Wheelchair size={16} className="text-blue-600" />
+    }
+    if (lowerAmenity.includes('paved') || lowerAmenity.includes('path')) {
+      return <Path size={16} className="text-green-600" />
+    }
+    return <div className="w-2 h-2 bg-primary rounded-full"></div>
+  }
+
+  const isAccessibilityAmenity = (amenity: string) => {
+    const lowerAmenity = amenity.toLowerCase()
+    return lowerAmenity.includes('wheelchair') || 
+           lowerAmenity.includes('accessible') || 
+           lowerAmenity.includes('paved')
   }
 
   const getPOITypeDisplay = (poi: POI) => {
@@ -290,13 +310,43 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
           <CardTitle className="text-base">Amenities</CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
-          <div className="grid grid-cols-2 gap-2">
-            {place.amenities.map((amenity) => (
-              <div key={amenity} className="flex items-center gap-2 text-sm">
-                <div className="w-2 h-2 bg-primary rounded-full"></div>
-                <span className="capitalize">{amenity}</span>
+          <div className="space-y-3">
+            {/* Accessibility Features */}
+            {place.amenities.some(amenity => isAccessibilityAmenity(amenity)) && (
+              <div>
+                <h4 className="text-sm font-semibold text-primary mb-2 flex items-center gap-2">
+                  <Wheelchair size={16} />
+                  Accessibility Features
+                </h4>
+                <div className="grid grid-cols-1 gap-2 mb-3">
+                  {place.amenities
+                    .filter(amenity => isAccessibilityAmenity(amenity))
+                    .map((amenity) => (
+                      <div key={amenity} className="flex items-center gap-2 text-sm">
+                        {getAmenityIcon(amenity)}
+                        <span className="capitalize">{amenity}</span>
+                      </div>
+                    ))}
+                </div>
               </div>
-            ))}
+            )}
+            
+            {/* Other Amenities */}
+            {place.amenities.some(amenity => !isAccessibilityAmenity(amenity)) && (
+              <div>
+                <h4 className="text-sm font-semibold mb-2">General Amenities</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  {place.amenities
+                    .filter(amenity => !isAccessibilityAmenity(amenity))
+                    .map((amenity) => (
+                      <div key={amenity} className="flex items-center gap-2 text-sm">
+                        <div className="w-2 h-2 bg-primary rounded-full"></div>
+                        <span className="capitalize">{amenity}</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
