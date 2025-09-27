@@ -115,12 +115,12 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
     <div className="p-2 space-y-3 pb-16">
       {/* Header with back button */}
       <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-3">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8">
+        <div className="flex items-start gap-2">
+          <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8 mt-1">
             <ArrowLeft size={18} />
           </Button>
-          <div className="flex-1">
-            <h1 className="font-bold text-base truncate">{place.name}</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="font-bold text-base line-clamp-2 leading-tight mb-1">{place.name}</h1>
             <div className="flex items-center gap-2">
               {place.designations && place.designations.length > 0 && (
                 <Badge variant="secondary" className="text-xs h-4">
@@ -137,7 +137,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               )}
             </div>
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-1 mt-1">
             <FavoriteButton 
               type="place"
               id={place.id}
