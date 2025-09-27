@@ -12,9 +12,7 @@ import {
   MapPinArea,
   Share,
   Camera,
-  Globe,
-  Wheelchair,
-  Path
+  Globe
 } from '@phosphor-icons/react'
 import { type Place, type POI, getDesignationNames, getTaxonomyById } from '@/lib/data'
 import { formatDistance } from '@/lib/utils'
@@ -79,17 +77,6 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
     return rating.toFixed(1)
   }
 
-  const getAmenityIcon = (amenity: string) => {
-    const lowerAmenity = amenity.toLowerCase()
-    if (lowerAmenity.includes('wheelchair') || lowerAmenity.includes('accessible')) {
-      return <Wheelchair size={16} className="text-blue-600" />
-    }
-    if (lowerAmenity.includes('paved') || lowerAmenity.includes('path')) {
-      return <Path size={16} className="text-green-600" />
-    }
-    return <div className="w-2 h-2 bg-primary rounded-full"></div>
-  }
-
   const isAccessibilityAmenity = (amenity: string) => {
     const lowerAmenity = amenity.toLowerCase()
     return lowerAmenity.includes('wheelchair') || 
@@ -99,24 +86,18 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
 
   // Get all accessibility features including both amenities and boolean properties
   const getAccessibilityFeatures = () => {
-    const features: Array<{ text: string; icon: JSX.Element }> = []
+    const features: string[] = []
     
     // Add wheelchair accessibility from boolean property
     if (place.wheelchairAccessible) {
-      features.push({
-        text: 'Wheelchair Accessible',
-        icon: <Wheelchair size={16} className="text-blue-600" />
-      })
+      features.push('Wheelchair Accessible')
     }
     
     // Add accessibility features from amenities array
     place.amenities
       .filter(amenity => isAccessibilityAmenity(amenity))
       .forEach(amenity => {
-        features.push({
-          text: amenity,
-          icon: getAmenityIcon(amenity)
-        })
+        features.push(amenity)
       })
     
     return features
@@ -329,50 +310,45 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
         </Card>
       )}
 
+      {/* Accessibility Features */}
+      {(place.wheelchairAccessible || place.amenities.some(amenity => isAccessibilityAmenity(amenity))) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Accessibility Features</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 gap-2">
+              {getAccessibilityFeatures().map((feature, index) => (
+                <div key={`${feature}-${index}`} className="flex items-center gap-2 text-sm">
+                  <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                  <span className="capitalize">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Amenities */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Amenities</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="space-y-3">
-            {/* Accessibility Features */}
-            {(place.wheelchairAccessible || place.amenities.some(amenity => isAccessibilityAmenity(amenity))) && (
-              <div>
-                <h4 className="text-sm font-semibold text-primary mb-2 flex items-center gap-2">
-                  <Wheelchair size={16} />
-                  Accessibility Features
-                </h4>
-                <div className="grid grid-cols-1 gap-2 mb-3">
-                  {getAccessibilityFeatures().map((feature, index) => (
-                    <div key={`${feature.text}-${index}`} className="flex items-center gap-2 text-sm">
-                      {feature.icon}
-                      <span className="capitalize">{feature.text}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            {/* Other Amenities */}
-            {place.amenities.some(amenity => !isAccessibilityAmenity(amenity)) && (
-              <div>
-                <h4 className="text-sm font-semibold mb-2">General Amenities</h4>
-                <div className="grid grid-cols-2 gap-2">
-                  {place.amenities
-                    .filter(amenity => !isAccessibilityAmenity(amenity))
-                    .map((amenity) => (
-                      <div key={amenity} className="flex items-center gap-2 text-sm">
-                        <div className="w-2 h-2 bg-primary rounded-full"></div>
-                        <span className="capitalize">{amenity}</span>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      {place.amenities.some(amenity => !isAccessibilityAmenity(amenity)) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Amenities</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-2 gap-2">
+              {place.amenities
+                .filter(amenity => !isAccessibilityAmenity(amenity))
+                .map((amenity) => (
+                  <div key={amenity} className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span className="capitalize">{amenity}</span>
+                  </div>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Regulations */}
       <Card>
