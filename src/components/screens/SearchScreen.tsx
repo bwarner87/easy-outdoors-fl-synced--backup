@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { 
   MagnifyingGlass, 
   Funnel, 
@@ -427,16 +428,22 @@ export default function SearchScreen({
             )}
             
             {/* Use current location button */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onUseCurrentLocation}
-              className="h-6 w-6 p-0 hover:bg-muted"
-              title="Use current location"
-              disabled={!hasLocation}
-            >
-              <Crosshairs size={16} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onUseCurrentLocation}
+                  className="h-6 w-6 p-0 hover:bg-muted"
+                  disabled={!hasLocation}
+                >
+                  <Crosshairs size={16} className={hasLocation ? "text-muted-foreground" : "text-muted-foreground/50"} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                Use current location
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </div>
