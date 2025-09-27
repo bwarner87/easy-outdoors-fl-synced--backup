@@ -22,7 +22,9 @@ import {
 import TaxonomyAvatarCard from '@/components/TaxonomyAvatarCard'
 import DesignationAvatarCard from '@/components/DesignationAvatarCard'
 import FavoriteButton from '@/components/FavoriteButton'
+import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
 import { useDragToScroll } from '@/hooks/useDragToScroll'
+import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 import { 
   getRecommendations, 
   getNearbyPlaces, 
@@ -86,6 +88,9 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   const nearbyDragProps = useDragToScroll()
   const taxonomiesDragProps = useDragToScroll()
   const designationsDragProps = useDragToScroll()
+
+  // Hook for saved/discovered state management
+  const { cyclePlaceState } = useSavedDiscovered(favoritesState)
 
   useEffect(() => {
     setRecommendations(getRecommendations(userPreferences))
@@ -180,6 +185,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
               >
                 <MapPinLine size={12} />
               </Button>
+              <SavedDiscoveredButton
+                isSaved={favoritesState.isPlaceSaved(place.id)}
+                isDiscovered={favoritesState.isPlaceDiscovered(place.id)}
+                onToggle={() => cyclePlaceState(place.id)}
+                className="bg-white/80 hover:bg-white/90"
+              />
               <FavoriteButton 
                 type="place"
                 id={place.id}
