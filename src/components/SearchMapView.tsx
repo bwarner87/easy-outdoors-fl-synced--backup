@@ -16,7 +16,7 @@ import {
   City,
   ListDashes,
   MapPin,
-  MapPinArea,
+  MapPinLine,
   Star,
   Heart,
   Park,

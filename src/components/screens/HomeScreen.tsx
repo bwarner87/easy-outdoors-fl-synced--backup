@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { 
   MapPin, 
-  MapPinArea,
+  MapPinLine,
   Sun, 
   Star, 
   NavigationArrow,
@@ -166,7 +166,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                 className="h-6 w-6 p-0 bg-white/80 hover:bg-white/90"
                 onClick={handleMapPinClick}
               >
-                <MapPinArea size={12} />
+                <MapPinLine size={12} />
               </Button>
               <FavoriteButton 
                 type="place"

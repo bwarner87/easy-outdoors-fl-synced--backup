@@ -1,4 +1,4 @@
-import { Star, MapPin, MapPinArea } from '@phosphor-icons/react'
+import { Star, MapPin, MapPinLine } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { type Place, type POI, getTaxonomyById } from '@/lib/data'
 
@@ -44,7 +44,7 @@ export default function ResultRow({ item, type, onSelect }: ResultRowProps) {
           {/* Icon */}
           <div className="flex-shrink-0 mt-0.5">
             {type === 'place' ? (
-              <MapPinArea size={20} className="text-green-600" />
+              <MapPinLine size={20} className="text-green-600" />
             ) : (
               <MapPin size={20} className="text-lime-500" />
             )}

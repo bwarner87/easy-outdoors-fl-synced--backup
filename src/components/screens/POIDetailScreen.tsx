@@ -6,7 +6,7 @@ import {
   Star, 
   MapPin, 
   TrafficSign,
-  MapPinArea,
+  MapPinLine,
   Camera,
   Info,
   Share
@@ -121,7 +121,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               Get Directions
             </Button>
             <Button variant="outline" onClick={handleViewOnMap}>
-              <MapPinArea size={16} className="mr-2" />
+              <MapPinLine size={16} className="mr-2" />
               View on Map
             </Button>
           </div>

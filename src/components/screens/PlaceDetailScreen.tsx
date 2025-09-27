@@ -9,7 +9,7 @@ import {
   Clock, 
   CurrencyCircleDollar,
   TrafficSign,
-  MapPinArea,
+  MapPinLine,
   Share,
   Camera,
   Globe
@@ -173,7 +173,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               Get Directions
             </Button>
             <Button variant="outline" onClick={handleViewOnMap}>
-              <MapPinArea size={16} className="mr-2" />
+              <MapPinLine size={16} className="mr-2" />
               View on Map
             </Button>
           </div>
