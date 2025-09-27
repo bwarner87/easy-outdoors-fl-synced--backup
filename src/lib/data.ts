@@ -106,7 +106,7 @@ export const samplePlaces: Place[] = [
     activities: ['birding', 'hiking', 'photography', 'wildlife viewing'],
     lat: 29.5833,
     lon: -82.3167,
-    amenities: ['visitor center', 'trails', 'observation tower', 'parking'],
+    amenities: ['visitor center', 'trails', 'observation tower', 'parking', 'restrooms', 'accessible restrooms'],
     hours: '8:00 AM - sunset',
     fees: '$4 per vehicle',
     regulations: ['Stay on designated trails', 'No feeding wildlife', 'Leashed pets only'],
@@ -888,7 +888,29 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
 
     // Accessibility filter
     if (filters.accessibility && filters.accessibility.length > 0) {
-      if (filters.accessibility.includes('wheelchairAccessible') && !place.wheelchairAccessible) return false
+      const hasMatchingAccessibility = filters.accessibility.some((accessibility: string) => {
+        switch (accessibility) {
+          case 'wheelchair':
+            return place.wheelchairAccessible
+          case 'paved-paths':
+            return place.amenities.some(amenity => 
+              amenity.toLowerCase().includes('paved') || 
+              amenity.toLowerCase().includes('wheelchair accessible')
+            )
+          case 'accessible-restrooms':
+            return place.amenities.some(amenity => 
+              amenity.toLowerCase().includes('accessible restrooms') ||
+              amenity.toLowerCase().includes('accessible restroom')
+            )
+          case 'accessible-parking':
+            return place.amenities.some(amenity => 
+              amenity.toLowerCase().includes('accessible parking')
+            )
+          default:
+            return false
+        }
+      })
+      if (!hasMatchingAccessibility) return false
     }
 
     return true
