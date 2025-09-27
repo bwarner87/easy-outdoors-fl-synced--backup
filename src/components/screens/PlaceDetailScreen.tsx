@@ -97,6 +97,31 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
            lowerAmenity.includes('paved')
   }
 
+  // Get all accessibility features including both amenities and boolean properties
+  const getAccessibilityFeatures = () => {
+    const features: Array<{ text: string; icon: JSX.Element }> = []
+    
+    // Add wheelchair accessibility from boolean property
+    if (place.wheelchairAccessible) {
+      features.push({
+        text: 'Wheelchair Accessible',
+        icon: <Wheelchair size={16} className="text-blue-600" />
+      })
+    }
+    
+    // Add accessibility features from amenities array
+    place.amenities
+      .filter(amenity => isAccessibilityAmenity(amenity))
+      .forEach(amenity => {
+        features.push({
+          text: amenity,
+          icon: getAmenityIcon(amenity)
+        })
+      })
+    
+    return features
+  }
+
   const getPOITypeDisplay = (poi: POI) => {
     if (poi.taxonomies && poi.taxonomies.length > 0) {
       const taxonomy = getTaxonomyById(poi.taxonomies[0])
@@ -312,21 +337,19 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
         <CardContent className="pt-0">
           <div className="space-y-3">
             {/* Accessibility Features */}
-            {place.amenities.some(amenity => isAccessibilityAmenity(amenity)) && (
+            {(place.wheelchairAccessible || place.amenities.some(amenity => isAccessibilityAmenity(amenity))) && (
               <div>
                 <h4 className="text-sm font-semibold text-primary mb-2 flex items-center gap-2">
                   <Wheelchair size={16} />
                   Accessibility Features
                 </h4>
                 <div className="grid grid-cols-1 gap-2 mb-3">
-                  {place.amenities
-                    .filter(amenity => isAccessibilityAmenity(amenity))
-                    .map((amenity) => (
-                      <div key={amenity} className="flex items-center gap-2 text-sm">
-                        {getAmenityIcon(amenity)}
-                        <span className="capitalize">{amenity}</span>
-                      </div>
-                    ))}
+                  {getAccessibilityFeatures().map((feature, index) => (
+                    <div key={`${feature.text}-${index}`} className="flex items-center gap-2 text-sm">
+                      {feature.icon}
+                      <span className="capitalize">{feature.text}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
