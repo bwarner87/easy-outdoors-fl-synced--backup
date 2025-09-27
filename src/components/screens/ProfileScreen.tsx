@@ -15,7 +15,7 @@ import {
   Bell,
   Shield,
   Download,
-  Edit,
+  PencilSimple,
   MapPin,
   Star,
   Flag
@@ -124,7 +124,7 @@ export default function ProfileScreen() {
                 className="mt-2 h-8"
                 onClick={() => setIsEditing(!isEditing)}
               >
-                <Edit size={14} className="mr-1" />
+                <PencilSimple size={14} className="mr-1" />
                 Edit Profile
               </Button>
             </CardContent>
