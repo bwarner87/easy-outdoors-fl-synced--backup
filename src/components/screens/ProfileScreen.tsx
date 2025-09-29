@@ -20,10 +20,15 @@ import {
   Star,
   Flag
 } from '@phosphor-icons/react'
-import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById } from '@/lib/data'
+import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useFavorites } from '@/hooks/useFavorites'
 
-export default function ProfileScreen() {
+interface ProfileScreenProps {
+  onPlaceSelect?: (place: Place) => void
+  onPOISelect?: (poi: POI) => void
+}
+
+export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScreenProps) {
   const [user, setUser] = useKV('currentUser', {
     name: 'Nature Explorer',
     email: 'explorer@example.com',
@@ -226,7 +231,11 @@ export default function ProfileScreen() {
             </CardHeader>
             <CardContent className="space-y-2">
               {favoritePlacesObjects.map((place) => (
-                <div key={place.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={place.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPlaceSelect?.(place)}
+                >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-muted-foreground" />
                     <span className="text-sm">{place.name}</span>
@@ -240,7 +249,11 @@ export default function ProfileScreen() {
                 </div>
               ))}
               {favoritePOIsObjects.map((poi) => (
-                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={poi.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPOISelect?.(poi)}
+                >
                   <div className="flex items-center gap-2">
                     <Star size={16} className="text-muted-foreground" />
                     <span className="text-sm">{poi.name}</span>
@@ -273,7 +286,11 @@ export default function ProfileScreen() {
             </CardHeader>
             <CardContent className="space-y-2">
               {savedPlacesObjects.map((place) => (
-                <div key={place.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={place.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPlaceSelect?.(place)}
+                >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-muted-foreground" />
                     <span className="text-sm">{place.name}</span>
@@ -287,7 +304,11 @@ export default function ProfileScreen() {
                 </div>
               ))}
               {savedPOIsObjects.map((poi) => (
-                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={poi.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPOISelect?.(poi)}
+                >
                   <div className="flex items-center gap-2">
                     <Star size={16} className="text-muted-foreground" />
                     <span className="text-sm">{poi.name}</span>
@@ -320,7 +341,11 @@ export default function ProfileScreen() {
             </CardHeader>
             <CardContent className="space-y-2">
               {discoveredPlacesObjects.map((place) => (
-                <div key={place.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={place.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPlaceSelect?.(place)}
+                >
                   <div className="flex items-center gap-2">
                     <MapPin size={16} className="text-muted-foreground" />
                     <span className="text-sm">{place.name}</span>
@@ -334,7 +359,11 @@ export default function ProfileScreen() {
                 </div>
               ))}
               {discoveredPOIsObjects.map((poi) => (
-                <div key={poi.id} className="flex items-center justify-between p-2 rounded border">
+                <div 
+                  key={poi.id} 
+                  className="flex items-center justify-between p-2 rounded border cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => onPOISelect?.(poi)}
+                >
                   <div className="flex items-center gap-2">
                     <Star size={16} className="text-muted-foreground" />
                     <span className="text-sm">{poi.name}</span>

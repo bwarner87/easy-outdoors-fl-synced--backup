@@ -637,7 +637,10 @@ export default function App() {
       case 'accomplishments':
         return <AccomplishmentsScreen />
       case 'profile':
-        return <ProfileScreen />
+        return <ProfileScreen 
+          onPlaceSelect={handlePlaceSelect}
+          onPOISelect={handlePOISelect}
+        />
       case 'kv-analytics':
         return <KVAnalyticsScreen onBack={() => setCurrentScreen('profile')} />
       case 'filters':
