@@ -78,7 +78,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
   const discoveredPlacesObjects = discoveredPlaces.map(id => getPlaceById(id)).filter(Boolean)
   const discoveredPOIsObjects = discoveredPOIs.map(id => getPOIById(id)).filter(Boolean)
 
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useKV('profileActiveTab', 'profile')
   const [isEditing, setIsEditing] = useState(false)
 
   const updatePreference = (key: string, value: any) => {

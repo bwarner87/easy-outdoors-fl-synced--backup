@@ -33,6 +33,7 @@ export default function App() {
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
+  const [profileActiveTab, setProfileActiveTab] = useKV('profileActiveTab', 'profile')
   const [user, setUser] = useKV<{
     name: string
     email: string
@@ -448,9 +449,11 @@ export default function App() {
   }
 
   const handlePlaceSelect = (place: Place) => {
-    // Track where we came from, including view mode for search screen
+    // Track where we came from, including view mode for search screen and profile tab
     if (currentScreen === 'search') {
       setPreviousScreen(`search-${searchViewMode}`) // 'search-map' or 'search-list'
+    } else if (currentScreen === 'profile') {
+      setPreviousScreen(`profile-${profileActiveTab}`) // 'profile-favorites', 'profile-saved', etc.
     } else {
       setPreviousScreen(currentScreen)
     }
@@ -459,9 +462,11 @@ export default function App() {
   }
 
   const handlePOISelect = (poi: POI) => {
-    // Track where we came from, including view mode for search screen
+    // Track where we came from, including view mode for search screen and profile tab
     if (currentScreen === 'search') {
       setPreviousScreen(`search-${searchViewMode}`) // 'search-map' or 'search-list'
+    } else if (currentScreen === 'profile') {
+      setPreviousScreen(`profile-${profileActiveTab}`) // 'profile-favorites', 'profile-saved', etc.
     } else {
       setPreviousScreen(currentScreen)
     }
@@ -471,13 +476,17 @@ export default function App() {
 
   const handleBackFromPlace = () => {
     setSelectedPlace(null)
-    // Navigate back to previous screen, handling search view mode
+    // Navigate back to previous screen, handling search view mode and profile tabs
     const targetScreen = previousScreen || 'home'
     
     if (targetScreen.startsWith('search-')) {
       const viewMode = targetScreen.split('-')[1] as 'map' | 'list'
       setSearchViewMode(viewMode)
       setCurrentScreen('search')
+    } else if (targetScreen.startsWith('profile-')) {
+      const profileTab = targetScreen.split('-')[1]
+      setProfileActiveTab(profileTab)
+      setCurrentScreen('profile')
     } else {
       setCurrentScreen(targetScreen)
     }
@@ -489,13 +498,17 @@ export default function App() {
 
   const handleBackFromPOI = () => {
     setSelectedPOI(null)
-    // Navigate back to previous screen, handling search view mode
+    // Navigate back to previous screen, handling search view mode and profile tabs
     const targetScreen = previousScreen || 'home'
     
     if (targetScreen.startsWith('search-')) {
       const viewMode = targetScreen.split('-')[1] as 'map' | 'list'
       setSearchViewMode(viewMode)
       setCurrentScreen('search')
+    } else if (targetScreen.startsWith('profile-')) {
+      const profileTab = targetScreen.split('-')[1]
+      setProfileActiveTab(profileTab)
+      setCurrentScreen('profile')
     } else {
       setCurrentScreen(targetScreen)
     }
