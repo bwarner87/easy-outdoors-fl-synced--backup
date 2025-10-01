@@ -491,7 +491,11 @@ export default function FiltersScreen({
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Flag size={18} className="text-muted-foreground" />
+                    <Flag 
+                      size={18} 
+                      weight={filters.other.discovered ? "fill" : "regular"}
+                      className={filters.other.discovered ? "text-[#036939]" : "text-muted-foreground"} 
+                    />
                     <Label htmlFor="discovered" className="text-sm font-normal">
                       Discovered
                     </Label>
@@ -505,7 +509,11 @@ export default function FiltersScreen({
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Flag size={18} className="text-muted-foreground" />
+                    <Flag 
+                      size={18} 
+                      weight={filters.other.saved ? "fill" : "regular"}
+                      className={filters.other.saved ? "text-[#0D3F5F]" : "text-muted-foreground"} 
+                    />
                     <Label htmlFor="saved" className="text-sm font-normal">
                       Saved
                     </Label>
