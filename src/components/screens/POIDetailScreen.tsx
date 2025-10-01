@@ -89,12 +89,17 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
           </Button>
           <div className="flex-1 min-w-0">
             <h1 className="font-bold text-base line-clamp-2 leading-tight mb-1">{poi.name}</h1>
-            <div className="flex items-center gap-2">
-              {poi.taxonomies && poi.taxonomies.length > 0 && (
-                <Badge variant="secondary" className="text-xs h-4">
-                  {poi.taxonomies.map(taxonomyId => getTaxonomyById(taxonomyId)?.name).filter(Boolean).join(', ')}
-                </Badge>
-              )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {poi.taxonomies && poi.taxonomies.length > 0 && 
+                poi.taxonomies.map(taxonomyId => {
+                  const taxonomy = getTaxonomyById(taxonomyId)
+                  return taxonomy ? (
+                    <Badge key={taxonomyId} variant="secondary" className="text-xs h-4">
+                      {taxonomy.name}
+                    </Badge>
+                  ) : null
+                }).filter(Boolean)
+              }
               {poi.rating ? (
                 <div className="flex items-center gap-1">
                   <Star size={12} className="text-yellow-500 fill-yellow-500" />
