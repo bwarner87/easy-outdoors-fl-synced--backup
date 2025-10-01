@@ -154,7 +154,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               )}
             </div>
           </div>
-          <div className="flex gap-1 mt-1">
+          <div className="flex gap-1">
             <SavedDiscoveredButton
               isSaved={favoritesState.isPlaceSaved(place.id)}
               isDiscovered={favoritesState.isPlaceDiscovered(place.id)}

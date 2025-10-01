@@ -110,7 +110,7 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               )}
             </div>
           </div>
-          <div className="flex gap-1 mt-1">
+          <div className="flex gap-1">
             <SavedDiscoveredButton
               isSaved={favoritesState.isPOISaved(poi.id)}
               isDiscovered={favoritesState.isPOIDiscovered(poi.id)}
