@@ -89,46 +89,46 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
           </Button>
           <div className="flex-1 min-w-0">
             <h1 className="font-bold text-base line-clamp-2 leading-tight mb-1">{poi.name}</h1>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 flex-wrap">
-                {poi.taxonomies && poi.taxonomies.length > 0 && 
-                  poi.taxonomies.map(taxonomyId => {
-                    const taxonomy = getTaxonomyById(taxonomyId)
-                    return taxonomy ? (
-                      <Badge key={taxonomyId} variant="secondary" className="text-xs h-4">
-                        {taxonomy.name}
-                      </Badge>
-                    ) : null
-                  }).filter(Boolean)
-                }
-              </div>
-              {poi.rating ? (
-                <div className="flex items-center gap-1">
-                  <Star size={12} className="text-yellow-500 fill-yellow-500" />
-                  <span className="text-xs text-muted-foreground">{poi.rating}</span>
-                </div>
-              ) : (
-                <span className="text-xs text-muted-foreground">No rating</span>
-              )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {poi.taxonomies && poi.taxonomies.length > 0 && 
+                poi.taxonomies.map(taxonomyId => {
+                  const taxonomy = getTaxonomyById(taxonomyId)
+                  return taxonomy ? (
+                    <Badge key={taxonomyId} variant="secondary" className="text-xs h-4">
+                      {taxonomy.name}
+                    </Badge>
+                  ) : null
+                }).filter(Boolean)
+              }
             </div>
           </div>
-          <div className="flex gap-1">
-            <SavedDiscoveredButton
-              isSaved={favoritesState.isPOISaved(poi.id)}
-              isDiscovered={favoritesState.isPOIDiscovered(poi.id)}
-              onToggle={() => cyclePOIState(poi.id)}
-              className="h-8 w-8"
-            />
-            <FavoriteButton 
-              type="poi"
-              id={poi.id}
-              size={16}
-              className="h-8 w-8"
-              favoritesState={favoritesState}
-            />
-            <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
-              <Share size={16} />
-            </Button>
+          <div className="flex flex-col items-end gap-1">
+            <div className="flex gap-1">
+              <SavedDiscoveredButton
+                isSaved={favoritesState.isPOISaved(poi.id)}
+                isDiscovered={favoritesState.isPOIDiscovered(poi.id)}
+                onToggle={() => cyclePOIState(poi.id)}
+                className="h-8 w-8"
+              />
+              <FavoriteButton 
+                type="poi"
+                id={poi.id}
+                size={16}
+                className="h-8 w-8"
+                favoritesState={favoritesState}
+              />
+              <Button variant="ghost" size="icon" onClick={handleShare} className="h-8 w-8">
+                <Share size={16} />
+              </Button>
+            </div>
+            {poi.rating ? (
+              <div className="flex items-center gap-1">
+                <Star size={12} className="text-yellow-500 fill-yellow-500" />
+                <span className="text-xs text-muted-foreground">{poi.rating}</span>
+              </div>
+            ) : (
+              <span className="text-xs text-muted-foreground">No rating</span>
+            )}
           </div>
         </div>
       </div>
