@@ -68,6 +68,8 @@ export function countActiveFilters(filters: FilterOptions): number {
   if (filters.other.freeEntry) count++
   if (filters.other.familyFriendly) count++
   if (filters.other.favorites) count++
+  if (filters.other.discovered) count++
+  if (filters.other.saved) count++
   
   return count
 }

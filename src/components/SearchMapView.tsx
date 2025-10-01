@@ -291,7 +291,11 @@ export default function SearchMapView({
     baseFilteredResults, 
     searchFilters || {}, 
     favoritesState.favoritePlaces, 
-    favoritesState.favoritePOIs
+    favoritesState.favoritePOIs,
+    favoritesState.discoveredPlaces,
+    favoritesState.discoveredPOIs,
+    favoritesState.savedPlaces,
+    favoritesState.savedPOIs
   )
   
   // Get filtered results for display

@@ -841,10 +841,20 @@ export function getForecast(placeId?: string) {
 }
 
 // Filter functions for search results
-export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlaces: string[] = []): Place[] {
+export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlaces: string[] = [], discoveredPlaces: string[] = [], savedPlaces: string[] = []): Place[] {
   return places.filter(place => {
     // Favorites filter - only show favorited places if enabled
     if (filters.other?.favorites && !favoritePlaces.includes(place.id)) {
+      return false
+    }
+
+    // Discovered filter - only show discovered places if enabled
+    if (filters.other?.discovered && !discoveredPlaces.includes(place.id)) {
+      return false
+    }
+
+    // Saved filter - only show saved places if enabled
+    if (filters.other?.saved && !savedPlaces.includes(place.id)) {
       return false
     }
 
@@ -917,10 +927,20 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
   })
 }
 
-export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: string[] = []): POI[] {
+export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: string[] = [], discoveredPOIs: string[] = [], savedPOIs: string[] = []): POI[] {
   return pois.filter(poi => {
     // Favorites filter - only show favorited POIs if enabled
     if (filters.other?.favorites && !favoritePOIs.includes(poi.id)) {
+      return false
+    }
+
+    // Discovered filter - only show discovered POIs if enabled
+    if (filters.other?.discovered && !discoveredPOIs.includes(poi.id)) {
+      return false
+    }
+
+    // Saved filter - only show saved POIs if enabled
+    if (filters.other?.saved && !savedPOIs.includes(poi.id)) {
       return false
     }
 
@@ -944,7 +964,7 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
 }
 
 // New function to get places that contain POIs matching taxonomy filters
-export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, favoritePlaces: string[] = [], favoritePOIs: string[] = []): Place[] {
+export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, favoritePlaces: string[] = [], favoritePOIs: string[] = [], discoveredPlaces: string[] = [], discoveredPOIs: string[] = [], savedPlaces: string[] = [], savedPOIs: string[] = []): Place[] {
   if (!taxonomyIds || taxonomyIds.length === 0) return []
   
   // Find all POIs that match the taxonomy filter AND apply POI-specific filters
@@ -953,12 +973,20 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
     const matchesTaxonomy = poi.taxonomies.some(taxonomy => taxonomyIds.includes(taxonomy))
     if (!matchesTaxonomy) return false
     
-    // Apply POI-specific filters (rating, favorites)
+    // Apply POI-specific filters (rating, favorites, discovered, saved)
     if (filters.rating !== null && filters.rating !== undefined && poi.rating && poi.rating < filters.rating) {
       return false
     }
     
     if (filters.other?.favorites && !favoritePOIs.includes(poi.id)) {
+      return false
+    }
+    
+    if (filters.other?.discovered && !discoveredPOIs.includes(poi.id)) {
+      return false
+    }
+    
+    if (filters.other?.saved && !savedPOIs.includes(poi.id)) {
       return false
     }
     
@@ -980,23 +1008,27 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
       pois: getPOIsForPlace(place.id)
     }))
   
-  return applyFiltersToPlaces(places, filters, favoritePlaces)
+  return applyFiltersToPlaces(places, filters, favoritePlaces, discoveredPlaces, savedPlaces)
 }
 
 export function applyFiltersToSearchResults(
   results: { places: Place[], pois: POI[] }, 
   filters: any,
   favoritePlaces: string[] = [],
-  favoritePOIs: string[] = []
+  favoritePOIs: string[] = [],
+  discoveredPlaces: string[] = [],
+  discoveredPOIs: string[] = [],
+  savedPlaces: string[] = [],
+  savedPOIs: string[] = []
 ): { places: Place[], pois: POI[] } {
   // Apply basic filters to places first
-  let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces)
+  let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces, discoveredPlaces, savedPlaces)
   
   // Get the IDs of places that passed the place-specific filters
   const validPlaceIds = filteredPlaces.map(place => place.id)
   
   // Apply basic filters to POIs
-  let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs)
+  let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs, discoveredPOIs, savedPOIs)
   
   // Check if any place-specific filters are applied
   const hasPlaceSpecificFilters = (
@@ -1007,7 +1039,9 @@ export function applyFiltersToSearchResults(
     (filters.other && (
       filters.other.petFriendly ||
       filters.other.freeEntry ||
-      filters.other.familyFriendly
+      filters.other.familyFriendly ||
+      filters.other.discovered ||
+      filters.other.saved
     ))
   )
   
@@ -1030,7 +1064,7 @@ export function applyFiltersToSearchResults(
     )
     
     // For Places: Only include places that contain POIs matching the selected taxonomies
-    const placesWithMatchingPOIs = getPlacesWithMatchingPOIs(filters.poiTypes, filters, favoritePlaces, favoritePOIs)
+    const placesWithMatchingPOIs = getPlacesWithMatchingPOIs(filters.poiTypes, filters, favoritePlaces, favoritePOIs, discoveredPlaces, discoveredPOIs, savedPlaces, savedPOIs)
     
     // Replace filtered places with only those that have matching POIs
     filteredPlaces = placesWithMatchingPOIs

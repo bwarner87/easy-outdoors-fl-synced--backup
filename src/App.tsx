@@ -84,7 +84,9 @@ export default function App() {
       petFriendly: false,
       freeEntry: false,
       familyFriendly: false,
-      favorites: false
+      favorites: false,
+      discovered: false,
+      saved: false
     }
   })
   
@@ -416,7 +418,9 @@ export default function App() {
         petFriendly: false,
         freeEntry: false,
         familyFriendly: false,
-        favorites: false
+        favorites: false,
+        discovered: false,
+        saved: false
       }
     })
     setSelectedTaxonomy(taxonomy.id)
@@ -439,7 +443,9 @@ export default function App() {
         petFriendly: false,
         freeEntry: false,
         familyFriendly: false,
-        favorites: false
+        favorites: false,
+        discovered: false,
+        saved: false
       }
     })
     setSelectedDesignation(designation.id)
@@ -634,7 +640,9 @@ export default function App() {
               petFriendly: false,
               freeEntry: false,
               familyFriendly: false,
-              favorites: false
+              favorites: false,
+              discovered: false,
+              saved: false
             }
           }}
           setSearchFilters={setSearchFilters}

@@ -249,7 +249,11 @@ export default function SearchScreen({
     baseFilteredResults, 
     searchFilters, 
     favoritesState.favoritePlaces, 
-    favoritesState.favoritePOIs
+    favoritesState.favoritePOIs,
+    favoritesState.discoveredPlaces,
+    favoritesState.discoveredPOIs,
+    favoritesState.savedPlaces,
+    favoritesState.savedPOIs
   )
   
   const filteredTotalResults = filteredResults.places.length + filteredResults.pois.length
@@ -272,7 +276,9 @@ export default function SearchScreen({
         petFriendly: false,
         freeEntry: false,
         familyFriendly: false,
-        favorites: false
+        favorites: false,
+        discovered: false,
+        saved: false
       }
     })
     

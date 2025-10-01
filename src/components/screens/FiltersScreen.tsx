@@ -19,7 +19,8 @@ import {
   Heart,
   Tag,
   Binoculars,
-  Star
+  Star,
+  Flag
 } from '@phosphor-icons/react'
 import { sampleDesignations, sampleTaxonomies } from '@/lib/data'
 
@@ -41,6 +42,8 @@ export interface FilterOptions {
     freeEntry: boolean
     familyFriendly: boolean
     favorites: boolean
+    discovered: boolean
+    saved: boolean
   }
 }
 
@@ -55,7 +58,9 @@ const defaultFilters: FilterOptions = {
     petFriendly: false,
     freeEntry: false,
     familyFriendly: false,
-    favorites: false
+    favorites: false,
+    discovered: false,
+    saved: false
   }
 }
 
@@ -481,6 +486,34 @@ export default function FiltersScreen({
                     id="favorites"
                     checked={filters.other.favorites}
                     onCheckedChange={() => handleOtherToggle('favorites')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Flag size={18} className="text-muted-foreground" />
+                    <Label htmlFor="discovered" className="text-sm font-normal">
+                      Discovered
+                    </Label>
+                  </div>
+                  <Switch
+                    id="discovered"
+                    checked={filters.other.discovered}
+                    onCheckedChange={() => handleOtherToggle('discovered')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Flag size={18} className="text-muted-foreground" />
+                    <Label htmlFor="saved" className="text-sm font-normal">
+                      Saved
+                    </Label>
+                  </div>
+                  <Switch
+                    id="saved"
+                    checked={filters.other.saved}
+                    onCheckedChange={() => handleOtherToggle('saved')}
                   />
                 </div>
               </div>
