@@ -136,14 +136,16 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
           </Button>
           <div className="flex-1 min-w-0">
             <h1 className="font-bold text-base line-clamp-2 leading-tight mb-1">{place.name}</h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              {place.designations && place.designations.length > 0 && 
-                getDesignationNames(place.designations).map((designation, index) => (
-                  <Badge key={index} variant="secondary" className="text-xs h-4">
-                    {designation}
-                  </Badge>
-                ))
-              }
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 flex-wrap">
+                {place.designations && place.designations.length > 0 && 
+                  getDesignationNames(place.designations).map((designation, index) => (
+                    <Badge key={index} variant="secondary" className="text-xs h-4">
+                      {designation}
+                    </Badge>
+                  ))
+                }
+              </div>
               {place.rating ? (
                 <div className="flex items-center gap-1">
                   <Star size={12} className="text-yellow-500 fill-yellow-500" />
