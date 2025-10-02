@@ -435,9 +435,6 @@ export default function GearScreen() {
                         <X size={12} />
                       </Button>
                     </div>
-                    {item.custom && (
-                      <Badge variant="outline" className="text-xs">Custom</Badge>
-                    )}
                   </div>
                 </CardContent>
               </Card>
