@@ -477,7 +477,11 @@ export default function FiltersScreen({
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Heart size={18} className="text-muted-foreground" />
+                    <Heart 
+                      size={18} 
+                      weight={filters.other.favorites ? "fill" : "regular"}
+                      className={filters.other.favorites ? "text-red-500" : "text-muted-foreground"} 
+                    />
                     <Label htmlFor="favorites" className="text-sm font-normal">
                       Favorites
                     </Label>
