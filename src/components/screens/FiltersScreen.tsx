@@ -439,7 +439,7 @@ export default function FiltersScreen({
                   <div className="flex items-center gap-3">
                     <Dog size={18} className="text-muted-foreground" />
                     <Label htmlFor="pet-friendly" className="text-sm font-normal">
-                      Pet Friendly
+                      Pets Allowed
                     </Label>
                   </div>
                   <Switch
