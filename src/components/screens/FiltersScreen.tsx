@@ -10,6 +10,7 @@ import {
   MapPin,
   Clock,
   Accessibility,
+  Wheelchair,
   Trees,
   Users,
   Waves,
@@ -398,7 +399,7 @@ export default function FiltersScreen({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <Accessibility size={18} />
+                <Wheelchair size={18} />
                 Accessibility
               </CardTitle>
             </CardHeader>
