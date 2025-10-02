@@ -34,11 +34,11 @@ A mobile-first web application helping users discover, explore, and connect with
 - **Success criteria**: Users can log activities, see progress toward badges, and share accomplishments via OS share sheet
 
 ### Gear Management & Packing
-- **Functionality**: Create gear inventories and trip-specific packing checklists
-- **Purpose**: Help users properly prepare for outdoor adventures and avoid forgotten essentials
-- **Trigger**: Planning a trip or managing personal gear inventory
-- **Progression**: Select activity template → Customize gear list → Check off packed items → Monitor completion
-- **Success criteria**: Users can create custom gear lists, track packing progress, and receive packing tips
+- **Functionality**: Comprehensive gear inventory with integrated packing list management - users maintain a personal gear collection and create activity-specific pack lists that seamlessly work together
+- **Purpose**: Help users properly prepare for outdoor adventures, track gear ownership, and avoid forgotten essentials
+- **Trigger**: Managing personal gear collection, planning a trip, or creating packing lists
+- **Progression**: Add items to My Gear → Create pack list for activity → Select gear items for pack list → Add custom items with consistent categories → Check off packed items → Monitor completion
+- **Success criteria**: Users can maintain gear inventory, create integrated pack lists, see gear ownership status in pack lists, add new items to both systems with shared categories, and track packing progress with visual indicators
 
 ### Real-time Conditions & Weather
 - **Functionality**: Current weather, 3-day forecasts, and activity-specific conditions

@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { 
   Backpack, 
   Plus, 
@@ -16,7 +18,10 @@ import {
   Copy,
   Trash,
   Package,
-  X
+  X,
+  ShoppingBag,
+  Star,
+  StarHalf
 } from '@phosphor-icons/react'
 
 interface GearItem {
@@ -26,6 +31,14 @@ interface GearItem {
   notes?: string
   packed: boolean
   custom?: boolean
+  gearItemId?: string // Reference to item in My Gear
+}
+
+interface MyGearItem {
+  id: string
+  name: string
+  category: string
+  notes?: string
 }
 
 interface GearList {
@@ -35,6 +48,22 @@ interface GearList {
   items: GearItem[]
   isTemplate?: boolean
 }
+
+// Categories used throughout the app
+const GEAR_CATEGORIES = [
+  'clothing',
+  'footwear', 
+  'bags',
+  'electronics',
+  'safety',
+  'hydration',
+  'food',
+  'tools',
+  'shelter',
+  'other'
+] as const
+
+type GearCategory = typeof GEAR_CATEGORIES[number]
 
 export default function GearScreen() {
   const [gearLists, setGearLists] = useKV('gearLists', [
@@ -52,21 +81,29 @@ export default function GearScreen() {
       ]
     }
   ])
-  const [gearItems, setGearItems] = useKV('gearItems', [
+  const [gearItems, setGearItems] = useKV<MyGearItem[]>('gearItems', [
     { id: '1', name: 'Hiking boots', category: 'footwear' },
     { id: '2', name: 'Daypack', category: 'bags' },
     { id: '3', name: 'Camera', category: 'electronics' },
   ])
+  const [gearCategories, setGearCategories] = useKV<string[]>('gearCategories', [...GEAR_CATEGORIES])
   const [activeTab, setActiveTab] = useState('lists')
   const [selectedList, setSelectedList] = useState<string | null>(null)
   const [newItemName, setNewItemName] = useState('')
+  const [newItemCategory, setNewItemCategory] = useState('')
+  const [newItemNotes, setNewItemNotes] = useState('')
   const [showAddGearForm, setShowAddGearForm] = useState(false)
   const [showCreateListForm, setShowCreateListForm] = useState(false)
+  const [showAddFromGearDialog, setShowAddFromGearDialog] = useState(false)
+  const [showAddItemDialog, setShowAddItemDialog] = useState(false)
+  const [showCategoryForm, setShowCategoryForm] = useState(false)
   const [newGearName, setNewGearName] = useState('')
   const [newGearCategory, setNewGearCategory] = useState('')
   const [newGearNotes, setNewGearNotes] = useState('')
   const [newListName, setNewListName] = useState('')
   const [newListActivity, setNewListActivity] = useState('')
+  const [newCategoryName, setNewCategoryName] = useState('')
+  const [selectedGearItems, setSelectedGearItems] = useState<Set<string>>(new Set())
 
   const selectedGearList = gearLists.find(list => list.id === selectedList)
   const packedItems = selectedGearList?.items.filter(item => item.packed).length || 0
@@ -87,12 +124,13 @@ export default function GearScreen() {
   }
 
   const addCustomItem = (listId: string) => {
-    if (!newItemName.trim()) return
+    if (!newItemName.trim() || !newItemCategory) return
     
     const newItem: GearItem = {
       id: Date.now().toString(),
       name: newItemName,
-      category: 'custom',
+      category: newItemCategory,
+      notes: newItemNotes,
       packed: false,
       custom: true
     }
@@ -103,12 +141,15 @@ export default function GearScreen() {
         : list
     ))
     setNewItemName('')
+    setNewItemCategory('')
+    setNewItemNotes('')
+    setShowAddItemDialog(false)
   }
 
   const addGearItem = () => {
     if (!newGearName.trim() || !newGearCategory) return
     
-    const newItem = {
+    const newItem: MyGearItem = {
       id: Date.now().toString(),
       name: newGearName,
       category: newGearCategory,
@@ -122,12 +163,85 @@ export default function GearScreen() {
     setShowAddGearForm(false)
   }
 
+  const addGearItemsToList = (listId: string) => {
+    if (selectedGearItems.size === 0) return
+
+    const itemsToAdd: GearItem[] = Array.from(selectedGearItems).map(gearItemId => {
+      const gearItem = gearItems.find(item => item.id === gearItemId)!
+      return {
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        name: gearItem.name,
+        category: gearItem.category,
+        notes: gearItem.notes,
+        packed: false,
+        gearItemId: gearItem.id
+      }
+    })
+
+    setGearLists(prev => prev.map(list => 
+      list.id === listId 
+        ? { ...list, items: [...list.items, ...itemsToAdd] }
+        : list
+    ))
+
+    setSelectedGearItems(new Set())
+    setShowAddFromGearDialog(false)
+  }
+
+  const addPackItemToGear = (item: GearItem) => {
+    if (item.gearItemId) return // Already linked to gear
+
+    const newGearItem: MyGearItem = {
+      id: Date.now().toString(),
+      name: item.name,
+      category: item.category,
+      notes: item.notes
+    }
+
+    setGearItems(prev => [...prev, newGearItem])
+
+    // Update pack list item to reference the new gear item
+    if (selectedList) {
+      setGearLists(prev => prev.map(list => 
+        list.id === selectedList 
+          ? {
+              ...list,
+              items: list.items.map(listItem => 
+                listItem.id === item.id 
+                  ? { ...listItem, gearItemId: newGearItem.id }
+                  : listItem
+              )
+            }
+          : list
+      ))
+    }
+  }
+
   const deleteGearItem = (itemId: string) => {
     setGearItems(prev => prev.filter(item => item.id !== itemId))
   }
 
+  const deletePackListItem = (listId: string, itemId: string) => {
+    setGearLists(prev => prev.map(list => 
+      list.id === listId 
+        ? { ...list, items: list.items.filter(item => item.id !== itemId) }
+        : list
+    ))
+  }
+
   const deletePackList = (listId: string) => {
     setGearLists(prev => prev.filter(list => list.id !== listId))
+  }
+
+  const addCategory = () => {
+    if (!newCategoryName.trim()) return
+    
+    const categoryName = newCategoryName.toLowerCase().trim()
+    if (!gearCategories.includes(categoryName)) {
+      setGearCategories(prev => [...prev, categoryName])
+    }
+    setNewCategoryName('')
+    setShowCategoryForm(false)
   }
 
   const confirmDeletePackList = (listId: string) => {
@@ -260,59 +374,203 @@ export default function GearScreen() {
 
         {/* Gear Items */}
         <div className="space-y-2 mb-4">
-          {selectedGearList.items.map((item) => (
-            <Card key={item.id} className={`cursor-pointer transition-colors ${
-              item.packed ? 'bg-primary/5 border-primary/20' : ''
-            }`}>
-              <CardContent className="p-3">
-                <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={`h-6 w-6 rounded-full border ${
-                      item.packed 
-                        ? 'bg-primary border-primary text-primary-foreground' 
-                        : 'border-muted-foreground'
-                    }`}
-                    onClick={() => toggleItem(selectedList, item.id)}
-                  >
-                    {item.packed && <Check size={12} />}
-                  </Button>
-                  <div className="flex-1">
-                    <p className={`text-sm font-medium ${
-                      item.packed ? 'line-through text-muted-foreground' : ''
-                    }`}>
-                      {item.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {item.category}
-                    </p>
+          {selectedGearList.items.map((item) => {
+            const isInGear = item.gearItemId && gearItems.some(g => g.id === item.gearItemId)
+            
+            return (
+              <Card key={item.id} className={`transition-colors ${
+                item.packed ? 'bg-primary/5 border-primary/20' : ''
+              }`}>
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-3">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`h-6 w-6 rounded-full border ${
+                        item.packed 
+                          ? 'bg-primary border-primary text-primary-foreground' 
+                          : 'border-muted-foreground'
+                      }`}
+                      onClick={() => toggleItem(selectedList, item.id)}
+                    >
+                      {item.packed && <Check size={12} />}
+                    </Button>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className={`text-sm font-medium ${
+                          item.packed ? 'line-through text-muted-foreground' : ''
+                        }`}>
+                          {item.name}
+                        </p>
+                        {isInGear && (
+                          <Star size={12} className="text-yellow-500 fill-yellow-500" />
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {item.category}
+                      </p>
+                      {item.notes && (
+                        <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
+                      )}
+                    </div>
+                    <div className="flex gap-1">
+                      {!isInGear && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => addPackItemToGear(item)}
+                          className="h-6 w-6 text-primary hover:text-primary"
+                          title="Add to My Gear"
+                        >
+                          <Plus size={12} />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePackListItem(selectedList, item.id)}
+                        className="h-6 w-6 text-destructive hover:text-destructive"
+                        title="Remove from pack list"
+                      >
+                        <X size={12} />
+                      </Button>
+                    </div>
+                    {item.custom && (
+                      <Badge variant="outline" className="text-xs">Custom</Badge>
+                    )}
                   </div>
-                  {item.custom && (
-                    <Badge variant="outline" className="text-xs">Custom</Badge>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
 
-        {/* Add Custom Item */}
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Add custom item..."
-                value={newItemName}
-                onChange={(e) => setNewItemName(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && addCustomItem(selectedList)}
-              />
-              <Button size="icon" onClick={() => addCustomItem(selectedList)}>
-                <Plus size={16} />
+        {/* Add Items Actions */}
+        <div className="space-y-2">
+          {/* Add from My Gear */}
+          <Dialog open={showAddFromGearDialog} onOpenChange={setShowAddFromGearDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="w-full">
+                <ShoppingBag size={16} className="mr-2" />
+                Add from My Gear
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add Items from My Gear</DialogTitle>
+                <DialogDescription>
+                  Select items from your gear collection to add to this pack list.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="max-h-64 overflow-y-auto space-y-2">
+                {gearCategories.map(category => {
+                  const categoryItems = gearItems.filter(item => item.category === category)
+                  if (categoryItems.length === 0) return null
+                  
+                  return (
+                    <div key={category} className="space-y-1">
+                      <h4 className="font-medium text-sm capitalize text-muted-foreground">
+                        {category}
+                      </h4>
+                      {categoryItems.map(item => (
+                        <div key={item.id} className="flex items-center space-x-2 p-2 rounded border">
+                          <Checkbox
+                            id={item.id}
+                            checked={selectedGearItems.has(item.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSelectedGearItems(prev => new Set([...prev, item.id]))
+                              } else {
+                                setSelectedGearItems(prev => {
+                                  const newSet = new Set(prev)
+                                  newSet.delete(item.id)
+                                  return newSet
+                                })
+                              }
+                            }}
+                          />
+                          <label htmlFor={item.id} className="text-sm font-medium flex-1 cursor-pointer">
+                            {item.name}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })}
+                {gearItems.length === 0 && (
+                  <p className="text-center text-muted-foreground text-sm py-4">
+                    No items in your gear collection yet.
+                  </p>
+                )}
+              </div>
+              <DialogFooter>
+                <Button
+                  onClick={() => addGearItemsToList(selectedList)}
+                  disabled={selectedGearItems.size === 0}
+                >
+                  Add {selectedGearItems.size} Item{selectedGearItems.size !== 1 ? 's' : ''}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Add Custom Item */}
+          <Dialog open={showAddItemDialog} onOpenChange={setShowAddItemDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="w-full">
+                <Plus size={16} className="mr-2" />
+                Add New Item
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Item</DialogTitle>
+                <DialogDescription>
+                  Add a new item to this pack list. You can also add it to your gear collection.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Item Name</label>
+                  <Input
+                    placeholder="Enter item name..."
+                    value={newItemName}
+                    onChange={(e) => setNewItemName(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Category</label>
+                  <Select value={newItemCategory} onValueChange={setNewItemCategory}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {gearCategories.map(category => (
+                        <SelectItem key={category} value={category}>
+                          {category.charAt(0).toUpperCase() + category.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Notes (Optional)</label>
+                  <Textarea
+                    placeholder="Add any notes..."
+                    value={newItemNotes}
+                    onChange={(e) => setNewItemNotes(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={() => addCustomItem(selectedList)}>
+                  Add Item
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
     )
   }
@@ -512,23 +770,56 @@ export default function GearScreen() {
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Category</label>
-                  <Select value={newGearCategory} onValueChange={setNewGearCategory}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="clothing">Clothing</SelectItem>
-                      <SelectItem value="footwear">Footwear</SelectItem>
-                      <SelectItem value="bags">Bags</SelectItem>
-                      <SelectItem value="electronics">Electronics</SelectItem>
-                      <SelectItem value="safety">Safety</SelectItem>
-                      <SelectItem value="hydration">Hydration</SelectItem>
-                      <SelectItem value="food">Food</SelectItem>
-                      <SelectItem value="tools">Tools</SelectItem>
-                      <SelectItem value="shelter">Shelter</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-2">
+                    <Select value={newGearCategory} onValueChange={setNewGearCategory}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {gearCategories.map(category => (
+                          <SelectItem key={category} value={category}>
+                            {category.charAt(0).toUpperCase() + category.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {!showCategoryForm ? (
+                      <Button 
+                        type="button"
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setShowCategoryForm(true)}
+                        className="w-full text-xs"
+                      >
+                        <Plus size={12} className="mr-1" />
+                        Add New Category
+                      </Button>
+                    ) : (
+                      <div className="flex gap-1">
+                        <Input
+                          placeholder="New category name..."
+                          value={newCategoryName}
+                          onChange={(e) => setNewCategoryName(e.target.value)}
+                          className="h-8 text-xs"
+                          onKeyPress={(e) => e.key === 'Enter' && addCategory()}
+                        />
+                        <Button size="icon" onClick={addCategory} className="h-8 w-8">
+                          <Check size={12} />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => {
+                            setShowCategoryForm(false)
+                            setNewCategoryName('')
+                          }}
+                          className="h-8 w-8"
+                        >
+                          <X size={12} />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-2 block">Notes (Optional)</label>
@@ -560,7 +851,7 @@ export default function GearScreen() {
 
           {/* Gear List - Grouped by Category */}
           <div className="space-y-3">
-            {['clothing', 'footwear', 'bags', 'electronics', 'safety', 'hydration', 'food', 'tools', 'shelter', 'other'].map((category) => {
+            {gearCategories.map((category) => {
               const categoryItems = gearItems.filter(item => item.category === category)
               
               if (categoryItems.length === 0) return null
