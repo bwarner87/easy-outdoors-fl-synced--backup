@@ -66,21 +66,7 @@ const GEAR_CATEGORIES = [
 type GearCategory = typeof GEAR_CATEGORIES[number]
 
 export default function GearScreen() {
-  const [gearLists, setGearLists] = useKV('gearLists', [
-    {
-      id: '1',
-      name: 'Day Hike Essentials',
-      activity: 'hiking',
-      isTemplate: true,
-      items: [
-        { id: '1', name: 'Water bottle', category: 'hydration', packed: true },
-        { id: '2', name: 'Trail snacks', category: 'food', packed: true },
-        { id: '3', name: 'First aid kit', category: 'safety', packed: false },
-        { id: '4', name: 'Sun hat', category: 'clothing', packed: false },
-        { id: '5', name: 'Sunscreen', category: 'safety', packed: true },
-      ]
-    }
-  ])
+  const [gearLists, setGearLists] = useKV('gearLists', [])
   const [gearItems, setGearItems] = useKV<MyGearItem[]>('gearItems', [
     { id: '1', name: 'Hiking boots', category: 'footwear' },
     { id: '2', name: 'Daypack', category: 'bags' },
