@@ -20,7 +20,8 @@ import {
   Tag,
   Binoculars,
   Star,
-  Flag
+  Flag,
+  CurrencyCircleDollar
 } from '@phosphor-icons/react'
 import { sampleDesignations, sampleTaxonomies } from '@/lib/data'
 
@@ -449,7 +450,7 @@ export default function FiltersScreen({
                 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <MapPin size={18} className="text-muted-foreground" />
+                    <CurrencyCircleDollar size={18} className="text-muted-foreground" />
                     <Label htmlFor="free-entry" className="text-sm font-normal">
                       Free Entry
                     </Label>
