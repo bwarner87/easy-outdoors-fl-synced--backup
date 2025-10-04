@@ -40,7 +40,8 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
 
   const [safetyContact, setSafetyContact] = useKV('safetyContact', {
     name: '',
-    email: ''
+    email: '',
+    phone: ''
   })
 
   const [preferences, setPreferences] = useKV('userPreferences', {
@@ -185,11 +186,16 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
             <CardContent>
               {!isEditing ? (
                 <div>
-                  {safetyContact?.name && safetyContact?.email ? (
+                  {safetyContact?.name && (safetyContact?.email || safetyContact?.phone) ? (
                     <div className="space-y-2">
                       <div>
                         <p className="text-sm font-medium text-foreground">{safetyContact.name}</p>
-                        <p className="text-sm text-muted-foreground">{safetyContact.email}</p>
+                        {safetyContact.email && (
+                          <p className="text-sm text-muted-foreground">{safetyContact.email}</p>
+                        )}
+                        {safetyContact.phone && (
+                          <p className="text-sm text-muted-foreground">{safetyContact.phone}</p>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -218,6 +224,17 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                       placeholder="Emergency contact email address"
                       value={safetyContact?.email || ''}
                       onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="safety-phone" className="text-sm font-medium">Contact Phone</Label>
+                    <Input
+                      id="safety-phone"
+                      type="tel"
+                      placeholder="Emergency contact phone number"
+                      value={safetyContact?.phone || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, phone: e.target.value }))}
                       className="mt-1"
                     />
                   </div>
@@ -281,6 +298,16 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                     placeholder="Emergency contact email address"
                     value={safetyContact?.email || ''}
                     onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-safety-phone">Safety Contact Phone</Label>
+                  <Input
+                    id="edit-safety-phone"
+                    type="tel"
+                    placeholder="Emergency contact phone number"
+                    value={safetyContact?.phone || ''}
+                    onChange={(e) => setSafetyContact(prev => ({ ...prev, phone: e.target.value }))}
                   />
                 </div>
                 <div className="flex gap-2">
