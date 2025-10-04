@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
@@ -33,7 +34,8 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
     name: 'Nature Explorer',
     email: 'explorer@example.com',
     avatar: null,
-    joinDate: '2024-01-01'
+    joinDate: '2024-01-01',
+    bio: ''
   })
 
   const [preferences, setPreferences] = useKV('userPreferences', {
@@ -135,6 +137,41 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
             </CardContent>
           </Card>
 
+          {/* About Me Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">About Me</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {!isEditing ? (
+                <div>
+                  {user?.bio ? (
+                    <p className="text-sm text-foreground leading-relaxed">{user.bio}</p>
+                  ) : (
+                    <p className="text-sm text-muted-foreground italic">
+                      Tell others about yourself! Click "Edit Profile" to add your bio.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <Label htmlFor="bio" className="text-sm font-medium">Bio</Label>
+                  <Textarea
+                    id="bio"
+                    placeholder="Tell others about yourself, your outdoor interests, or what you love about exploring Florida..."
+                    value={user?.bio || ''}
+                    onChange={(e) => setUser(prev => ({ ...prev, bio: e.target.value }))}
+                    className="mt-2 min-h-[80px] resize-none"
+                    maxLength={200}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {(user?.bio || '').length}/200 characters
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Edit Profile Form */}
           {isEditing && (
             <Card>
@@ -158,6 +195,20 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                     value={user?.email || ''}
                     onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
                   />
+                </div>
+                <div>
+                  <Label htmlFor="edit-bio">About Me</Label>
+                  <Textarea
+                    id="edit-bio"
+                    placeholder="Tell others about yourself, your outdoor interests, or what you love about exploring Florida..."
+                    value={user?.bio || ''}
+                    onChange={(e) => setUser(prev => ({ ...prev, bio: e.target.value }))}
+                    className="mt-2 min-h-[80px] resize-none"
+                    maxLength={200}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {(user?.bio || '').length}/200 characters
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   <Button onClick={() => setIsEditing(false)}>Save Changes</Button>
