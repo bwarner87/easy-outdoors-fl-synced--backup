@@ -417,6 +417,7 @@ export default function GearScreen() {
                 variant="ghost"
                 size="icon"
                 onClick={(e) => {
+                  e.preventDefault()
                   e.stopPropagation()
                   openEditDialog(selectedPackList)
                 }}
