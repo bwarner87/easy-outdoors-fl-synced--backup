@@ -1137,12 +1137,8 @@ export default function GearScreen() {
 
                     {/* Category Items */}
                     {categoryItems.map((item, index) => {
-                      const packListNames = Object.keys(item.packLists)
-                        .map(listId => packLists.find(p => p.id === listId)?.name)
-                        .filter(Boolean)
-
                       return (
-                        <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index % 2 === 0 ? "bg-muted/30" : "bg-background"} ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
+                        <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
                           <div className="flex items-start gap-3">
                             {/* Icon */}
                             <div className="flex-shrink-0 mt-0.5">
@@ -1166,22 +1162,11 @@ export default function GearScreen() {
                                 </Button>
                               </div>
 
-                              {/* Second line: Pack list badges */}
-                              <div className="flex items-center justify-end">
-                                {packListNames.length > 0 && (
-                                  <div className="flex gap-1 flex-shrink-0">
-                                    {packListNames.slice(0, 2).map((name) => (
-                                      <Badge key={name} variant="outline" className="text-xs h-4">
-                                        {name}
-                                      </Badge>
-                                    ))}
-                                    {packListNames.length > 2 && (
-                                      <Badge variant="outline" className="text-xs h-4">
-                                        +{packListNames.length - 2}
-                                      </Badge>
-                                    )}
-                                  </div>
-                                )}
+                              {/* Second line: Category */}
+                              <div className="flex items-center">
+                                <p className="text-xs text-muted-foreground capitalize">
+                                  {item.category}
+                                </p>
                               </div>
 
                               {/* Notes (if present) */}
