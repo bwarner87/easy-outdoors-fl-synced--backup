@@ -69,6 +69,7 @@ export default function GearScreen() {
     { id: '1', name: 'Hiking boots', category: 'footwear' },
     { id: '2', name: 'Daypack', category: 'bags' },
     { id: '3', name: 'Camera', category: 'electronics' },
+    { id: '4', name: 'Sun hat', category: 'clothing' },
   ])
   const [gearCategories, setGearCategories] = useKV<string[]>('gearCategories', [...GEAR_CATEGORIES])
   const [activeTab, setActiveTab] = useState('lists')
@@ -263,12 +264,20 @@ export default function GearScreen() {
   }
 
   const createFromTemplate = (template: { name: string; activity: string; items: string[] }) => {
-    const templateItems: GearItem[] = template.items.map((itemName, index) => ({
-      id: `${Date.now()}-${index}`,
-      name: itemName,
-      category: getCategoryForItem(itemName),
-      packed: false
-    }))
+    const templateItems: GearItem[] = template.items.map((itemName, index) => {
+      // Check if this item already exists in My Gear (case-insensitive)
+      const existingGearItem = gearItems.find(gearItem => 
+        gearItem.name.toLowerCase() === itemName.toLowerCase()
+      )
+
+      return {
+        id: `${Date.now()}-${index}`,
+        name: itemName,
+        category: getCategoryForItem(itemName),
+        packed: false,
+        gearItemId: existingGearItem?.id // Link to existing gear item if found
+      }
+    })
 
     const newList: GearList = {
       id: Date.now().toString(),
