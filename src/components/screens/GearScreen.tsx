@@ -20,7 +20,8 @@ import {
   Package,
   X,
   ShoppingBag,
-  PencilSimple
+  PencilSimple,
+  Printer
 } from '@phosphor-icons/react'
 
 interface MasterGearItem {
@@ -256,6 +257,137 @@ export default function GearScreen() {
     setShowCategoryForm(false)
   }
 
+  const printPackList = (list: PackList) => {
+    const items = masterGearItems.filter(item => item.packLists[list.id])
+    const packed = items.filter(item => item.packLists[list.id]?.packed).length
+    const total = items.length
+    
+    // Create print content
+    const printContent = `
+      <html>
+        <head>
+          <title>${list.name} - Pack List</title>
+          <style>
+            body { 
+              font-family: Arial, sans-serif; 
+              max-width: 8.5in; 
+              margin: 0 auto; 
+              padding: 1in;
+              line-height: 1.4;
+            }
+            h1 { 
+              color: #2d3748; 
+              border-bottom: 2px solid #2d3748; 
+              padding-bottom: 10px;
+              margin-bottom: 20px;
+            }
+            .meta { 
+              color: #666; 
+              margin-bottom: 30px; 
+              font-size: 14px;
+            }
+            .category {
+              margin-bottom: 25px;
+            }
+            .category-title {
+              font-weight: bold;
+              color: #2d3748;
+              margin-bottom: 10px;
+              padding-bottom: 5px;
+              border-bottom: 1px solid #e2e8f0;
+              text-transform: capitalize;
+            }
+            .item {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              padding: 8px 0;
+              border-bottom: 1px dotted #cbd5e0;
+            }
+            .item:last-child {
+              border-bottom: none;
+            }
+            .item-name {
+              font-weight: 500;
+            }
+            .item-notes {
+              font-size: 12px;
+              color: #666;
+              font-style: italic;
+              margin-top: 2px;
+            }
+            .checkbox {
+              width: 16px;
+              height: 16px;
+              border: 1px solid #cbd5e0;
+              display: inline-block;
+              margin-right: 8px;
+            }
+            .packed .checkbox {
+              background-color: #48bb78;
+              border-color: #48bb78;
+            }
+            .packed .checkbox:after {
+              content: '✓';
+              color: white;
+              font-size: 12px;
+              line-height: 14px;
+              text-align: center;
+              display: block;
+            }
+            .packed .item-name {
+              text-decoration: line-through;
+              color: #a0aec0;
+            }
+            @media print {
+              body { margin: 0; padding: 0.5in; }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>${list.name}</h1>
+          <div class="meta">
+            <div><strong>Activity:</strong> ${list.activity.charAt(0).toUpperCase() + list.activity.slice(1)}</div>
+            <div><strong>Progress:</strong> ${packed}/${total} items packed (${total > 0 ? Math.round((packed/total) * 100) : 0}%)</div>
+            <div><strong>Generated:</strong> ${new Date().toLocaleDateString()}</div>
+          </div>
+          ${gearCategories.map(category => {
+            const categoryItems = items.filter(item => item.category === category)
+            if (categoryItems.length === 0) return ''
+            
+            return `
+              <div class="category">
+                <div class="category-title">${category} (${categoryItems.length})</div>
+                ${categoryItems.map(item => {
+                  const isPacked = item.packLists[list.id]?.packed
+                  return `
+                    <div class="item ${isPacked ? 'packed' : ''}">
+                      <div>
+                        <span class="checkbox"></span>
+                        <span class="item-name">${item.name}</span>
+                        ${item.notes ? `<div class="item-notes">${item.notes}</div>` : ''}
+                      </div>
+                    </div>
+                  `
+                }).join('')}
+              </div>
+            `
+          }).join('')}
+        </body>
+      </html>
+    `
+    
+    // Open print window
+    const printWindow = window.open('', '_blank')
+    if (printWindow) {
+      printWindow.document.write(printContent)
+      printWindow.document.close()
+      printWindow.focus()
+      printWindow.print()
+      printWindow.close()
+    }
+  }
+
   const confirmDeletePackList = (listId: string) => {
     deletePackList(listId)
   }
@@ -412,6 +544,15 @@ export default function GearScreen() {
             </p>
           </div>
           <div className="flex gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => printPackList(selectedPackList)}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              title="Print pack list"
+            >
+              <Printer size={16} />
+            </Button>
             {!selectedPackList.isTemplate && (
               <Button
                 variant="ghost"
@@ -473,84 +614,8 @@ export default function GearScreen() {
           </CardContent>
         </Card>
 
-        {/* Gear Items */}
-        <div className="space-y-2 mb-4">
-          {packListItems.map((item) => {
-            const packInfo = item.packLists[selectedList]
-            
-            return (
-              <Card key={item.id} className={`transition-colors ${
-                packInfo?.packed ? 'bg-primary/5 border-primary/20' : ''
-              }`}>
-                <CardContent className="p-3">
-                  <div className="flex items-center gap-3">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`h-6 w-6 rounded-full border ${
-                        packInfo?.packed 
-                          ? 'bg-primary border-primary text-primary-foreground' 
-                          : 'border-muted-foreground'
-                      }`}
-                      onClick={() => toggleItem(selectedList, item.id)}
-                    >
-                      {packInfo?.packed && <Check size={12} />}
-                    </Button>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className={`text-sm font-medium ${
-                          packInfo?.packed ? 'line-through text-muted-foreground' : ''
-                        }`}>
-                          {item.name}
-                        </p>
-                      </div>
-                      <p className="text-xs text-muted-foreground capitalize">
-                        {item.category}
-                      </p>
-                      {item.notes && (
-                        <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
-                      )}
-                    </div>
-                    <div className="flex gap-1">
-                      {item.inMyGear ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 text-primary"
-                          title="Item is in My Gear"
-                        >
-                          <Backpack size={12} />
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => addPackItemToGear(item)}
-                          className="h-6 w-6 text-primary hover:text-primary"
-                          title="Add to My Gear"
-                        >
-                          <Plus size={12} />
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => deletePackListItem(selectedList, item.id)}
-                        className="h-6 w-6 text-destructive hover:text-destructive"
-                        title="Remove from pack list"
-                      >
-                        <X size={12} />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-
         {/* Add Items Actions */}
-        <div className="space-y-2">
+        <div className="space-y-2 mb-4">
           {/* Add from My Gear */}
           <Dialog open={showAddFromGearDialog} onOpenChange={setShowAddFromGearDialog}>
             <DialogTrigger asChild>
@@ -676,6 +741,82 @@ export default function GearScreen() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+        </div>
+
+        {/* Gear Items */}
+        <div className="space-y-2 mb-4">
+          {packListItems.map((item) => {
+            const packInfo = item.packLists[selectedList]
+            
+            return (
+              <Card key={item.id} className={`transition-colors ${
+                packInfo?.packed ? 'bg-primary/5 border-primary/20' : ''
+              }`}>
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-3">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`h-6 w-6 rounded-full border ${
+                        packInfo?.packed 
+                          ? 'bg-primary border-primary text-primary-foreground' 
+                          : 'border-muted-foreground'
+                      }`}
+                      onClick={() => toggleItem(selectedList, item.id)}
+                    >
+                      {packInfo?.packed && <Check size={12} />}
+                    </Button>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className={`text-sm font-medium ${
+                          packInfo?.packed ? 'line-through text-muted-foreground' : ''
+                        }`}>
+                          {item.name}
+                        </p>
+                      </div>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {item.category}
+                      </p>
+                      {item.notes && (
+                        <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
+                      )}
+                    </div>
+                    <div className="flex gap-1">
+                      {item.inMyGear ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-primary"
+                          title="Item is in My Gear"
+                        >
+                          <Backpack size={12} />
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => addPackItemToGear(item)}
+                          className="h-6 w-6 text-primary hover:text-primary"
+                          title="Add to My Gear"
+                        >
+                          <Plus size={12} />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePackListItem(selectedList, item.id)}
+                        className="h-6 w-6 text-destructive hover:text-destructive"
+                        title="Remove from pack list"
+                      >
+                        <X size={12} />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
       </div>
     )
