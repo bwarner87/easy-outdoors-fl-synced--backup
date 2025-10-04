@@ -1119,68 +1119,82 @@ export default function GearScreen() {
             </Button>
           )}
 
-          {/* Gear List - Scrollable List Design */}
+          {/* Gear List - Grouped by Category */}
           <div className="border border-border rounded-lg overflow-hidden bg-card">
             <div className="max-h-[calc(100vh-200px)] overflow-y-auto">
-              {myGearItems.map((item, index) => {
-                const packListNames = Object.keys(item.packLists)
-                  .map(listId => packLists.find(p => p.id === listId)?.name)
-                  .filter(Boolean)
+              {gearCategories.map(category => {
+                const categoryItems = myGearItems.filter(item => item.category === category)
+                if (categoryItems.length === 0) return null
 
                 return (
-                  <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index % 2 === 0 ? "bg-muted/30" : "bg-background"} ${index < myGearItems.length - 1 ? "border-b border-border" : ""}`}>
-                    <div className="flex items-start gap-3">
-                      {/* Icon */}
-                      <div className="flex-shrink-0 mt-0.5">
-                        <Package size={20} className="text-primary" />
-                      </div>
+                  <div key={category}>
+                    {/* Category Header */}
+                    <div className="sticky top-0 bg-muted/60 backdrop-blur-sm border-b border-border px-4 py-2">
+                      <h3 className="font-semibold text-sm capitalize text-foreground">
+                        {category} ({categoryItems.length})
+                      </h3>
+                    </div>
 
-                      {/* Content - 2 lines */}
-                      <div className="flex-1 min-w-0 space-y-1">
-                        {/* First line: Item name and delete icon */}
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-bold text-sm truncate flex-1">
-                            {item.name}
-                          </h3>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => deleteGearItem(item.id)}
-                            className="h-6 w-6 text-destructive hover:text-destructive flex-shrink-0"
-                          >
-                            <Trash size={14} />
-                          </Button>
-                        </div>
+                    {/* Category Items */}
+                    {categoryItems.map((item, index) => {
+                      const packListNames = Object.keys(item.packLists)
+                        .map(listId => packLists.find(p => p.id === listId)?.name)
+                        .filter(Boolean)
 
-                        {/* Second line: Category and pack list badges */}
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground capitalize truncate flex-1">
-                            {item.category}
-                          </span>
-                          {packListNames.length > 0 && (
-                            <div className="flex gap-1 ml-2 flex-shrink-0">
-                              {packListNames.slice(0, 2).map((name) => (
-                                <Badge key={name} variant="outline" className="text-xs h-4">
-                                  {name}
-                                </Badge>
-                              ))}
-                              {packListNames.length > 2 && (
-                                <Badge variant="outline" className="text-xs h-4">
-                                  +{packListNames.length - 2}
-                                </Badge>
+                      return (
+                        <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index % 2 === 0 ? "bg-muted/30" : "bg-background"} ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
+                          <div className="flex items-start gap-3">
+                            {/* Icon */}
+                            <div className="flex-shrink-0 mt-0.5">
+                              <Package size={20} className="text-primary" />
+                            </div>
+
+                            {/* Content - 2 lines */}
+                            <div className="flex-1 min-w-0 space-y-1">
+                              {/* First line: Item name and delete icon */}
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-bold text-sm truncate flex-1">
+                                  {item.name}
+                                </h4>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => deleteGearItem(item.id)}
+                                  className="h-6 w-6 text-destructive hover:text-destructive flex-shrink-0"
+                                >
+                                  <Trash size={14} />
+                                </Button>
+                              </div>
+
+                              {/* Second line: Pack list badges */}
+                              <div className="flex items-center justify-end">
+                                {packListNames.length > 0 && (
+                                  <div className="flex gap-1 flex-shrink-0">
+                                    {packListNames.slice(0, 2).map((name) => (
+                                      <Badge key={name} variant="outline" className="text-xs h-4">
+                                        {name}
+                                      </Badge>
+                                    ))}
+                                    {packListNames.length > 2 && (
+                                      <Badge variant="outline" className="text-xs h-4">
+                                        +{packListNames.length - 2}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Notes (if present) */}
+                              {item.notes && (
+                                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                                  {item.notes}
+                                </p>
                               )}
                             </div>
-                          )}
+                          </div>
                         </div>
-
-                        {/* Notes (if present) */}
-                        {item.notes && (
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                            {item.notes}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                      )
+                    })}
                   </div>
                 )
               })}
@@ -1199,6 +1213,17 @@ export default function GearScreen() {
                 <Plus size={16} className="mr-2" />
                 Add Your First Item
               </Button>
+            </Card>
+          )}
+
+          {/* Show message when all categories are empty but user has gear */}
+          {myGearItems.length > 0 && gearCategories.every(category => myGearItems.filter(item => item.category === category).length === 0) && (
+            <Card className="p-8 text-center">
+              <Package size={48} className="mx-auto text-muted-foreground mb-4" />
+              <h3 className="font-semibold mb-2">No items in visible categories</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Your gear items may be in categories that are not currently displayed.
+              </p>
             </Card>
           )}
         </TabsContent>
