@@ -390,7 +390,14 @@ export default function GearScreen() {
       <div className="p-2">
         {/* Header */}
         <div className="flex items-center gap-2 mb-3">
-          <Button variant="ghost" size="icon" onClick={() => setSelectedList(null)} className="h-8 w-8">
+          <Button variant="ghost" size="icon" onClick={() => {
+            // Clear any edit dialog state when navigating back
+            setShowEditListDialog(false)
+            setEditingListId(null)
+            setEditListName('')
+            setEditListActivity('')
+            setSelectedList(null)
+          }} className="h-8 w-8">
             ←
           </Button>
           <div className="flex-1">
@@ -409,7 +416,10 @@ export default function GearScreen() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => openEditDialog(selectedPackList)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  openEditDialog(selectedPackList)
+                }}
                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
               >
                 <PencilSimple size={16} />
@@ -1034,7 +1044,15 @@ export default function GearScreen() {
       </Tabs>
 
       {/* Edit Pack List Dialog */}
-      <Dialog open={showEditListDialog} onOpenChange={setShowEditListDialog}>
+      <Dialog open={showEditListDialog} onOpenChange={(open) => {
+        setShowEditListDialog(open)
+        if (!open) {
+          // Clear edit state when dialog closes
+          setEditingListId(null)
+          setEditListName('')
+          setEditListActivity('')
+        }
+      }}>
         <DialogContent className="max-w-md bg-background text-foreground">
           <DialogHeader>
             <DialogTitle>Edit Pack List</DialogTitle>
@@ -1071,7 +1089,12 @@ export default function GearScreen() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditListDialog(false)}>
+            <Button variant="outline" onClick={() => {
+              setShowEditListDialog(false)
+              setEditingListId(null)
+              setEditListName('')
+              setEditListActivity('')
+            }}>
               Cancel
             </Button>
             <Button 
