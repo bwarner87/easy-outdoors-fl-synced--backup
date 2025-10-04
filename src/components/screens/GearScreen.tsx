@@ -1035,7 +1035,7 @@ export default function GearScreen() {
 
       {/* Edit Pack List Dialog */}
       <Dialog open={showEditListDialog} onOpenChange={setShowEditListDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md bg-background text-foreground">
           <DialogHeader>
             <DialogTitle>Edit Pack List</DialogTitle>
             <DialogDescription>
