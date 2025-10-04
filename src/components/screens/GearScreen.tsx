@@ -19,7 +19,8 @@ import {
   Trash,
   Package,
   X,
-  ShoppingBag
+  ShoppingBag,
+  PencilSimple
 } from '@phosphor-icons/react'
 
 interface MasterGearItem {
@@ -107,6 +108,10 @@ export default function GearScreen() {
   const [newListActivity, setNewListActivity] = useState('')
   const [newCategoryName, setNewCategoryName] = useState('')
   const [selectedGearItems, setSelectedGearItems] = useState<Set<string>>(new Set())
+  const [showEditListDialog, setShowEditListDialog] = useState(false)
+  const [editingListId, setEditingListId] = useState<string | null>(null)
+  const [editListName, setEditListName] = useState('')
+  const [editListActivity, setEditListActivity] = useState('')
 
   // Derived data from master list
   const selectedPackList = packLists.find(list => list.id === selectedList)
@@ -335,6 +340,28 @@ export default function GearScreen() {
     }
   }
 
+  const editPackList = () => {
+    if (!editListName.trim() || !editListActivity || !editingListId) return
+    
+    setPackLists(prev => prev.map(list => 
+      list.id === editingListId
+        ? { ...list, name: editListName, activity: editListActivity }
+        : list
+    ))
+    
+    setEditingListId(null)
+    setEditListName('')
+    setEditListActivity('')
+    setShowEditListDialog(false)
+  }
+
+  const openEditDialog = (list: PackList) => {
+    setEditingListId(list.id)
+    setEditListName(list.name)
+    setEditListActivity(list.activity)
+    setShowEditListDialog(true)
+  }
+
   const getCategoryForItem = (itemName: string): string => {
     const itemMap: Record<string, string> = {
       'Water bottle': 'hydration',
@@ -377,39 +404,51 @@ export default function GearScreen() {
               {selectedPackList.activity} • {packedItems}/{totalItems} packed
             </p>
           </div>
-          {!selectedPackList.isTemplate && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                >
-                  <Trash size={16} />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Are you sure you want to delete "{selectedPackList.name}"? This action cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => {
-                      confirmDeletePackList(selectedList)
-                      setSelectedList(null)
-                    }}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          <div className="flex gap-1">
+            {!selectedPackList.isTemplate && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => openEditDialog(selectedPackList)}
+                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              >
+                <PencilSimple size={16} />
+              </Button>
+            )}
+            {!selectedPackList.isTemplate && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
+                    <Trash size={16} />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to delete "{selectedPackList.name}"? This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        confirmDeletePackList(selectedList)
+                        setSelectedList(null)
+                      }}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
         </div>
 
         {/* Progress */}
@@ -727,37 +766,52 @@ export default function GearScreen() {
                       </p>
                       <Progress value={percentage} className="h-1" />
                     </div>
-                    {!list.isTemplate && (
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                          >
-                            <Trash size={16} />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Are you sure you want to delete "{list.name}"? This action cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => confirmDeletePackList(list.id)}
-                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    <div className="flex gap-1">
+                      {!list.isTemplate && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            openEditDialog(list)
+                          }}
+                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                        >
+                          <PencilSimple size={14} />
+                        </Button>
+                      )}
+                      {!list.isTemplate && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-destructive hover:text-destructive hover:bg-destructive/10"
                             >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    )}
+                              <Trash size={16} />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete "{list.name}"? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => confirmDeletePackList(list.id)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -978,6 +1032,57 @@ export default function GearScreen() {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Edit Pack List Dialog */}
+      <Dialog open={showEditListDialog} onOpenChange={setShowEditListDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Pack List</DialogTitle>
+            <DialogDescription>
+              Update the name and activity type for this pack list.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <label className="text-sm font-medium mb-1 block">List Name</label>
+              <Input
+                placeholder="Enter pack list name..."
+                value={editListName}
+                onChange={(e) => setEditListName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Activity Type</label>
+              <Select value={editListActivity} onValueChange={setEditListActivity}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select activity type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="hiking">Hiking</SelectItem>
+                  <SelectItem value="paddling">Paddling</SelectItem>
+                  <SelectItem value="camping">Camping</SelectItem>
+                  <SelectItem value="biking">Biking</SelectItem>
+                  <SelectItem value="photography">Photography</SelectItem>
+                  <SelectItem value="fishing">Fishing</SelectItem>
+                  <SelectItem value="birdwatching">Bird Watching</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowEditListDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={editPackList}
+              disabled={!editListName.trim() || !editListActivity}
+            >
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
