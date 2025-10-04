@@ -173,7 +173,10 @@ export default function GearScreen() {
   }
 
   const addPackItemToGear = (item: GearItem) => {
-    if (item.gearItemId) return // Already linked to gear
+    // Check if item is already linked to gear AND that gear item still exists
+    if (item.gearItemId && gearItems.some(g => g.id === item.gearItemId)) {
+      return // Already linked to existing gear item
+    }
 
     const newGearItem: MyGearItem = {
       id: Date.now().toString(),
@@ -203,6 +206,16 @@ export default function GearScreen() {
 
   const deleteGearItem = (itemId: string) => {
     setGearItems(prev => prev.filter(item => item.id !== itemId))
+    
+    // Also clear gearItemId from any pack list items that reference this gear item
+    setGearLists(prev => prev.map(list => ({
+      ...list,
+      items: list.items.map(item => 
+        item.gearItemId === itemId 
+          ? { ...item, gearItemId: undefined }
+          : item
+      )
+    })))
   }
 
   const deletePackListItem = (listId: string, itemId: string) => {
@@ -359,6 +372,7 @@ export default function GearScreen() {
         {/* Gear Items */}
         <div className="space-y-2 mb-4">
           {selectedGearList.items.map((item) => {
+            // Check if item is linked to gear AND that gear item still exists
             const isInGear = item.gearItemId && gearItems.some(g => g.id === item.gearItemId)
             
             return (
