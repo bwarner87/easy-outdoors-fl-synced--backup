@@ -1119,60 +1119,72 @@ export default function GearScreen() {
             </Button>
           )}
 
-          {/* Gear List - Grouped by Category */}
-          <div className="space-y-3">
-            {gearCategories.map((category) => {
-              const categoryItems = myGearItems.filter(item => item.category === category)
-              
-              if (categoryItems.length === 0) return null
-              
-              return (
-                <div key={category} className="border border-border rounded-lg overflow-hidden">
-                  {/* Category Header */}
-                  <div className="flex items-center gap-2 px-3 py-3 bg-muted border-b border-border">
-                    <Package size={16} className="text-foreground" />
-                    <h3 className="text-sm font-semibold capitalize text-foreground">
-                      {category} ({categoryItems.length})
-                    </h3>
-                  </div>
-                  
-                  {/* Category Items */}
-                  <div className="divide-y divide-border">
-                    {categoryItems.map((item) => (
-                      <div key={item.id} className="flex items-start justify-between p-3 bg-card hover:bg-muted/20 transition-colors">
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{item.name}</p>
-                          {item.notes && (
-                            <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
-                          )}
-                          {Object.keys(item.packLists).length > 0 && (
-                            <div className="flex gap-1 mt-2">
-                              {Object.entries(item.packLists).map(([listId]) => {
-                                const packList = packLists.find(p => p.id === listId)
-                                if (!packList) return null
-                                return (
-                                  <Badge key={listId} variant="outline" className="text-xs">
-                                    {packList.name}
-                                  </Badge>
-                                )
-                              })}
+          {/* Gear List - Scrollable List Design */}
+          <div className="border border-border rounded-lg overflow-hidden bg-card">
+            <div className="divide-y divide-border max-h-[calc(100vh-200px)] overflow-y-auto">
+              {myGearItems.map((item) => {
+                const packListNames = Object.keys(item.packLists)
+                  .map(listId => packLists.find(p => p.id === listId)?.name)
+                  .filter(Boolean)
+
+                return (
+                  <div key={item.id} className="p-4 hover:bg-muted/30 transition-colors">
+                    <div className="flex items-start gap-3">
+                      {/* Icon */}
+                      <div className="flex-shrink-0 mt-0.5">
+                        <Package size={20} className="text-primary" />
+                      </div>
+
+                      {/* Content - 2 lines */}
+                      <div className="flex-1 min-w-0 space-y-1">
+                        {/* First line: Item name and delete icon */}
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-bold text-sm truncate flex-1">
+                            {item.name}
+                          </h3>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deleteGearItem(item.id)}
+                            className="h-6 w-6 text-destructive hover:text-destructive flex-shrink-0"
+                          >
+                            <Trash size={14} />
+                          </Button>
+                        </div>
+
+                        {/* Second line: Category and pack list badges */}
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground capitalize truncate flex-1">
+                            {item.category}
+                          </span>
+                          {packListNames.length > 0 && (
+                            <div className="flex gap-1 ml-2 flex-shrink-0">
+                              {packListNames.slice(0, 2).map((name) => (
+                                <Badge key={name} variant="outline" className="text-xs h-4">
+                                  {name}
+                                </Badge>
+                              ))}
+                              {packListNames.length > 2 && (
+                                <Badge variant="outline" className="text-xs h-4">
+                                  +{packListNames.length - 2}
+                                </Badge>
+                              )}
                             </div>
                           )}
                         </div>
-                        <Button 
-                          variant="ghost" 
-                          size="sm"
-                          onClick={() => deleteGearItem(item.id)}
-                          className="text-destructive hover:text-destructive ml-2"
-                        >
-                          <Trash size={14} />
-                        </Button>
+
+                        {/* Notes (if present) */}
+                        {item.notes && (
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                            {item.notes}
+                          </p>
+                        )}
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
 
           {/* Empty state */}
