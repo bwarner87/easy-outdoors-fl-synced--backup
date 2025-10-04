@@ -1121,14 +1121,14 @@ export default function GearScreen() {
 
           {/* Gear List - Scrollable List Design */}
           <div className="border border-border rounded-lg overflow-hidden bg-card">
-            <div className="divide-y divide-border max-h-[calc(100vh-200px)] overflow-y-auto">
-              {myGearItems.map((item) => {
+            <div className="max-h-[calc(100vh-200px)] overflow-y-auto">
+              {myGearItems.map((item, index) => {
                 const packListNames = Object.keys(item.packLists)
                   .map(listId => packLists.find(p => p.id === listId)?.name)
                   .filter(Boolean)
 
                 return (
-                  <div key={item.id} className="p-4 hover:bg-muted/30 transition-colors">
+                  <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index % 2 === 0 ? "bg-muted/30" : "bg-background"} ${index < myGearItems.length - 1 ? "border-b border-border" : ""}`}>
                     <div className="flex items-start gap-3">
                       {/* Icon */}
                       <div className="flex-shrink-0 mt-0.5">
