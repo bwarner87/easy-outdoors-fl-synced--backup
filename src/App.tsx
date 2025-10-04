@@ -14,7 +14,7 @@ import SearchMapView from '@/components/SearchMapView'
 import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
-import PackListScreen from '@/components/screens/PackListScreen'
+
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
@@ -53,15 +53,11 @@ export default function App() {
       setCurrentScreen('kv-analytics')
     }
 
-    const handlePackListsNavigation = () => {
-      setCurrentScreen('pack-lists')
-    }
+
 
     document.addEventListener('navigate-to-kv-analytics', handleKVAnalyticsNavigation)
-    document.addEventListener('navigate-to-pack-lists', handlePackListsNavigation)
     return () => {
       document.removeEventListener('navigate-to-kv-analytics', handleKVAnalyticsNavigation)
-      document.removeEventListener('navigate-to-pack-lists', handlePackListsNavigation)
     }
   }, [setCurrentScreen])
 
@@ -664,8 +660,7 @@ export default function App() {
         />
       case 'gear':
         return <GearScreen />
-      case 'pack-lists':
-        return <PackListScreen onBack={() => setCurrentScreen('gear')} />
+
       case 'accomplishments':
         return <AccomplishmentsScreen />
       case 'profile':
@@ -795,7 +790,7 @@ export default function App() {
       </main>
 
       {/* Bottom Navigation - Hide on filters screen and KV analytics */}
-      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && currentScreen !== 'pack-lists' && (
+      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && (
         <div className="flex-shrink-0">
           <Navigation currentScreen={currentScreen ?? 'home'} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
         </div>
