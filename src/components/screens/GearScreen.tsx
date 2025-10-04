@@ -91,6 +91,13 @@ export default function GearScreen() {
   ])
   const [packLists, setPackLists] = useKV<PackList[]>('packLists', [])
   const [gearCategories, setGearCategories] = useKV<string[]>('gearCategories', [...GEAR_CATEGORIES])
+
+  // Add navigation handler
+  const handleNavigateToPackLists = () => {
+    // Dispatch custom event to navigate to pack lists
+    const event = new CustomEvent('navigate-to-pack-lists')
+    document.dispatchEvent(event)
+  }
   const [activeTab, setActiveTab] = useState('lists')
   const [selectedList, setSelectedList] = useState<string | null>(null)
   const [newItemName, setNewItemName] = useState('')
@@ -683,6 +690,18 @@ export default function GearScreen() {
 
   return (
     <div className="p-2">
+      {/* Add Pack Lists button at the top */}
+      <div className="mb-4">
+        <Button 
+          onClick={handleNavigateToPackLists}
+          className="w-full h-12"
+          variant="default"
+        >
+          <Backpack size={20} className="mr-2" />
+          Printable Pack Lists
+        </Button>
+      </div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-2 mb-2">
           <TabsTrigger value="lists" className="text-sm">Pack Lists</TabsTrigger>
