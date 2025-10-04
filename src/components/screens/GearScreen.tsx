@@ -1162,12 +1162,7 @@ export default function GearScreen() {
                                 </Button>
                               </div>
 
-                              {/* Second line: Category */}
-                              <div className="flex items-center">
-                                <p className="text-xs text-muted-foreground capitalize">
-                                  {item.category}
-                                </p>
-                              </div>
+
 
                               {/* Notes (if present) */}
                               {item.notes && (
