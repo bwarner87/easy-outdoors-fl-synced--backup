@@ -831,18 +831,6 @@ export default function GearScreen() {
 
   return (
     <div className="p-2">
-      {/* Add Pack Lists button at the top */}
-      <div className="mb-4">
-        <Button 
-          onClick={handleNavigateToPackLists}
-          className="w-full h-12"
-          variant="default"
-        >
-          <Backpack size={20} className="mr-2" />
-          Printable Pack Lists
-        </Button>
-      </div>
-
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-2 mb-2">
           <TabsTrigger value="lists" className="text-sm">Pack Lists</TabsTrigger>
