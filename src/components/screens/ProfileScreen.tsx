@@ -38,6 +38,11 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
     bio: ''
   })
 
+  const [safetyContact, setSafetyContact] = useKV('safetyContact', {
+    name: '',
+    email: ''
+  })
+
   const [preferences, setPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography', 'birding'],
     distance: 25,
@@ -172,6 +177,55 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
             </CardContent>
           </Card>
 
+          {/* Safety Contact Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Safety Contact</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {!isEditing ? (
+                <div>
+                  {safetyContact?.name && safetyContact?.email ? (
+                    <div className="space-y-2">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{safetyContact.name}</p>
+                        <p className="text-sm text-muted-foreground">{safetyContact.email}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground italic">
+                      Add a safety contact for emergency situations. Click "Edit Profile" to add this information.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="safety-name" className="text-sm font-medium">Contact Name</Label>
+                    <Input
+                      id="safety-name"
+                      placeholder="Emergency contact full name"
+                      value={safetyContact?.name || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, name: e.target.value }))}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="safety-email" className="text-sm font-medium">Contact Email</Label>
+                    <Input
+                      id="safety-email"
+                      type="email"
+                      placeholder="Emergency contact email address"
+                      value={safetyContact?.email || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Edit Profile Form */}
           {isEditing && (
             <Card>
@@ -209,6 +263,25 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                   <p className="text-xs text-muted-foreground mt-1">
                     {(user?.bio || '').length}/200 characters
                   </p>
+                </div>
+                <div>
+                  <Label htmlFor="edit-safety-name">Safety Contact Name</Label>
+                  <Input
+                    id="edit-safety-name"
+                    placeholder="Emergency contact full name"
+                    value={safetyContact?.name || ''}
+                    onChange={(e) => setSafetyContact(prev => ({ ...prev, name: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-safety-email">Safety Contact Email</Label>
+                  <Input
+                    id="edit-safety-email"
+                    type="email"
+                    placeholder="Emergency contact email address"
+                    value={safetyContact?.email || ''}
+                    onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
+                  />
                 </div>
                 <div className="flex gap-2">
                   <Button onClick={() => setIsEditing(false)}>Save Changes</Button>
