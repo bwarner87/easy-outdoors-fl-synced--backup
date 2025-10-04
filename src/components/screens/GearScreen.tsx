@@ -19,9 +19,7 @@ import {
   Trash,
   Package,
   X,
-  ShoppingBag,
-  Star,
-  StarHalf
+  ShoppingBag
 } from '@phosphor-icons/react'
 
 interface GearItem {
@@ -388,9 +386,6 @@ export default function GearScreen() {
                         }`}>
                           {item.name}
                         </p>
-                        {isInGear && (
-                          <Star size={12} className="text-yellow-500 fill-yellow-500" />
-                        )}
                       </div>
                       <p className="text-xs text-muted-foreground capitalize">
                         {item.category}
@@ -400,7 +395,16 @@ export default function GearScreen() {
                       )}
                     </div>
                     <div className="flex gap-1">
-                      {!isInGear && (
+                      {isInGear ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-primary"
+                          title="Item is in My Gear"
+                        >
+                          <Backpack size={12} />
+                        </Button>
+                      ) : (
                         <Button
                           variant="ghost"
                           size="icon"
