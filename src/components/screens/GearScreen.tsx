@@ -22,28 +22,22 @@ import {
   ShoppingBag
 } from '@phosphor-icons/react'
 
-interface GearItem {
+interface MasterGearItem {
   id: string
   name: string
   category: string
   notes?: string
-  packed: boolean
-  custom?: boolean
-  gearItemId?: string // Reference to item in My Gear
+  inMyGear: boolean
+  packLists: Record<string, {
+    packed: boolean
+    addedAt: number
+  }>
 }
 
-interface MyGearItem {
-  id: string
-  name: string
-  category: string
-  notes?: string
-}
-
-interface GearList {
+interface PackList {
   id: string
   name: string
   activity: string
-  items: GearItem[]
   isTemplate?: boolean
 }
 
@@ -64,13 +58,37 @@ const GEAR_CATEGORIES = [
 type GearCategory = typeof GEAR_CATEGORIES[number]
 
 export default function GearScreen() {
-  const [gearLists, setGearLists] = useKV('gearLists', [])
-  const [gearItems, setGearItems] = useKV<MyGearItem[]>('gearItems', [
-    { id: '1', name: 'Hiking boots', category: 'footwear' },
-    { id: '2', name: 'Daypack', category: 'bags' },
-    { id: '3', name: 'Camera', category: 'electronics' },
-    { id: '4', name: 'Sun hat', category: 'clothing' },
+  const [masterGearItems, setMasterGearItems] = useKV<MasterGearItem[]>('masterGearItems', [
+    { 
+      id: '1', 
+      name: 'Hiking boots', 
+      category: 'footwear',
+      inMyGear: true,
+      packLists: {}
+    },
+    { 
+      id: '2', 
+      name: 'Daypack', 
+      category: 'bags',
+      inMyGear: true,
+      packLists: {}
+    },
+    { 
+      id: '3', 
+      name: 'Camera', 
+      category: 'electronics',
+      inMyGear: true,
+      packLists: {}
+    },
+    { 
+      id: '4', 
+      name: 'Sun hat', 
+      category: 'clothing',
+      inMyGear: true,
+      packLists: {}
+    },
   ])
+  const [packLists, setPackLists] = useKV<PackList[]>('packLists', [])
   const [gearCategories, setGearCategories] = useKV<string[]>('gearCategories', [...GEAR_CATEGORIES])
   const [activeTab, setActiveTab] = useState('lists')
   const [selectedList, setSelectedList] = useState<string | null>(null)
@@ -90,41 +108,49 @@ export default function GearScreen() {
   const [newCategoryName, setNewCategoryName] = useState('')
   const [selectedGearItems, setSelectedGearItems] = useState<Set<string>>(new Set())
 
-  const selectedGearList = gearLists.find(list => list.id === selectedList)
-  const packedItems = selectedGearList?.items.filter(item => item.packed).length || 0
-  const totalItems = selectedGearList?.items.length || 0
+  // Derived data from master list
+  const selectedPackList = packLists.find(list => list.id === selectedList)
+  const packListItems = selectedList ? masterGearItems.filter(item => item.packLists[selectedList]) : []
+  const packedItems = packListItems.filter(item => item.packLists[selectedList!]?.packed).length
+  const totalItems = packListItems.length
   const packedPercentage = totalItems > 0 ? (packedItems / totalItems) * 100 : 0
+  const myGearItems = masterGearItems.filter(item => item.inMyGear)
 
   const toggleItem = (listId: string, itemId: string) => {
-    setGearLists(prev => prev.map(list => 
-      list.id === listId 
+    setMasterGearItems(prev => prev.map(item => 
+      item.id === itemId && item.packLists[listId]
         ? {
-            ...list,
-            items: list.items.map(item => 
-              item.id === itemId ? { ...item, packed: !item.packed } : item
-            )
+            ...item,
+            packLists: {
+              ...item.packLists,
+              [listId]: {
+                ...item.packLists[listId],
+                packed: !item.packLists[listId].packed
+              }
+            }
           }
-        : list
+        : item
     ))
   }
 
   const addCustomItem = (listId: string) => {
     if (!newItemName.trim() || !newItemCategory) return
     
-    const newItem: GearItem = {
+    const newItem: MasterGearItem = {
       id: Date.now().toString(),
       name: newItemName,
       category: newItemCategory,
       notes: newItemNotes,
-      packed: false,
-      custom: true
+      inMyGear: false,
+      packLists: {
+        [listId]: {
+          packed: false,
+          addedAt: Date.now()
+        }
+      }
     }
 
-    setGearLists(prev => prev.map(list => 
-      list.id === listId 
-        ? { ...list, items: [...list.items, newItem] }
-        : list
-    ))
+    setMasterGearItems(prev => [...prev, newItem])
     setNewItemName('')
     setNewItemCategory('')
     setNewItemNotes('')
@@ -134,14 +160,16 @@ export default function GearScreen() {
   const addGearItem = () => {
     if (!newGearName.trim() || !newGearCategory) return
     
-    const newItem: MyGearItem = {
+    const newItem: MasterGearItem = {
       id: Date.now().toString(),
       name: newGearName,
       category: newGearCategory,
-      notes: newGearNotes
+      notes: newGearNotes,
+      inMyGear: true,
+      packLists: {}
     }
 
-    setGearItems(prev => [...prev, newItem])
+    setMasterGearItems(prev => [...prev, newItem])
     setNewGearName('')
     setNewGearCategory('')
     setNewGearNotes('')
@@ -151,84 +179,65 @@ export default function GearScreen() {
   const addGearItemsToList = (listId: string) => {
     if (selectedGearItems.size === 0) return
 
-    const itemsToAdd: GearItem[] = Array.from(selectedGearItems).map(gearItemId => {
-      const gearItem = gearItems.find(item => item.id === gearItemId)!
-      return {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-        name: gearItem.name,
-        category: gearItem.category,
-        notes: gearItem.notes,
-        packed: false,
-        gearItemId: gearItem.id
-      }
-    })
-
-    setGearLists(prev => prev.map(list => 
-      list.id === listId 
-        ? { ...list, items: [...list.items, ...itemsToAdd] }
-        : list
+    setMasterGearItems(prev => prev.map(item => 
+      selectedGearItems.has(item.id)
+        ? {
+            ...item,
+            packLists: {
+              ...item.packLists,
+              [listId]: {
+                packed: false,
+                addedAt: Date.now()
+              }
+            }
+          }
+        : item
     ))
 
     setSelectedGearItems(new Set())
     setShowAddFromGearDialog(false)
   }
 
-  const addPackItemToGear = (item: GearItem) => {
-    // Check if item is already linked to gear AND that gear item still exists
-    if (item.gearItemId && gearItems.some(g => g.id === item.gearItemId)) {
-      return // Already linked to existing gear item
-    }
+  const addPackItemToGear = (item: MasterGearItem) => {
+    if (item.inMyGear) return // Already in gear
 
-    const newGearItem: MyGearItem = {
-      id: Date.now().toString(),
-      name: item.name,
-      category: item.category,
-      notes: item.notes
-    }
-
-    setGearItems(prev => [...prev, newGearItem])
-
-    // Update pack list item to reference the new gear item
-    if (selectedList) {
-      setGearLists(prev => prev.map(list => 
-        list.id === selectedList 
-          ? {
-              ...list,
-              items: list.items.map(listItem => 
-                listItem.id === item.id 
-                  ? { ...listItem, gearItemId: newGearItem.id }
-                  : listItem
-              )
-            }
-          : list
-      ))
-    }
+    setMasterGearItems(prev => prev.map(gearItem => 
+      gearItem.id === item.id
+        ? { ...gearItem, inMyGear: true }
+        : gearItem
+    ))
   }
 
   const deleteGearItem = (itemId: string) => {
-    setGearItems(prev => prev.filter(item => item.id !== itemId))
-    
-    // Also clear gearItemId from any pack list items that reference this gear item
-    setGearLists(prev => prev.map(list => ({
-      ...list,
-      items: list.items.map(item => 
-        item.gearItemId === itemId 
-          ? { ...item, gearItemId: undefined }
-          : item
-      )
-    })))
+    setMasterGearItems(prev => prev.map(item => 
+      item.id === itemId
+        ? { ...item, inMyGear: false }
+        : item
+    ))
   }
 
   const deletePackListItem = (listId: string, itemId: string) => {
-    setGearLists(prev => prev.map(list => 
-      list.id === listId 
-        ? { ...list, items: list.items.filter(item => item.id !== itemId) }
-        : list
+    setMasterGearItems(prev => prev.map(item => 
+      item.id === itemId && item.packLists[listId]
+        ? {
+            ...item,
+            packLists: Object.fromEntries(
+              Object.entries(item.packLists).filter(([key]) => key !== listId)
+            )
+          }
+        : item
     ))
   }
 
   const deletePackList = (listId: string) => {
-    setGearLists(prev => prev.filter(list => list.id !== listId))
+    setPackLists(prev => prev.filter(list => list.id !== listId))
+    // Remove pack list entries from all items
+    setMasterGearItems(prev => prev.map(item => ({
+      ...item,
+      packLists: Object.fromEntries(
+        Object.entries(item.packLists).filter(([key]) => key !== listId)
+      )
+    })))
   }
 
   const addCategory = () => {
@@ -249,45 +258,81 @@ export default function GearScreen() {
   const createNewList = () => {
     if (!newListName.trim() || !newListActivity) return
     
-    const newList: GearList = {
+    const newList: PackList = {
       id: Date.now().toString(),
       name: newListName,
       activity: newListActivity,
-      items: [],
       isTemplate: false
     }
 
-    setGearLists(prev => [...prev, newList])
+    setPackLists(prev => [...prev, newList])
     setNewListName('')
     setNewListActivity('')
     setShowCreateListForm(false)
   }
 
   const createFromTemplate = (template: { name: string; activity: string; items: string[] }) => {
-    const templateItems: GearItem[] = template.items.map((itemName, index) => {
-      // Check if this item already exists in My Gear (case-insensitive)
-      const existingGearItem = gearItems.find(gearItem => 
-        gearItem.name.toLowerCase() === itemName.toLowerCase()
-      )
-
-      return {
-        id: `${Date.now()}-${index}`,
-        name: itemName,
-        category: getCategoryForItem(itemName),
-        packed: false,
-        gearItemId: existingGearItem?.id // Link to existing gear item if found
-      }
-    })
-
-    const newList: GearList = {
-      id: Date.now().toString(),
+    const newListId = Date.now().toString()
+    
+    // Create the pack list
+    const newList: PackList = {
+      id: newListId,
       name: template.name,
       activity: template.activity,
-      items: templateItems,
       isTemplate: false
     }
 
-    setGearLists(prev => [...prev, newList])
+    setPackLists(prev => [...prev, newList])
+
+    // Add template items to master gear list
+    const templateItems: MasterGearItem[] = template.items.map((itemName, index) => {
+      // Check if this item already exists in master list (case-insensitive)
+      const existingItem = masterGearItems.find(item => 
+        item.name.toLowerCase() === itemName.toLowerCase()
+      )
+
+      if (existingItem) {
+        // Add to existing item's pack lists
+        setMasterGearItems(prev => prev.map(item => 
+          item.id === existingItem.id
+            ? {
+                ...item,
+                packLists: {
+                  ...item.packLists,
+                  [newListId]: {
+                    packed: false,
+                    addedAt: Date.now()
+                  }
+                }
+              }
+            : item
+        ))
+        return existingItem
+      } else {
+        // Create new item
+        return {
+          id: `${Date.now()}-${index}`,
+          name: itemName,
+          category: getCategoryForItem(itemName),
+          inMyGear: false,
+          packLists: {
+            [newListId]: {
+              packed: false,
+              addedAt: Date.now()
+            }
+          }
+        }
+      }
+    })
+
+    // Add any new items that weren't already in the master list
+    const newItems = templateItems.filter(item => 
+      !masterGearItems.some(existing => existing.id === item.id)
+    )
+    
+    if (newItems.length > 0) {
+      setMasterGearItems(prev => [...prev, ...newItems])
+    }
   }
 
   const getCategoryForItem = (itemName: string): string => {
@@ -313,7 +358,7 @@ export default function GearScreen() {
     return itemMap[itemName] || 'other'
   }
 
-  if (selectedList && selectedGearList) {
+  if (selectedList && selectedPackList) {
     return (
       <div className="p-2">
         {/* Header */}
@@ -323,16 +368,16 @@ export default function GearScreen() {
           </Button>
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h2 className="text-base font-semibold">{selectedGearList.name}</h2>
-              {selectedGearList.isTemplate && (
+              <h2 className="text-base font-semibold">{selectedPackList.name}</h2>
+              {selectedPackList.isTemplate && (
                 <Badge variant="secondary" className="text-xs h-4">Template</Badge>
               )}
             </div>
             <p className="text-xs text-muted-foreground capitalize">
-              {selectedGearList.activity} • {packedItems}/{totalItems} packed
+              {selectedPackList.activity} • {packedItems}/{totalItems} packed
             </p>
           </div>
-          {!selectedGearList.isTemplate && (
+          {!selectedPackList.isTemplate && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
@@ -347,7 +392,7 @@ export default function GearScreen() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete Pack List</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to delete "{selectedGearList.name}"? This action cannot be undone.
+                    Are you sure you want to delete "{selectedPackList.name}"? This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -380,13 +425,12 @@ export default function GearScreen() {
 
         {/* Gear Items */}
         <div className="space-y-2 mb-4">
-          {selectedGearList.items.map((item) => {
-            // Check if item is linked to gear AND that gear item still exists
-            const isInGear = item.gearItemId && gearItems.some(g => g.id === item.gearItemId)
+          {packListItems.map((item) => {
+            const packInfo = item.packLists[selectedList]
             
             return (
               <Card key={item.id} className={`transition-colors ${
-                item.packed ? 'bg-primary/5 border-primary/20' : ''
+                packInfo?.packed ? 'bg-primary/5 border-primary/20' : ''
               }`}>
                 <CardContent className="p-3">
                   <div className="flex items-center gap-3">
@@ -394,18 +438,18 @@ export default function GearScreen() {
                       variant="ghost"
                       size="icon"
                       className={`h-6 w-6 rounded-full border ${
-                        item.packed 
+                        packInfo?.packed 
                           ? 'bg-primary border-primary text-primary-foreground' 
                           : 'border-muted-foreground'
                       }`}
                       onClick={() => toggleItem(selectedList, item.id)}
                     >
-                      {item.packed && <Check size={12} />}
+                      {packInfo?.packed && <Check size={12} />}
                     </Button>
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <p className={`text-sm font-medium ${
-                          item.packed ? 'line-through text-muted-foreground' : ''
+                          packInfo?.packed ? 'line-through text-muted-foreground' : ''
                         }`}>
                           {item.name}
                         </p>
@@ -418,7 +462,7 @@ export default function GearScreen() {
                       )}
                     </div>
                     <div className="flex gap-1">
-                      {isInGear ? (
+                      {item.inMyGear ? (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -474,7 +518,9 @@ export default function GearScreen() {
               </DialogHeader>
               <div className="max-h-64 overflow-y-auto space-y-2">
                 {gearCategories.map(category => {
-                  const categoryItems = gearItems.filter(item => item.category === category)
+                  const categoryItems = myGearItems.filter(item => 
+                    item.category === category && !item.packLists[selectedList!]
+                  )
                   if (categoryItems.length === 0) return null
                   
                   return (
@@ -507,15 +553,15 @@ export default function GearScreen() {
                     </div>
                   )
                 })}
-                {gearItems.length === 0 && (
+                {myGearItems.filter(item => !item.packLists[selectedList!]).length === 0 && (
                   <p className="text-center text-muted-foreground text-sm py-4">
-                    No items in your gear collection yet.
+                    No items available to add from your gear collection.
                   </p>
                 )}
               </div>
               <DialogFooter>
                 <Button
-                  onClick={() => addGearItemsToList(selectedList)}
+                  onClick={() => addGearItemsToList(selectedList!)}
                   disabled={selectedGearItems.size === 0}
                 >
                   Add {selectedGearItems.size} Item{selectedGearItems.size !== 1 ? 's' : ''}
@@ -650,9 +696,10 @@ export default function GearScreen() {
           )}
 
           {/* Existing Lists */}
-          {gearLists.map((list) => {
-            const packed = list.items.filter(item => item.packed).length
-            const total = list.items.length
+          {packLists.map((list) => {
+            const listItems = masterGearItems.filter(item => item.packLists[list.id])
+            const packed = listItems.filter(item => item.packLists[list.id]?.packed).length
+            const total = listItems.length
             const percentage = total > 0 ? (packed / total) * 100 : 0
 
             return (
@@ -862,7 +909,7 @@ export default function GearScreen() {
           {/* Gear List - Grouped by Category */}
           <div className="space-y-3">
             {gearCategories.map((category) => {
-              const categoryItems = gearItems.filter(item => item.category === category)
+              const categoryItems = myGearItems.filter(item => item.category === category)
               
               if (categoryItems.length === 0) return null
               
@@ -885,6 +932,19 @@ export default function GearScreen() {
                           {item.notes && (
                             <p className="text-xs text-muted-foreground mt-1">{item.notes}</p>
                           )}
+                          {Object.keys(item.packLists).length > 0 && (
+                            <div className="flex gap-1 mt-2">
+                              {Object.entries(item.packLists).map(([listId]) => {
+                                const packList = packLists.find(p => p.id === listId)
+                                if (!packList) return null
+                                return (
+                                  <Badge key={listId} variant="outline" className="text-xs">
+                                    {packList.name}
+                                  </Badge>
+                                )
+                              })}
+                            </div>
+                          )}
                         </div>
                         <Button 
                           variant="ghost" 
@@ -903,7 +963,7 @@ export default function GearScreen() {
           </div>
 
           {/* Empty state */}
-          {gearItems.length === 0 && !showAddGearForm && (
+          {myGearItems.length === 0 && !showAddGearForm && (
             <Card className="p-8 text-center">
               <Package size={48} className="mx-auto text-muted-foreground mb-4" />
               <h3 className="font-semibold mb-2">No gear items yet</h3>
