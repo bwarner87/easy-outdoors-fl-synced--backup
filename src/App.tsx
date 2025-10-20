@@ -35,6 +35,7 @@ export default function App() {
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
   const [profileActiveTab, setProfileActiveTab] = useKV('profileActiveTab', 'profile')
+  const [filterSection, setFilterSection] = useKV<string | null>('filterSection', null)
   const [user, setUser] = useKV<{
     name: string
     email: string
@@ -608,6 +609,10 @@ export default function App() {
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
+          onNavigateToFilters={(section) => {
+            setFilterSection(section)
+            setCurrentScreen('filters')
+          }}
           favoritesState={favoritesState}
         />
       case 'search':
@@ -672,9 +677,13 @@ export default function App() {
         return <KVAnalyticsScreen onBack={() => setCurrentScreen('profile')} />
       case 'filters':
         return <FiltersScreen 
-          onBack={() => setCurrentScreen('search')}
+          onBack={() => {
+            setFilterSection(null)
+            setCurrentScreen('search')
+          }}
           onApplyFilters={(filters) => setSearchFilters(filters)}
           currentFilters={searchFilters}
+          targetSection={filterSection ?? undefined}
         />
       case 'place-detail':
         return selectedPlace ? (
@@ -691,11 +700,15 @@ export default function App() {
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
           onNavigateToSearch={() => {
-            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setSearchViewMode('list')
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
+          onNavigateToFilters={(section) => {
+            setFilterSection(section)
+            setCurrentScreen('filters')
+          }}
           favoritesState={favoritesState}
         />
       case 'poi-detail':
@@ -713,11 +726,15 @@ export default function App() {
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
           onNavigateToSearch={() => {
-            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setSearchViewMode('list')
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
+          onNavigateToFilters={(section) => {
+            setFilterSection(section)
+            setCurrentScreen('filters')
+          }}
           favoritesState={favoritesState}
         />
       default:
@@ -726,11 +743,15 @@ export default function App() {
           onTaxonomySelect={handleTaxonomySelect}
           onDesignationSelect={handleDesignationSelect}
           onNavigateToSearch={() => {
-            setSearchViewMode('list') // Reset to list view when navigating from home search
+            setSearchViewMode('list')
             setCurrentScreen('search')
           }}
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
+          onNavigateToFilters={(section) => {
+            setFilterSection(section)
+            setCurrentScreen('filters')
+          }}
           favoritesState={favoritesState}
         />
     }

@@ -65,10 +65,11 @@ interface HomeScreenProps {
   onNavigateToSearch?: () => void
   onNavigateToMapWithPlace?: (place: Place) => void
   onSurpriseMe?: (place: Place) => void
+  onNavigateToFilters?: (section: string) => void
   favoritesState: FavoritesState
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, favoritesState }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -342,7 +343,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         <div className="px-2">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-white">Natural Feature Types</h3>
-            <Button variant="ghost" size="sm" className="text-xs text-white">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-xs text-white"
+              onClick={() => onNavigateToFilters?.('poi-types')}
+            >
               View All
               <ArrowRight size={14} className="ml-1" />
             </Button>
@@ -380,7 +386,12 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
         <div className="px-2">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-white">Special Designated Places</h3>
-            <Button variant="ghost" size="sm" className="text-xs text-white">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-xs text-white"
+              onClick={() => onNavigateToFilters?.('designations')}
+            >
               View All
               <ArrowRight size={14} className="ml-1" />
             </Button>

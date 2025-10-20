@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -30,6 +30,7 @@ interface FiltersScreenProps {
   onBack: () => void
   onApplyFilters: (filters: FilterOptions) => void
   currentFilters?: FilterOptions
+  targetSection?: string
 }
 
 export interface FilterOptions {
@@ -69,9 +70,34 @@ const defaultFilters: FilterOptions = {
 export default function FiltersScreen({ 
   onBack, 
   onApplyFilters, 
-  currentFilters = defaultFilters 
+  currentFilters = defaultFilters,
+  targetSection 
 }: FiltersScreenProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters)
+  
+  const poiTypesRef = useRef<HTMLDivElement>(null)
+  const designationsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (targetSection) {
+      setTimeout(() => {
+        let targetRef: React.RefObject<HTMLDivElement> | null = null
+        
+        if (targetSection === 'poi-types') {
+          targetRef = poiTypesRef
+        } else if (targetSection === 'designations') {
+          targetRef = designationsRef
+        }
+        
+        if (targetRef?.current) {
+          targetRef.current.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+          })
+        }
+      }, 100)
+    }
+  }, [targetSection])
 
   // Activity options sorted alphabetically
   const activityOptions = [
@@ -281,7 +307,7 @@ export default function FiltersScreen({
           </Card>
 
           {/* Designations */}
-          <Card>
+          <Card ref={designationsRef}>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Tag size={18} />
@@ -313,7 +339,7 @@ export default function FiltersScreen({
           </Card>
 
           {/* POI Types */}
-          <Card>
+          <Card ref={poiTypesRef}>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Binoculars size={18} />
