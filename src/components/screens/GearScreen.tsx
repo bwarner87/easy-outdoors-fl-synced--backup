@@ -120,6 +120,18 @@ export default function GearScreen() {
   const [editingListId, setEditingListId] = useState<string | null>(null)
   const [editListName, setEditListName] = useState('')
   const [editListActivity, setEditListActivity] = useState('')
+  const [showActivityForm, setShowActivityForm] = useState(false)
+  const [newActivityName, setNewActivityName] = useState('')
+  const [activityTypes, setActivityTypes] = useKV<string[]>('activityTypes', [
+    'hiking',
+    'paddling',
+    'camping',
+    'biking',
+    'photography',
+    'fishing',
+    'birdwatching',
+    'other'
+  ])
 
   // Derived data from master list
   const selectedPackList = packLists.find(list => list.id === selectedList)
@@ -262,6 +274,17 @@ export default function GearScreen() {
     }
     setNewCategoryName('')
     setShowCategoryForm(false)
+  }
+
+  const addActivity = () => {
+    if (!newActivityName.trim()) return
+    
+    const activityName = newActivityName.toLowerCase().trim()
+    if (!activityTypes.includes(activityName)) {
+      setActivityTypes(prev => [...prev, activityName])
+    }
+    setNewActivityName('')
+    setShowActivityForm(false)
   }
 
   const printPackList = (list: PackList) => {
@@ -863,14 +886,11 @@ export default function GearScreen() {
                       <SelectValue placeholder="Select activity type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="hiking">Hiking</SelectItem>
-                      <SelectItem value="paddling">Paddling</SelectItem>
-                      <SelectItem value="camping">Camping</SelectItem>
-                      <SelectItem value="biking">Biking</SelectItem>
-                      <SelectItem value="photography">Photography</SelectItem>
-                      <SelectItem value="fishing">Fishing</SelectItem>
-                      <SelectItem value="birdwatching">Bird Watching</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      {activityTypes.map(activity => (
+                        <SelectItem key={activity} value={activity}>
+                          {activity.charAt(0).toUpperCase() + activity.slice(1)}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -1213,10 +1233,11 @@ export default function GearScreen() {
       <Dialog open={showEditListDialog} onOpenChange={(open) => {
         setShowEditListDialog(open)
         if (!open) {
-          // Clear edit state when dialog closes
           setEditingListId(null)
           setEditListName('')
           setEditListActivity('')
+          setShowActivityForm(false)
+          setNewActivityName('')
         }
       }}>
         <DialogContent className="max-w-md bg-background text-foreground">
@@ -1237,21 +1258,56 @@ export default function GearScreen() {
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">Activity Type</label>
-              <Select value={editListActivity} onValueChange={setEditListActivity}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select activity type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="hiking">Hiking</SelectItem>
-                  <SelectItem value="paddling">Paddling</SelectItem>
-                  <SelectItem value="camping">Camping</SelectItem>
-                  <SelectItem value="biking">Biking</SelectItem>
-                  <SelectItem value="photography">Photography</SelectItem>
-                  <SelectItem value="fishing">Fishing</SelectItem>
-                  <SelectItem value="birdwatching">Bird Watching</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="space-y-2">
+                <Select value={editListActivity} onValueChange={setEditListActivity}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select activity type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {activityTypes.map(activity => (
+                      <SelectItem key={activity} value={activity}>
+                        {activity.charAt(0).toUpperCase() + activity.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {!showActivityForm ? (
+                  <Button 
+                    type="button"
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => setShowActivityForm(true)}
+                    className="w-full text-xs"
+                  >
+                    <Plus size={12} className="mr-1" />
+                    Add New Activity Type
+                  </Button>
+                ) : (
+                  <div className="flex gap-1">
+                    <Input
+                      placeholder="New activity type..."
+                      value={newActivityName}
+                      onChange={(e) => setNewActivityName(e.target.value)}
+                      className="h-8 text-xs"
+                      onKeyPress={(e) => e.key === 'Enter' && addActivity()}
+                    />
+                    <Button size="icon" onClick={addActivity} className="h-8 w-8">
+                      <Check size={12} />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => {
+                        setShowActivityForm(false)
+                        setNewActivityName('')
+                      }}
+                      className="h-8 w-8"
+                    >
+                      <X size={12} />
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <DialogFooter>
@@ -1260,6 +1316,8 @@ export default function GearScreen() {
               setEditingListId(null)
               setEditListName('')
               setEditListActivity('')
+              setShowActivityForm(false)
+              setNewActivityName('')
             }}>
               Cancel
             </Button>
