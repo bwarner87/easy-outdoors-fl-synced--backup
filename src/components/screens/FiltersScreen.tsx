@@ -317,7 +317,7 @@ export default function FiltersScreen({
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <Binoculars size={18} />
-                POI Types
+                POI / Natural Feature Types
               </CardTitle>
             </CardHeader>
             <CardContent className="h-40">
