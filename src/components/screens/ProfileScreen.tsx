@@ -678,9 +678,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
-
-        <TabsContent value="preferences" className="space-y-3">
           {/* User Settings */}
           <Card>
             <CardHeader>

@@ -54,14 +54,18 @@ export default function App() {
   const [filterSection, setFilterSection] = useKV<string | null>('filterSection', null)
   const [user, setUser] = useKV<{
     name: string
+    firstName?: string
+    lastName?: string
     email: string
     avatar: string | null
     joinDate: string
+    bio?: string
   }>('currentUser', {
     name: 'Nature Explorer',
     email: 'explorer@example.com',
     avatar: null,
-    joinDate: '2024-01-01'
+    joinDate: '2024-01-01',
+    bio: ''
   })
 
   // Listen for KV analytics navigation event
@@ -618,7 +622,21 @@ export default function App() {
     setCurrentScreen('search')
   }
 
-  const handleLoginSuccess = (email: string) => {
+  const handleLoginSuccess = (userData: {
+    firstName: string
+    lastName: string
+    displayName: string
+    email: string
+  }) => {
+    setUser({
+      name: userData.displayName,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      email: userData.email,
+      avatar: null,
+      joinDate: new Date().toISOString(),
+      bio: ''
+    })
     setIsAuthenticated(true)
     setAuthScreen('landing')
   }
@@ -631,9 +649,12 @@ export default function App() {
   }) => {
     setUser({
       name: userData.displayName,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
       email: userData.email,
       avatar: null,
-      joinDate: new Date().toISOString()
+      joinDate: new Date().toISOString(),
+      bio: ''
     })
     setIsAuthenticated(true)
     setAuthScreen('landing')
@@ -648,6 +669,13 @@ export default function App() {
   }
 
   const handleConfirmSignOut = () => {
+    setUser({
+      name: 'Nature Explorer',
+      email: 'explorer@example.com',
+      avatar: null,
+      joinDate: '2024-01-01',
+      bio: ''
+    })
     setIsAuthenticated(false)
     setShowSignOutDialog(false)
     setAuthScreen('landing')

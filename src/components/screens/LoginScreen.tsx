@@ -7,7 +7,12 @@ import { toast } from 'sonner'
 
 interface LoginScreenProps {
   onBack: () => void
-  onLoginSuccess: (email: string) => void
+  onLoginSuccess: (userData: {
+    firstName: string
+    lastName: string
+    displayName: string
+    email: string
+  }) => void
 }
 
 export default function LoginScreen({ onBack, onLoginSuccess }: LoginScreenProps) {
@@ -38,7 +43,12 @@ export default function LoginScreen({ onBack, onLoginSuccess }: LoginScreenProps
       
       if (user) {
         toast.success('Login successful!')
-        onLoginSuccess(email)
+        onLoginSuccess({
+          firstName: user.firstName,
+          lastName: user.lastName,
+          displayName: user.displayName,
+          email: user.email
+        })
       } else {
         toast.error('Invalid email or password')
       }
