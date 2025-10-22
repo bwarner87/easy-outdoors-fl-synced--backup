@@ -3,6 +3,16 @@ import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { 
   Compass, 
   User
@@ -33,6 +43,7 @@ import { hasActiveFilters } from '@/lib/utils'
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useKV('isAuthenticated', false)
   const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'signup'>('landing')
+  const [showSignOutDialog, setShowSignOutDialog] = useState(false)
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
@@ -632,6 +643,17 @@ export default function App() {
     setIsAuthenticated(true)
   }
 
+  const handleSignOut = () => {
+    setShowSignOutDialog(true)
+  }
+
+  const handleConfirmSignOut = () => {
+    setIsAuthenticated(false)
+    setShowSignOutDialog(false)
+    setAuthScreen('landing')
+    setCurrentScreen('home')
+  }
+
   if (!isAuthenticated) {
     if (authScreen === 'login') {
       return (
@@ -751,6 +773,7 @@ export default function App() {
         return <ProfileScreen 
           onPlaceSelect={handlePlaceSelect}
           onPOISelect={handlePOISelect}
+          onSignOut={handleSignOut}
         />
       case 'kv-analytics':
         return <KVAnalyticsScreen onBack={() => setCurrentScreen('profile')} />
@@ -924,6 +947,24 @@ export default function App() {
         onSelectApp={handleMapAppSelection}
         destinationName={pendingDestination?.name || ''}
       />
+
+      {/* Sign Out Confirmation Dialog */}
+      <AlertDialog open={showSignOutDialog} onOpenChange={setShowSignOutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign Out</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to sign out? You'll need to sign in again to access your account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmSignOut}>
+              Sign Out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       
       {/* Toast notifications */}
       <Toaster />

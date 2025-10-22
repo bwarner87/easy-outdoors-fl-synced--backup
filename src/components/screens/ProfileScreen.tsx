@@ -21,7 +21,8 @@ import {
   Star,
   Flag,
   Eye,
-  EyeSlash
+  EyeSlash,
+  SignOut
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useFavorites } from '@/hooks/useFavorites'
@@ -29,9 +30,10 @@ import { useFavorites } from '@/hooks/useFavorites'
 interface ProfileScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
+  onSignOut?: () => void
 }
 
-export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScreenProps) {
+export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }: ProfileScreenProps) {
   const [user, setUser] = useKV('currentUser', {
     name: 'Nature Explorer',
     firstName: '',
@@ -851,12 +853,33 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
               <Button 
                 variant="outline" 
                 onClick={() => {
-                  // Navigate directly to KV analytics using the event dispatch
                   document.dispatchEvent(new CustomEvent('navigate-to-kv-analytics'))
                 }}
               >
                 <Settings size={16} className="mr-2" />
                 View KV Analytics
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Sign Out */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <SignOut size={16} />
+                Account Actions
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">
+                Sign out of your account
+              </p>
+              <Button 
+                variant="destructive" 
+                onClick={onSignOut}
+              >
+                <SignOut size={16} className="mr-2" />
+                Sign Out
               </Button>
             </CardContent>
           </Card>
