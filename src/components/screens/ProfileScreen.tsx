@@ -218,124 +218,139 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
 
           {/* Edit Profile Form */}
           {isEditing && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Edit Profile</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="firstName">First Name</Label>
-                  <Input
-                    id="firstName"
-                    placeholder="Enter your first name"
-                    value={user?.firstName || ''}
-                    onChange={(e) => setUser(prev => ({ ...prev, firstName: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="lastName">Last Name</Label>
-                  <Input
-                    id="lastName"
-                    placeholder="Enter your last name"
-                    value={user?.lastName || ''}
-                    onChange={(e) => setUser(prev => ({ ...prev, lastName: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="name">Display Name</Label>
-                  <Input
-                    id="name"
-                    value={user?.name || ''}
-                    onChange={(e) => setUser(prev => ({ ...prev, name: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={user?.email || ''}
-                    onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Edit Profile</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="firstName">First Name</Label>
                     <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      value={userPassword || ''}
-                      onChange={(e) => setUserPassword(e.target.value)}
-                      className="pr-10"
+                      id="firstName"
+                      placeholder="Enter your first name"
+                      value={user?.firstName || ''}
+                      onChange={(e) => setUser(prev => ({ ...prev, firstName: e.target.value }))}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? (
-                        <EyeSlash size={16} className="text-muted-foreground" />
-                      ) : (
-                        <Eye size={16} className="text-muted-foreground" />
-                      )}
-                    </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    This password will be used for authentication along with your email address.
-                  </p>
-                </div>
-                <div>
-                  <Label htmlFor="edit-bio">About Me</Label>
-                  <Textarea
-                    id="edit-bio"
-                    placeholder="Tell others about yourself, your outdoor interests, or what you love about exploring Florida..."
-                    value={user?.bio || ''}
-                    onChange={(e) => setUser(prev => ({ ...prev, bio: e.target.value }))}
-                    className="mt-2 min-h-[80px] resize-none"
-                    maxLength={200}
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {(user?.bio || '').length}/200 characters
-                  </p>
-                </div>
-                <div>
-                  <Label htmlFor="edit-safety-name">Safety Contact Name</Label>
-                  <Input
-                    id="edit-safety-name"
-                    placeholder="Emergency contact full name"
-                    value={safetyContact?.name || ''}
-                    onChange={(e) => setSafetyContact(prev => ({ ...prev, name: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-safety-email">Safety Contact Email</Label>
-                  <Input
-                    id="edit-safety-email"
-                    type="email"
-                    placeholder="Emergency contact email address"
-                    value={safetyContact?.email || ''}
-                    onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="edit-safety-phone">Safety Contact Phone</Label>
-                  <Input
-                    id="edit-safety-phone"
-                    type="tel"
-                    placeholder="Emergency contact phone number"
-                    value={safetyContact?.phone || ''}
-                    onChange={(e) => setSafetyContact(prev => ({ ...prev, phone: e.target.value }))}
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Button onClick={() => setIsEditing(false)}>Save Changes</Button>
-                  <Button variant="outline" onClick={() => setIsEditing(false)}>Cancel</Button>
-                </div>
-              </CardContent>
-            </Card>
+                  <div>
+                    <Label htmlFor="lastName">Last Name</Label>
+                    <Input
+                      id="lastName"
+                      placeholder="Enter your last name"
+                      value={user?.lastName || ''}
+                      onChange={(e) => setUser(prev => ({ ...prev, lastName: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="name">Display Name</Label>
+                    <Input
+                      id="name"
+                      value={user?.name || ''}
+                      onChange={(e) => setUser(prev => ({ ...prev, name: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-bio">About Me</Label>
+                    <Textarea
+                      id="edit-bio"
+                      placeholder="Tell others about yourself, your outdoor interests, or what you love about exploring Florida..."
+                      value={user?.bio || ''}
+                      onChange={(e) => setUser(prev => ({ ...prev, bio: e.target.value }))}
+                      className="mt-2 min-h-[80px] resize-none"
+                      maxLength={200}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {(user?.bio || '').length}/200 characters
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-safety-name">Safety Contact Name</Label>
+                    <Input
+                      id="edit-safety-name"
+                      placeholder="Emergency contact full name"
+                      value={safetyContact?.name || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, name: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-safety-email">Safety Contact Email</Label>
+                    <Input
+                      id="edit-safety-email"
+                      type="email"
+                      placeholder="Emergency contact email address"
+                      value={safetyContact?.email || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-safety-phone">Safety Contact Phone</Label>
+                    <Input
+                      id="edit-safety-phone"
+                      type="tel"
+                      placeholder="Emergency contact phone number"
+                      value={safetyContact?.phone || ''}
+                      onChange={(e) => setSafetyContact(prev => ({ ...prev, phone: e.target.value }))}
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button onClick={() => setIsEditing(false)}>Save Changes</Button>
+                    <Button variant="outline" onClick={() => setIsEditing(false)}>Cancel</Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Security Settings - visible in edit mode */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Shield size={16} />
+                    Security
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="email">Email Address</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={user?.email || ''}
+                      onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
+                      className="mt-2"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="password">Password</Label>
+                    <div className="relative mt-2">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        value={userPassword || ''}
+                        onChange={(e) => setUserPassword(e.target.value)}
+                        className="pr-10"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeSlash size={16} className="text-muted-foreground" />
+                        ) : (
+                          <Eye size={16} className="text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      This password will be used for authentication along with your email address.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </>
           )}
 
           {/* Quick Stats */}
@@ -557,57 +572,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-3">
-          {/* Security Settings */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield size={16} />
-                Security
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="settings-email">Email Address</Label>
-                <Input
-                  id="settings-email"
-                  type="email"
-                  value={user?.email || ''}
-                  onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
-                  className="mt-2"
-                />
-              </div>
-              <div>
-                <Label htmlFor="settings-password">Password</Label>
-                <div className="relative mt-2">
-                  <Input
-                    id="settings-password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={userPassword || ''}
-                    onChange={(e) => setUserPassword(e.target.value)}
-                    className="pr-10"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeSlash size={16} className="text-muted-foreground" />
-                    ) : (
-                      <Eye size={16} className="text-muted-foreground" />
-                    )}
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  This password will be used for authentication along with your email address.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Activity Preferences */}
           <Card>
             <CardHeader>
