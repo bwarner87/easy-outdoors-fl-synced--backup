@@ -32,6 +32,8 @@ interface ProfileScreenProps {
 export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScreenProps) {
   const [user, setUser] = useKV('currentUser', {
     name: 'Nature Explorer',
+    firstName: '',
+    lastName: '',
     email: 'explorer@example.com',
     avatar: null,
     joinDate: '2024-01-01',
@@ -250,6 +252,24 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                 <CardTitle className="text-base">Edit Profile</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    placeholder="Enter your first name"
+                    value={user?.firstName || ''}
+                    onChange={(e) => setUser(prev => ({ ...prev, firstName: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    placeholder="Enter your last name"
+                    value={user?.lastName || ''}
+                    onChange={(e) => setUser(prev => ({ ...prev, lastName: e.target.value }))}
+                  />
+                </div>
                 <div>
                   <Label htmlFor="name">Display Name</Label>
                   <Input
