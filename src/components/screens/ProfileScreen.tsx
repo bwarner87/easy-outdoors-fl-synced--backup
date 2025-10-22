@@ -19,7 +19,9 @@ import {
   PencilSimple,
   MapPin,
   Star,
-  Flag
+  Flag,
+  Eye,
+  EyeSlash
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
 import { useFavorites } from '@/hooks/useFavorites'
@@ -39,6 +41,9 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
     joinDate: '2024-01-01',
     bio: ''
   })
+
+  const [userPassword, setUserPassword] = useKV('userPassword', '')
+  const [showPassword, setShowPassword] = useState(false)
 
   const [safetyContact, setSafetyContact] = useKV('safetyContact', {
     name: '',
@@ -250,6 +255,35 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                     value={user?.email || ''}
                     onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
                   />
+                </div>
+                <div>
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={userPassword || ''}
+                      onChange={(e) => setUserPassword(e.target.value)}
+                      className="pr-10"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeSlash size={16} className="text-muted-foreground" />
+                      ) : (
+                        <Eye size={16} className="text-muted-foreground" />
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This password will be used for authentication along with your email address.
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="edit-bio">About Me</Label>
@@ -521,6 +555,57 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-3">
+          {/* Security Settings */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Shield size={16} />
+                Security
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <Label htmlFor="settings-email">Email Address</Label>
+                <Input
+                  id="settings-email"
+                  type="email"
+                  value={user?.email || ''}
+                  onChange={(e) => setUser(prev => ({ ...prev, email: e.target.value }))}
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label htmlFor="settings-password">Password</Label>
+                <div className="relative mt-2">
+                  <Input
+                    id="settings-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={userPassword || ''}
+                    onChange={(e) => setUserPassword(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeSlash size={16} className="text-muted-foreground" />
+                    ) : (
+                      <Eye size={16} className="text-muted-foreground" />
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  This password will be used for authentication along with your email address.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Activity Preferences */}
           <Card>
             <CardHeader>
