@@ -180,13 +180,12 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
             </CardContent>
           </Card>
 
-          {/* Safety Contact Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Safety Contact</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!isEditing ? (
+          {!isEditing && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Safety Contact</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <div>
                   {safetyContact?.name && (safetyContact?.email || safetyContact?.phone) ? (
                     <div className="space-y-2">
@@ -206,44 +205,9 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect }: ProfileScr
                     </p>
                   )}
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <div>
-                    <Label htmlFor="safety-name" className="text-sm font-medium">Contact Name</Label>
-                    <Input
-                      id="safety-name"
-                      placeholder="Emergency contact full name"
-                      value={safetyContact?.name || ''}
-                      onChange={(e) => setSafetyContact(prev => ({ ...prev, name: e.target.value }))}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="safety-email" className="text-sm font-medium">Contact Email</Label>
-                    <Input
-                      id="safety-email"
-                      type="email"
-                      placeholder="Emergency contact email address"
-                      value={safetyContact?.email || ''}
-                      onChange={(e) => setSafetyContact(prev => ({ ...prev, email: e.target.value }))}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="safety-phone" className="text-sm font-medium">Contact Phone</Label>
-                    <Input
-                      id="safety-phone"
-                      type="tel"
-                      placeholder="Emergency contact phone number"
-                      value={safetyContact?.phone || ''}
-                      onChange={(e) => setSafetyContact(prev => ({ ...prev, phone: e.target.value }))}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Edit Profile Form */}
           {isEditing && (
