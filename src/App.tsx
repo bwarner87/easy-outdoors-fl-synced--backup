@@ -14,6 +14,9 @@ import SearchMapView from '@/components/SearchMapView'
 import ProfileScreen from '@/components/screens/ProfileScreen'
 import GearScreen from '@/components/screens/GearScreen'
 import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
+import LandingScreen from '@/components/screens/LandingScreen'
+import LoginScreen from '@/components/screens/LoginScreen'
+import SignupScreen from '@/components/screens/SignupScreen'
 
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
@@ -28,6 +31,8 @@ import { type Place, type POI, type Taxonomy, type Designation, type Location, g
 import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useKV('isAuthenticated', false)
+  const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'signup'>('landing')
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
@@ -223,6 +228,7 @@ export default function App() {
   ])
 
   // Location permission handling - centralized for the entire app
+  // Only initialize geolocation if user is authenticated
   const { 
     latitude, 
     longitude, 
@@ -233,9 +239,10 @@ export default function App() {
     shouldShowPrompt, 
     requestPermission
   } = useGeolocation({
-    enableHighAccuracy: false, // Use faster, less accurate location
-    timeout: 5000, // Reduce timeout for faster response
-    maximumAge: 300000 // Cache for 5 minutes to reduce API calls
+    enableHighAccuracy: false,
+    timeout: 5000,
+    maximumAge: 300000,
+    enabled: isAuthenticated ?? false
   })
   
   // Only use fallback if permission was explicitly denied or geolocation is unavailable
@@ -302,7 +309,11 @@ export default function App() {
   // Show welcome location prompt immediately on app start for new users
   // Only show if user hasn't been prompted before AND doesn't already have location permission
   // AND this is truly a new session without cached location data
+  // AND user is authenticated
   useEffect(() => {
+    // Only process location prompts if user is authenticated
+    if (!isAuthenticated) return
+    
     // Only show welcome prompt if:
     // 1. We should show prompt (from geolocation hook)
     // 2. User hasn't seen welcome prompt before
@@ -319,7 +330,7 @@ export default function App() {
       setShowWelcomeLocationPrompt(true)
       setHasSeenWelcomePrompt(true)
     }
-  }, [shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, userLocation, setHasSeenWelcomePrompt])
+  }, [isAuthenticated, shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, userLocation, setHasSeenWelcomePrompt])
 
   // Track if user has already been shown the location confirmation to avoid repeating it
   // Only track this in session storage, not persistent storage - we only want to show it once per permission grant
@@ -585,15 +596,83 @@ export default function App() {
   const handleNavigateToMapWithPOI = (poi: POI) => {
     // Set the POI as search result to focus the map on it
     setSearchResults({ places: [], pois: [poi] })
-    setSearchQuery('') // Clear search query
-    setSelectedPOI(poi) // Keep POI selected for potential navigation
+    setSearchQuery('')
+    setSelectedPOI(poi)
     
     // Clear any previous location state that might interfere with centering
     setSelectedUserLocation(null)
     setHasExplicitlyClearedLocation(false)
     
-    setSearchViewMode('map') // Switch to map view
-    setCurrentScreen('search') // Navigate to search screen
+    setSearchViewMode('map')
+    setCurrentScreen('search')
+  }
+
+  const handleLoginSuccess = (email: string) => {
+    setIsAuthenticated(true)
+    setAuthScreen('landing')
+  }
+
+  const handleSignupSuccess = (userData: {
+    firstName: string
+    lastName: string
+    displayName: string
+    email: string
+  }) => {
+    setUser({
+      name: userData.displayName,
+      email: userData.email,
+      avatar: null,
+      joinDate: new Date().toISOString()
+    })
+    setIsAuthenticated(true)
+    setAuthScreen('landing')
+  }
+
+  const handleSkipAuth = () => {
+    setIsAuthenticated(true)
+  }
+
+  if (!isAuthenticated) {
+    if (authScreen === 'login') {
+      return (
+        <TooltipProvider>
+          <div className="h-screen bg-background flex flex-col overflow-hidden">
+            <LoginScreen 
+              onBack={() => setAuthScreen('landing')} 
+              onLoginSuccess={handleLoginSuccess}
+            />
+            <Toaster />
+          </div>
+        </TooltipProvider>
+      )
+    }
+
+    if (authScreen === 'signup') {
+      return (
+        <TooltipProvider>
+          <div className="h-screen bg-background flex flex-col overflow-hidden">
+            <SignupScreen 
+              onBack={() => setAuthScreen('landing')} 
+              onSignupSuccess={handleSignupSuccess}
+            />
+            <Toaster />
+          </div>
+        </TooltipProvider>
+      )
+    }
+
+    return (
+      <TooltipProvider>
+        <div className="h-screen bg-background flex flex-col overflow-hidden">
+          <LandingScreen 
+            onLogin={() => setAuthScreen('login')}
+            onSignup={() => setAuthScreen('signup')}
+            onSkip={handleSkipAuth}
+          />
+          <Toaster />
+        </div>
+      </TooltipProvider>
+    )
   }
 
   const renderScreen = () => {

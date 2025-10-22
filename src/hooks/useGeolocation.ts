@@ -18,6 +18,7 @@ interface GeolocationOptions {
   timeout?: number
   maximumAge?: number
   watchPosition?: boolean
+  enabled?: boolean
 }
 
 /**
@@ -28,8 +29,9 @@ export function useGeolocation(options: GeolocationOptions = {}) {
   const {
     enableHighAccuracy = true,
     timeout = 10000,
-    maximumAge = 60000, // Cache for 1 minute
-    watchPosition = false
+    maximumAge = 60000,
+    watchPosition = false,
+    enabled = true
   } = options
 
   // Store last known location in persistent storage
@@ -211,8 +213,11 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     }
   }, [lastKnownLocation, hasShownPermissionPrompt]) // Removed state.latitude dependency to prevent loops
 
-  // Only automatically request location if we have explicit permission
+  // Only automatically request location if we have explicit permission and geolocation is enabled
   useEffect(() => {
+    // Skip if geolocation is disabled
+    if (!enabled) return
+    
     // Only auto-request if we have previously granted permission AND don't have a current location
     const hasPromptedBefore = hasShownPermissionPrompt || hasSeenWelcomePromptThisSession
     const shouldAutoRequest = hasPromptedBefore && 
@@ -229,7 +234,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     return () => {
       clearWatch()
     }
-  }, [hasShownPermissionPrompt, hasSeenWelcomePromptThisSession, state.latitude, state.loading, state.permissionState, getCurrentPosition, clearWatch])
+  }, [enabled, hasShownPermissionPrompt, hasSeenWelcomePromptThisSession, state.latitude, state.loading, state.permissionState, getCurrentPosition, clearWatch])
 
   // Cleanup on unmount
   useEffect(() => {
