@@ -498,6 +498,14 @@ export default function App() {
     }
     setSelectedPlace(place)
     setCurrentScreen('place-detail')
+    
+    // Scroll to top when navigating to place detail
+    setTimeout(() => {
+      const mainElement = document.querySelector('main')
+      if (mainElement) {
+        mainElement.scrollTop = 0
+      }
+    }, 0)
   }
 
   const handlePOISelect = (poi: POI) => {
@@ -511,6 +519,14 @@ export default function App() {
     }
     setSelectedPOI(poi)
     setCurrentScreen('poi-detail')
+    
+    // Scroll to top when navigating to POI detail
+    setTimeout(() => {
+      const mainElement = document.querySelector('main')
+      if (mainElement) {
+        mainElement.scrollTop = 0
+      }
+    }, 0)
   }
 
   const handleBackFromPlace = () => {
