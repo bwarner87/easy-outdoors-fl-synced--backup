@@ -749,6 +749,7 @@ export default function App() {
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
           onNavigateToFilters={(section) => {
+            setPreviousScreen('home') // Track that we came from home
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
@@ -797,7 +798,10 @@ export default function App() {
           setSearchFilters={setSearchFilters}
           contentType={contentType ?? "both"}
           setContentType={setContentType}
-          onShowFilters={() => setCurrentScreen('filters')}
+          onShowFilters={() => {
+            setPreviousScreen('search') // Track that we came from search
+            setCurrentScreen('filters')
+          }}
           onClearTaxonomyFilter={() => setSelectedTaxonomy(null)}
           onClearDesignationFilter={() => setSelectedDesignation(null)}
           favoritesState={favoritesState}
@@ -819,7 +823,10 @@ export default function App() {
         return <FiltersScreen 
           onBack={() => {
             setFilterSection(null)
-            setCurrentScreen('search')
+            // Navigate back to the screen we came from (either 'home' or 'search')
+            const targetScreen = previousScreen || 'search'
+            setCurrentScreen(targetScreen)
+            setPreviousScreen(null) // Clear previous screen tracking
           }}
           onApplyFilters={(filters) => setSearchFilters(filters)}
           currentFilters={searchFilters}
@@ -872,6 +879,7 @@ export default function App() {
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
           onNavigateToFilters={(section) => {
+            setPreviousScreen('home') // Track that we came from home
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
@@ -889,6 +897,7 @@ export default function App() {
           onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
           onSurpriseMe={handleSurpriseMe}
           onNavigateToFilters={(section) => {
+            setPreviousScreen('home') // Track that we came from home
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
@@ -937,7 +946,10 @@ export default function App() {
             hasLocation={hasLocation}
             onCenterOnLocation={handleMapCenterOnLocation}
             onBackToList={() => setSearchViewMode('list')}
-            onShowFilters={() => setCurrentScreen('filters')}
+            onShowFilters={() => {
+              setPreviousScreen('search') // Track that we came from search
+              setCurrentScreen('filters')
+            }}
             searchFilters={searchFilters}
             setSearchFilters={setSearchFilters}
             contentType={contentType}
