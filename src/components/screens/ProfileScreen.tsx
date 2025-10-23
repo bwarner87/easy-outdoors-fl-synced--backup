@@ -572,10 +572,11 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
         </TabsContent>
 
         <TabsContent value="settings" className="space-y-3">
-          {/* Activity Preferences */}
+          {/* Outdoor Preferences */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Activity Preferences</CardTitle>
+              <CardTitle className="text-base">Outdoor Preferences</CardTitle>
+              <p className="text-sm text-muted-foreground italic mt-1">Adjusts the For You recommendations on the Home screen.</p>
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
