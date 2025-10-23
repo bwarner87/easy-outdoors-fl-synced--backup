@@ -1,14 +1,12 @@
 import { Button } from '@/components/ui/button'
-import { X } from '@phosphor-icons/react'
 import heroImage from '@/assets/images/Hero_Image_(without_Hikers_at_Springs).png'
 
 interface LandingScreenProps {
   onLogin: () => void
   onSignup: () => void
-  onSkip: () => void
 }
 
-export default function LandingScreen({ onLogin, onSignup, onSkip }: LandingScreenProps) {
+export default function LandingScreen({ onLogin, onSignup }: LandingScreenProps) {
   return (
     <div className="h-full w-full relative flex flex-col">
       <div 
@@ -19,17 +17,6 @@ export default function LandingScreen({ onLogin, onSignup, onSkip }: LandingScre
       </div>
 
       <div className="relative z-10 flex flex-col h-full">
-        <div className="p-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onSkip}
-            className="text-white hover:bg-white/20 h-10 w-10 p-0 rounded-full"
-          >
-            <X size={24} weight="bold" />
-          </Button>
-        </div>
-
         <div className="flex-1 flex flex-col items-center justify-end pb-12 px-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">

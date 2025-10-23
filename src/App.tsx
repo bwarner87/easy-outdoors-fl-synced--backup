@@ -661,10 +661,6 @@ export default function App() {
     setAuthScreen('landing')
   }
 
-  const handleSkipAuth = () => {
-    setIsAuthenticated(true)
-  }
-
   const handleSignOut = () => {
     setShowSignOutDialog(true)
   }
@@ -732,7 +728,6 @@ export default function App() {
           <LandingScreen 
             onLogin={() => setAuthScreen('login')}
             onSignup={() => setAuthScreen('signup')}
-            onSkip={handleSkipAuth}
           />
           <Toaster />
         </div>
