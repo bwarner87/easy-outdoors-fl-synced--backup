@@ -27,6 +27,7 @@ import AccomplishmentsScreen from '@/components/screens/AccomplishmentsScreen'
 import LandingScreen from '@/components/screens/LandingScreen'
 import LoginScreen from '@/components/screens/LoginScreen'
 import SignupScreen from '@/components/screens/SignupScreen'
+import ForgotPasswordScreen from '@/components/screens/ForgotPasswordScreen'
 
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
@@ -42,7 +43,7 @@ import { hasActiveFilters } from '@/lib/utils'
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useKV('isAuthenticated', false)
-  const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'signup'>('landing')
+  const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'signup' | 'forgot-password'>('landing')
   const [showSignOutDialog, setShowSignOutDialog] = useState(false)
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
   const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
@@ -690,6 +691,7 @@ export default function App() {
             <LoginScreen 
               onBack={() => setAuthScreen('landing')} 
               onLoginSuccess={handleLoginSuccess}
+              onForgotPassword={() => setAuthScreen('forgot-password')}
             />
             <Toaster />
           </div>
@@ -704,6 +706,19 @@ export default function App() {
             <SignupScreen 
               onBack={() => setAuthScreen('landing')} 
               onSignupSuccess={handleSignupSuccess}
+            />
+            <Toaster />
+          </div>
+        </TooltipProvider>
+      )
+    }
+
+    if (authScreen === 'forgot-password') {
+      return (
+        <TooltipProvider>
+          <div className="h-screen bg-background flex flex-col overflow-hidden">
+            <ForgotPasswordScreen 
+              onBack={() => setAuthScreen('login')}
             />
             <Toaster />
           </div>

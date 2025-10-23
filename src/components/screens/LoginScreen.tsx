@@ -13,9 +13,10 @@ interface LoginScreenProps {
     displayName: string
     email: string
   }) => void
+  onForgotPassword: () => void
 }
 
-export default function LoginScreen({ onBack, onLoginSuccess }: LoginScreenProps) {
+export default function LoginScreen({ onBack, onLoginSuccess, onForgotPassword }: LoginScreenProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -94,9 +95,18 @@ export default function LoginScreen({ onBack, onLoginSuccess }: LoginScreenProps
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">
-                Password <span className="text-destructive">*</span>
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-sm font-medium">
+                  Password <span className="text-destructive">*</span>
+                </Label>
+                <button
+                  type="button"
+                  onClick={onForgotPassword}
+                  className="text-sm text-primary hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
               <Input
                 id="password"
                 type="password"
