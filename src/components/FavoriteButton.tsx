@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { Heart } from '@phosphor-icons/react'
 
 interface FavoritesState {
@@ -56,17 +57,24 @@ export default function FavoriteButton({
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={handleClick}
-      className={`hover:bg-red-50 ${className}`}
-    >
-      <Heart 
-        size={size} 
-        weight={isFavorite ? "fill" : "regular"}
-        className={isFavorite ? "text-red-500" : "text-muted-foreground"}
-      />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleClick}
+          className={`hover:bg-red-50 ${className}`}
+        >
+          <Heart 
+            size={size} 
+            weight={isFavorite ? "fill" : "regular"}
+            className={isFavorite ? "text-red-500" : "text-muted-foreground"}
+          />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{isFavorite ? 'Favorited' : 'Favorite'}</p>
+      </TooltipContent>
+    </Tooltip>
   )
 }
