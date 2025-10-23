@@ -17,7 +17,7 @@ export default function LandingScreen({ onLogin, onSignup }: LandingScreenProps)
       </div>
 
       <div className="relative z-10 flex flex-col h-full">
-        <div className="flex-1 flex flex-col items-center justify-end pb-12 px-6">
+        <div className="flex-1 flex flex-col items-center justify-center px-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">
               Easy Outdoors FL
