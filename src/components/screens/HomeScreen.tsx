@@ -66,10 +66,11 @@ interface HomeScreenProps {
   onNavigateToMapWithPlace?: (place: Place) => void
   onSurpriseMe?: (place: Place) => void
   onNavigateToFilters?: (section: string) => void
+  onNavigateToProfile?: (tab: string) => void
   favoritesState: FavoritesState
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, favoritesState }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, onNavigateToProfile, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     distance: 25
@@ -326,8 +327,13 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       <section className="px-2">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-base font-semibold">For You</h3>
-          <Button variant="ghost" size="sm" className="text-xs">
-            View All
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-xs"
+            onClick={() => onNavigateToProfile?.('settings')}
+          >
+            Outdoor Preferences
             <ArrowRight size={14} className="ml-1" />
           </Button>
         </div>

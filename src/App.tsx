@@ -769,6 +769,10 @@ export default function App() {
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
+          onNavigateToProfile={(tab) => {
+            setProfileActiveTab(tab)
+            setCurrentScreen('profile')
+          }}
           favoritesState={favoritesState}
         />
       case 'search':
@@ -872,6 +876,10 @@ export default function App() {
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
+          onNavigateToProfile={(tab) => {
+            setProfileActiveTab(tab)
+            setCurrentScreen('profile')
+          }}
           favoritesState={favoritesState}
         />
       case 'poi-detail':
@@ -899,6 +907,10 @@ export default function App() {
             setFilterSection(section)
             setCurrentScreen('filters')
           }}
+          onNavigateToProfile={(tab) => {
+            setProfileActiveTab(tab)
+            setCurrentScreen('profile')
+          }}
           favoritesState={favoritesState}
         />
       default:
@@ -916,6 +928,10 @@ export default function App() {
             setPreviousScreen('home') // Track that we came from home
             setFilterSection(section)
             setCurrentScreen('filters')
+          }}
+          onNavigateToProfile={(tab) => {
+            setProfileActiveTab(tab)
+            setCurrentScreen('profile')
           }}
           favoritesState={favoritesState}
         />

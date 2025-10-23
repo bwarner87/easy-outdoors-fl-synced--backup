@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -97,6 +97,17 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
 
   const [activeTab, setActiveTab] = useKV('profileActiveTab', 'profile')
   const [isEditing, setIsEditing] = useState(false)
+
+  useEffect(() => {
+    if (activeTab === 'settings') {
+      setTimeout(() => {
+        const outdoorPrefsElement = document.getElementById('outdoor-preferences-section')
+        if (outdoorPrefsElement) {
+          outdoorPrefsElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      }, 100)
+    }
+  }, [activeTab])
 
   const updatePreference = (key: string, value: any) => {
     setPreferences(prev => ({ ...prev, [key]: value }))
@@ -573,7 +584,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
 
         <TabsContent value="settings" className="space-y-3">
           {/* Outdoor Preferences */}
-          <Card>
+          <Card id="outdoor-preferences-section">
             <CardHeader>
               <CardTitle className="text-base">Outdoor Preferences</CardTitle>
               <p className="text-sm text-muted-foreground italic mt-1">Adjusts the For You recommendations on the Home screen.</p>
