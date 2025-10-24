@@ -848,12 +848,12 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
       return false
     }
 
-    // Discovered filter - only show discovered places if enabled
+    // Discovered filter - show places that are discovered (including saved + discovered)
     if (filters.other?.discovered && !discoveredPlaces.includes(place.id)) {
       return false
     }
 
-    // Saved filter - only show saved places if enabled
+    // Saved filter - show places that are saved (including saved + discovered)
     if (filters.other?.saved && !savedPlaces.includes(place.id)) {
       return false
     }
@@ -934,12 +934,12 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
       return false
     }
 
-    // Discovered filter - only show discovered POIs if enabled
+    // Discovered filter - show POIs that are discovered (including saved + discovered)
     if (filters.other?.discovered && !discoveredPOIs.includes(poi.id)) {
       return false
     }
 
-    // Saved filter - only show saved POIs if enabled
+    // Saved filter - show POIs that are saved (including saved + discovered)
     if (filters.other?.saved && !savedPOIs.includes(poi.id)) {
       return false
     }
@@ -982,10 +982,12 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
       return false
     }
     
+    // Discovered filter - show POIs that are discovered (including saved + discovered)
     if (filters.other?.discovered && !discoveredPOIs.includes(poi.id)) {
       return false
     }
     
+    // Saved filter - show POIs that are saved (including saved + discovered)
     if (filters.other?.saved && !savedPOIs.includes(poi.id)) {
       return false
     }
