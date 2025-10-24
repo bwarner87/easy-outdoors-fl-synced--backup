@@ -42,10 +42,11 @@ interface POIDetailScreenProps {
   onPlaceSelect?: (placeId: string) => void
   onGetDirections?: (poi: POI) => Promise<void>
   onNavigateToMapWithPOI?: (poi: POI) => void
+  onShowRatings?: (poi: POI) => void
   favoritesState: FavoritesState
 }
 
-export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, onNavigateToMapWithPOI, favoritesState }: POIDetailScreenProps) {
+export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, onNavigateToMapWithPOI, onShowRatings, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
   const { cyclePOIState } = useSavedDiscovered(favoritesState)
 
@@ -122,12 +123,20 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
               </Button>
             </div>
             {poi.rating ? (
-              <div className="flex items-center gap-1">
+              <button 
+                onClick={() => onShowRatings?.(poi)}
+                className="flex items-center gap-1 hover:opacity-70 transition-opacity cursor-pointer"
+              >
                 <Star size={12} className="text-yellow-500 fill-yellow-500" />
                 <span className="text-xs text-muted-foreground">{poi.rating}</span>
-              </div>
+              </button>
             ) : (
-              <span className="text-xs text-muted-foreground">No rating</span>
+              <button 
+                onClick={() => onShowRatings?.(poi)}
+                className="text-xs text-muted-foreground hover:opacity-70 transition-opacity cursor-pointer"
+              >
+                No rating
+              </button>
             )}
           </div>
         </div>

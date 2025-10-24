@@ -45,10 +45,11 @@ interface PlaceDetailScreenProps {
   onPOISelect?: (poi: POI) => void
   onGetDirections?: (place: Place) => Promise<void>
   onNavigateToMapWithPlace?: (place: Place) => void
+  onShowRatings?: (place: Place) => void
   favoritesState: FavoritesState
 }
 
-export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, onNavigateToMapWithPlace, favoritesState }: PlaceDetailScreenProps) {
+export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, onNavigateToMapWithPlace, onShowRatings, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const { cyclePlaceState } = useSavedDiscovered(favoritesState)
 
@@ -166,12 +167,20 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
               </Button>
             </div>
             {place.rating ? (
-              <div className="flex items-center gap-1">
+              <button 
+                onClick={() => onShowRatings?.(place)}
+                className="flex items-center gap-1 hover:opacity-70 transition-opacity cursor-pointer"
+              >
                 <Star size={12} className="text-yellow-500 fill-yellow-500" />
                 <span className="text-xs text-muted-foreground">{place.rating}</span>
-              </div>
+              </button>
             ) : (
-              <span className="text-xs text-muted-foreground">No rating</span>
+              <button 
+                onClick={() => onShowRatings?.(place)}
+                className="text-xs text-muted-foreground hover:opacity-70 transition-opacity cursor-pointer"
+              >
+                No rating
+              </button>
             )}
           </div>
         </div>

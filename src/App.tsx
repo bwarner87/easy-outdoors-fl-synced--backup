@@ -31,6 +31,7 @@ import ForgotPasswordScreen from '@/components/screens/ForgotPasswordScreen'
 
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
+import RatingsScreen from '@/components/screens/RatingsScreen'
 import FiltersScreen, { type FilterOptions } from '@/components/screens/FiltersScreen'
 import KVAnalyticsScreen from '@/components/screens/KVAnalyticsScreen'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
@@ -49,6 +50,7 @@ export default function App() {
   const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
+  const [ratingEntity, setRatingEntity] = useState<{ type: 'place' | 'poi', entity: Place | POI } | null>(null)
   const [selectedTaxonomy, setSelectedTaxonomy] = useKV<string | null>('selectedTaxonomy', null)
   const [selectedDesignation, setSelectedDesignation] = useKV<string | null>('selectedDesignation', null)
   const [profileActiveTab, setProfileActiveTab] = useKV('profileActiveTab', 'profile')
@@ -695,6 +697,25 @@ export default function App() {
     setCurrentScreen('home')
   }
 
+  const handleShowPlaceRatings = (place: Place) => {
+    setPreviousScreen(currentScreen)
+    setRatingEntity({ type: 'place', entity: place })
+    setCurrentScreen('ratings')
+  }
+
+  const handleShowPOIRatings = (poi: POI) => {
+    setPreviousScreen(currentScreen)
+    setRatingEntity({ type: 'poi', entity: poi })
+    setCurrentScreen('ratings')
+  }
+
+  const handleBackFromRatings = () => {
+    setRatingEntity(null)
+    const targetScreen = previousScreen || 'home'
+    setCurrentScreen(targetScreen)
+    setPreviousScreen(null)
+  }
+
   if (!isAuthenticated) {
     if (authScreen === 'login') {
       return (
@@ -852,6 +873,16 @@ export default function App() {
           currentFilters={searchFilters}
           targetSection={filterSection ?? undefined}
         />
+      case 'ratings':
+        return ratingEntity ? (
+          <RatingsScreen
+            entityId={ratingEntity.entity.id}
+            entityType={ratingEntity.type}
+            entityName={ratingEntity.entity.name}
+            currentRating={ratingEntity.entity.rating}
+            onBack={handleBackFromRatings}
+          />
+        ) : null
       case 'place-detail':
         return selectedPlace ? (
           <PlaceDetailScreen 
@@ -860,6 +891,7 @@ export default function App() {
             onPOISelect={handlePOISelect}
             onGetDirections={handleGetDirections}
             onNavigateToMapWithPlace={handleNavigateToMapWithPlace}
+            onShowRatings={handleShowPlaceRatings}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 
@@ -890,6 +922,7 @@ export default function App() {
             onPlaceSelect={handlePlaceSelectFromPOI}
             onGetDirections={handleGetDirections}
             onNavigateToMapWithPOI={handleNavigateToMapWithPOI}
+            onShowRatings={handleShowPOIRatings}
             favoritesState={favoritesState}
           />
         ) : <HomeScreen 
@@ -994,8 +1027,8 @@ export default function App() {
         </div>
       </main>
 
-      {/* Bottom Navigation - Hide on filters screen and KV analytics */}
-      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && (
+      {/* Bottom Navigation - Hide on filters screen, KV analytics, and ratings */}
+      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && currentScreen !== 'ratings' && (
         <div className="flex-shrink-0">
           <Navigation currentScreen={currentScreen ?? 'home'} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
         </div>
