@@ -70,6 +70,7 @@ export function countActiveFilters(filters: FilterOptions): number {
   if (filters.other.favorites) count++
   if (filters.other.discovered) count++
   if (filters.other.saved) count++
+  if (filters.other.savedAndDiscovered) count++
   
   return count
 }
