@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -19,6 +20,7 @@ import { formatDistance } from '@/lib/utils'
 import FavoriteButton from '@/components/FavoriteButton'
 import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
 import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
+import { type Rating } from './RatingsScreen'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
@@ -52,6 +54,13 @@ interface PlaceDetailScreenProps {
 export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDirections, onNavigateToMapWithPlace, onShowRatings, favoritesState }: PlaceDetailScreenProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const { cyclePlaceState } = useSavedDiscovered(favoritesState)
+  
+  const storageKey = `ratings_place_${place.id}`
+  const [ratings] = useKV<Rating[]>(storageKey, [])
+  
+  const displayRating = ratings && ratings.length > 0
+    ? (ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length).toFixed(1)
+    : place.rating?.toFixed(1) || null
 
   const handleViewOnMap = () => {
     if (onNavigateToMapWithPlace) {
@@ -166,13 +175,13 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
                 <Share size={16} />
               </Button>
             </div>
-            {place.rating ? (
+            {displayRating ? (
               <button 
                 onClick={() => onShowRatings?.(place)}
                 className="flex items-center gap-1 hover:opacity-70 transition-opacity cursor-pointer"
               >
                 <Star size={12} className="text-yellow-500 fill-yellow-500" />
-                <span className="text-xs text-muted-foreground">{place.rating}</span>
+                <span className="text-xs text-muted-foreground">{displayRating}</span>
               </button>
             ) : (
               <button 

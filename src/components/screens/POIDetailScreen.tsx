@@ -1,3 +1,4 @@
+import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +16,7 @@ import { type POI, getTaxonomyById, getPlaceById, getDesignationNames } from '@/
 import FavoriteButton from '@/components/FavoriteButton'
 import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
 import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
+import { type Rating } from './RatingsScreen'
 
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
@@ -49,6 +51,13 @@ interface POIDetailScreenProps {
 export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect, onGetDirections, onNavigateToMapWithPOI, onShowRatings, favoritesState }: POIDetailScreenProps) {
   const associatedPlace = poi.placeId ? getPlaceById(poi.placeId) : null
   const { cyclePOIState } = useSavedDiscovered(favoritesState)
+  
+  const storageKey = `ratings_poi_${poi.id}`
+  const [ratings] = useKV<Rating[]>(storageKey, [])
+  
+  const displayRating = ratings && ratings.length > 0
+    ? (ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length).toFixed(1)
+    : poi.rating?.toFixed(1) || null
 
   const handleViewOnMap = () => {
     if (onNavigateToMapWithPOI) {
@@ -122,13 +131,13 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
                 <Share size={16} />
               </Button>
             </div>
-            {poi.rating ? (
+            {displayRating ? (
               <button 
                 onClick={() => onShowRatings?.(poi)}
                 className="flex items-center gap-1 hover:opacity-70 transition-opacity cursor-pointer"
               >
                 <Star size={12} className="text-yellow-500 fill-yellow-500" />
-                <span className="text-xs text-muted-foreground">{poi.rating}</span>
+                <span className="text-xs text-muted-foreground">{displayRating}</span>
               </button>
             ) : (
               <button 
