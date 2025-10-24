@@ -47,6 +47,7 @@ export interface FilterOptions {
     favorites: boolean
     discovered: boolean
     saved: boolean
+    savedAndDiscovered: boolean
   }
 }
 
@@ -63,7 +64,8 @@ const defaultFilters: FilterOptions = {
     familyFriendly: false,
     favorites: false,
     discovered: false,
-    saved: false
+    saved: false,
+    savedAndDiscovered: false
   }
 }
 
@@ -554,6 +556,24 @@ export default function FiltersScreen({
                     id="saved"
                     checked={filters.other.saved}
                     onCheckedChange={() => handleOtherToggle('saved')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Flag 
+                      size={18} 
+                      weight={filters.other.savedAndDiscovered ? "fill" : "regular"}
+                      className={filters.other.savedAndDiscovered ? "text-[#965716]" : "text-muted-foreground"} 
+                    />
+                    <Label htmlFor="saved-and-discovered" className="text-sm font-normal">
+                      Saved & Discovered
+                    </Label>
+                  </div>
+                  <Switch
+                    id="saved-and-discovered"
+                    checked={filters.other.savedAndDiscovered}
+                    onCheckedChange={() => handleOtherToggle('savedAndDiscovered')}
                   />
                 </div>
               </div>

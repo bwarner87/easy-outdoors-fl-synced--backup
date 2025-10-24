@@ -858,6 +858,14 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
       return false
     }
 
+    // Saved & Discovered filter - show places that are BOTH saved AND discovered
+    if (filters.other?.savedAndDiscovered) {
+      const isBothSavedAndDiscovered = savedPlaces.includes(place.id) && discoveredPlaces.includes(place.id)
+      if (!isBothSavedAndDiscovered) {
+        return false
+      }
+    }
+
     // Rating filter - place must meet minimum rating (handle undefined ratings)
     if (filters.rating !== null && filters.rating !== undefined) {
       if (!place.rating || place.rating < filters.rating) {
@@ -944,6 +952,14 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
       return false
     }
 
+    // Saved & Discovered filter - show POIs that are BOTH saved AND discovered
+    if (filters.other?.savedAndDiscovered) {
+      const isBothSavedAndDiscovered = savedPOIs.includes(poi.id) && discoveredPOIs.includes(poi.id)
+      if (!isBothSavedAndDiscovered) {
+        return false
+      }
+    }
+
     // Rating filter - POI must meet minimum rating (handle undefined ratings)
     if (filters.rating !== null && filters.rating !== undefined) {
       if (!poi.rating || poi.rating < filters.rating) {
@@ -990,6 +1006,14 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
     // Saved filter - show POIs that are saved (including saved + discovered)
     if (filters.other?.saved && !savedPOIs.includes(poi.id)) {
       return false
+    }
+    
+    // Saved & Discovered filter - show POIs that are BOTH saved AND discovered
+    if (filters.other?.savedAndDiscovered) {
+      const isBothSavedAndDiscovered = savedPOIs.includes(poi.id) && discoveredPOIs.includes(poi.id)
+      if (!isBothSavedAndDiscovered) {
+        return false
+      }
     }
     
     return true
