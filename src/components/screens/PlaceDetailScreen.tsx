@@ -22,6 +22,19 @@ import SavedDiscoveredButton from '@/components/SavedDiscoveredButton'
 import { useSavedDiscovered } from '@/hooks/useSavedDiscovered'
 import { type Rating } from './RatingsScreen'
 
+function POIRatingDisplay({ poi }: { poi: POI }) {
+  const storageKey = `ratings_poi_${poi.id}`
+  const [ratings] = useKV<Rating[]>(storageKey, [])
+  
+  const displayRating = ratings && ratings.length > 0
+    ? (ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length).toFixed(1)
+    : poi.rating?.toFixed(1) || null
+
+  if (!displayRating) return <span className="text-muted-foreground">No ratings</span>
+
+  return <span className="text-muted-foreground">{displayRating}</span>
+}
+
 interface FavoritesState {
   isPlaceFavorite: (placeId: string) => boolean
   isPOIFavorite: (poiId: string) => boolean
@@ -320,9 +333,7 @@ export default function PlaceDetailScreen({ place, onBack, onPOISelect, onGetDir
                               weight="fill" 
                               className="text-yellow-400"
                             />
-                            <span className="text-muted-foreground">
-                              {formatRating(poi.rating)}
-                            </span>
+                            <POIRatingDisplay poi={poi} />
                           </div>
                         </div>
 
