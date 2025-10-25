@@ -109,26 +109,6 @@ export default function AccomplishmentsScreen() {
 
   return (
     <div className="p-2">
-      {/* Header Stats */}
-      <Card className="mb-2 bg-gradient-to-r from-accent/20 to-primary/20">
-        <CardContent className="p-3">
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div>
-              <p className="text-xl font-bold text-primary">{accomplishments.length}</p>
-              <p className="text-xs text-muted-foreground">Adventures</p>
-            </div>
-            <div>
-              <p className="text-xl font-bold text-accent">{earnedBadges.length}</p>
-              <p className="text-xs text-muted-foreground">Badges</p>
-            </div>
-            <div>
-              <p className="text-xl font-bold text-secondary">{totalPoints}</p>
-              <p className="text-xs text-muted-foreground">Points</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-2 mb-2">
           <TabsTrigger value="timeline" className="text-sm">Timeline</TabsTrigger>
