@@ -125,30 +125,30 @@ export default function AccomplishmentsScreen() {
         <TabsContent value="timeline" className="space-y-2">
           {/* Your Stats */}
           <Card>
-            <CardHeader>
+            <CardHeader className="pb-3">
               <CardTitle className="text-base">Your Stats</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Favorites</p>
+            <CardContent className="pt-0">
+              <div className="flex justify-between text-center gap-2">
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Favorites</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Saved</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Saved</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Discovered</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-accent">{earnedBadges.length}</p>
-                  <p className="text-sm text-muted-foreground">Badges Earned</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-xs text-muted-foreground">Badges</p>
                 </div>
-                <div className="col-span-2">
-                  <p className="text-2xl font-bold text-secondary">{totalPoints}</p>
-                  <p className="text-sm text-muted-foreground">Points</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-secondary">{totalPoints}</p>
+                  <p className="text-xs text-muted-foreground">Points</p>
                 </div>
               </div>
             </CardContent>
@@ -223,30 +223,30 @@ export default function AccomplishmentsScreen() {
         <TabsContent value="badges" className="space-y-3">
           {/* Your Stats */}
           <Card>
-            <CardHeader>
+            <CardHeader className="pb-3">
               <CardTitle className="text-base">Your Stats</CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Favorites</p>
+            <CardContent className="pt-0">
+              <div className="flex justify-between text-center gap-2">
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Favorites</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Saved</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Saved</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
-                  <p className="text-sm text-muted-foreground">Discovered</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
+                  <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-accent">{earnedBadges.length}</p>
-                  <p className="text-sm text-muted-foreground">Badges Earned</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-xs text-muted-foreground">Badges</p>
                 </div>
-                <div className="col-span-2">
-                  <p className="text-2xl font-bold text-secondary">{totalPoints}</p>
-                  <p className="text-sm text-muted-foreground">Points</p>
+                <div className="flex-1">
+                  <p className="text-lg font-bold text-secondary">{totalPoints}</p>
+                  <p className="text-xs text-muted-foreground">Points</p>
                 </div>
               </div>
             </CardContent>
