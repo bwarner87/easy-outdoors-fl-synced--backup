@@ -39,6 +39,13 @@ interface BadgeData {
 }
 
 export default function AccomplishmentsScreen() {
+  const [savedPlaces] = useKV<string[]>('savedPlaces', [])
+  const [savedPOIs] = useKV<string[]>('savedPOIs', [])
+  const [discoveredPlaces] = useKV<string[]>('discoveredPlaces', [])
+  const [discoveredPOIs] = useKV<string[]>('discoveredPOIs', [])
+  const [favoritePlaces] = useKV<string[]>('favoritePlaces', [])
+  const [favoritePOIs] = useKV<string[]>('favoritePOIs', [])
+
   const [accomplishments, setAccomplishments] = useKV('accomplishments', [
     {
       id: '1',
@@ -116,6 +123,37 @@ export default function AccomplishmentsScreen() {
         </TabsList>
 
         <TabsContent value="timeline" className="space-y-2">
+          {/* Your Stats */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Your Stats</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <p className="text-2xl font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Favorites</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Saved</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Discovered</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-sm text-muted-foreground">Badges Earned</p>
+                </div>
+                <div className="col-span-2">
+                  <p className="text-2xl font-bold text-secondary">{totalPoints}</p>
+                  <p className="text-sm text-muted-foreground">Points</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Log New Activity */}
           <Button 
             className="w-full h-16"
@@ -183,6 +221,46 @@ export default function AccomplishmentsScreen() {
         </TabsContent>
 
         <TabsContent value="badges" className="space-y-3">
+          {/* Your Stats */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Your Stats</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <p className="text-2xl font-bold text-red-500">{favoritePlaces.length + favoritePOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Favorites</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#0D3F5F]">{savedPlaces.length + savedPOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Saved</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#036939]">{discoveredPlaces.length + discoveredPOIs.length}</p>
+                  <p className="text-sm text-muted-foreground">Discovered</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-sm text-muted-foreground">Badges Earned</p>
+                </div>
+                <div className="col-span-2">
+                  <p className="text-2xl font-bold text-secondary">{totalPoints}</p>
+                  <p className="text-sm text-muted-foreground">Points</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Log New Activity */}
+          <Button 
+            className="w-full h-16"
+            onClick={() => setShowLogModal(true)}
+          >
+            <Plus size={20} className="mr-2" />
+            Log New Adventure
+          </Button>
+
           {/* Progress Overview */}
           <Card>
             <CardHeader>

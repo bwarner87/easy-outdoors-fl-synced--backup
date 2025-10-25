@@ -363,37 +363,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
               </Card>
             </>
           )}
-
-          {/* Your Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Your Stats</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div>
-                  <p className="text-2xl font-bold text-red-500">{favoritePlacesObjects.length + favoritePOIsObjects.length}</p>
-                  <p className="text-sm text-muted-foreground">Favorites</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#0D3F5F]">{savedPlacesObjects.length + savedPOIsObjects.length}</p>
-                  <p className="text-sm text-muted-foreground">Saved</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-[#036939]">{discoveredPlacesObjects.length + discoveredPOIsObjects.length}</p>
-                  <p className="text-sm text-muted-foreground">Discovered</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-accent">3</p>
-                  <p className="text-sm text-muted-foreground">Badges Earned</p>
-                </div>
-                <div className="col-span-2">
-                  <p className="text-2xl font-bold text-secondary">170</p>
-                  <p className="text-sm text-muted-foreground">Points</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="favorites" className="space-y-2">
