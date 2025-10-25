@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   Trophy, 
-  Plus, 
   Camera, 
   Share,
   MapPin,
@@ -172,15 +171,6 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
             </CardContent>
           </Card>
 
-          {/* Log New Activity */}
-          <Button 
-            className="w-full h-16"
-            onClick={() => {}}
-          >
-            <Plus size={20} className="mr-2" />
-            Log New Adventure
-          </Button>
-
           {/* Progress Overview */}
           <Card>
             <CardHeader>
@@ -292,15 +282,6 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
               </div>
             </CardContent>
           </Card>
-
-          {/* Log New Activity */}
-          <Button 
-            className="w-full h-16"
-            onClick={() => {}}
-          >
-            <Plus size={20} className="mr-2" />
-            Log New Adventure
-          </Button>
 
           {/* Timeline */}
           <div className="space-y-3">
