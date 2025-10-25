@@ -855,7 +855,10 @@ export default function App() {
         return <GearScreen />
 
       case 'accomplishments':
-        return <AccomplishmentsScreen />
+        return <AccomplishmentsScreen 
+          onPlaceSelect={handlePlaceSelect}
+          onPOISelect={handlePOISelect}
+        />
       case 'profile':
         return <ProfileScreen 
           onPlaceSelect={handlePlaceSelect}
