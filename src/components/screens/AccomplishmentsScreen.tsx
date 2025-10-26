@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,9 +13,16 @@ import {
   Clock,
   Star,
   Heart,
-  Flag
+  Flag,
+  Signpost,
+  StarHalf,
+  GraduationCap,
+  Binoculars,
+  Compass
 } from '@phosphor-icons/react'
-import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
+import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, sampleDesignations, sampleTaxonomies, type Place, type POI } from '@/lib/data'
+import BadgeDetailModal from '@/components/BadgeDetailModal'
+import * as PhosphorIcons from '@phosphor-icons/react'
 
 interface Accomplishment {
   id: string
@@ -29,16 +36,31 @@ interface Accomplishment {
   photos?: string[]
 }
 
+interface BadgeLevel {
+  level: number
+  name: string
+  color: string
+  requirement: number
+}
+
 interface BadgeData {
   id: string
   name: string
   description: string
-  icon: string
-  earned: boolean
+  iconName: keyof typeof PhosphorIcons
+  category: string
   progress: number
-  target: number
-  earnedDate?: string
+  levels: BadgeLevel[]
 }
+
+const BADGE_LEVELS: BadgeLevel[] = [
+  { level: 1, name: 'Quartz', color: '#E7E5E4', requirement: 1 },
+  { level: 2, name: 'Topaz', color: '#F4B860', requirement: 2 },
+  { level: 3, name: 'Sapphire', color: '#1F4E79', requirement: 3 },
+  { level: 4, name: 'Ruby', color: '#B22234', requirement: 4 },
+  { level: 5, name: 'Emerald', color: '#007A3D', requirement: 5 },
+  { level: 6, name: 'Diamond', color: '#F8F9FA', requirement: 6 }
+]
 
 interface AccomplishmentsScreenProps {
   onPlaceSelect?: (place: Place) => void
@@ -52,8 +74,9 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const [discoveredPOIs] = useKV<string[]>('discoveredPOIs', [])
   const [favoritePlaces] = useKV<string[]>('favoritePlaces', [])
   const [favoritePOIs] = useKV<string[]>('favoritePOIs', [])
+  const [userRatings] = useKV<any[]>('userRatings', [])
+  const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
 
-  // Get actual Place and POI objects from IDs
   const favoritePlacesObjects = (favoritePlaces || []).map(id => getPlaceById(id)).filter(Boolean) as Place[]
   const favoritePOIsObjects = (favoritePOIs || []).map(id => getPOIById(id)).filter(Boolean) as POI[]
   const savedPlacesObjects = (savedPlaces || []).map(id => getPlaceById(id)).filter(Boolean) as Place[]
@@ -61,7 +84,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const discoveredPlacesObjects = (discoveredPlaces || []).map(id => getPlaceById(id)).filter(Boolean) as Place[]
   const discoveredPOIsObjects = (discoveredPOIs || []).map(id => getPOIById(id)).filter(Boolean) as POI[]
 
-  const [accomplishments, setAccomplishments] = useKV('accomplishments', [
+  const [accomplishments] = useKV('accomplishments', [
     {
       id: '1',
       type: 'visit',
@@ -83,50 +106,111 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
     }
   ])
 
-  const [badges, setBadges] = useKV('badges', [
-    {
-      id: '1',
-      name: 'Spring Seeker',
-      description: 'Visit 5 different springs',
-      icon: '💧',
-      earned: false,
-      progress: 2,
-      target: 5
-    },
-    {
-      id: '2',
-      name: 'Trail Streak',
-      description: 'Complete trails 7 days in a row',
-      icon: '🥾',
-      earned: true,
-      progress: 7,
-      target: 7,
-      earnedDate: '2024-01-12'
-    },
-    {
-      id: '3',
-      name: 'Paddle Pioneer',
-      description: 'Complete your first paddling trip',
-      icon: '🛶',
-      earned: false,
-      progress: 0,
-      target: 1
-    },
-    {
-      id: '4',
-      name: 'Wildlife Watcher',
-      description: 'Spot 10 different wildlife species',
-      icon: '🦌',
-      earned: false,
-      progress: 6,
-      target: 10
-    }
-  ])
-
+  const [selectedBadge, setSelectedBadge] = useState<BadgeData | null>(null)
   const [activeTab, setActiveTab] = useState('badges')
 
-  const totalPoints = accomplishments.length * 10 + badges.filter(b => b.earned).length * 50
-  const earnedBadges = badges.filter(b => b.earned)
+  const badges = useMemo(() => {
+    const allBadges: BadgeData[] = []
+
+    const reviewCount = (userRatings || []).filter(r => r.comment && r.comment.trim()).length
+    const ratingCount = (userRatings || []).length
+
+    allBadges.push({
+      id: 'local_guide',
+      name: 'Local Guide',
+      description: 'Add reviews for places or POIs',
+      iconName: 'Signpost',
+      category: 'Application Mastery',
+      progress: reviewCount,
+      levels: BADGE_LEVELS
+    })
+
+    allBadges.push({
+      id: 'star_player',
+      name: 'Star Player',
+      description: 'Add ratings for places or POIs',
+      iconName: 'StarHalf',
+      category: 'Application Mastery',
+      progress: ratingCount,
+      levels: BADGE_LEVELS
+    })
+
+    allBadges.push({
+      id: 'steward',
+      name: 'Steward',
+      description: 'Read the Leave No Trace statement',
+      iconName: 'GraduationCap',
+      category: 'Application Mastery',
+      progress: hasReadLeaveNoTrace ? 1 : 0,
+      levels: [{ level: 1, name: 'Quartz', color: '#E7E5E4', requirement: 1 }]
+    })
+
+    allBadges.push({
+      id: 'observer',
+      name: 'Observer',
+      description: 'Discover places',
+      iconName: 'Binoculars',
+      category: 'Places and POIs',
+      progress: (discoveredPlaces || []).length,
+      levels: BADGE_LEVELS
+    })
+
+    allBadges.push({
+      id: 'surveyor',
+      name: 'Surveyor',
+      description: 'Discover POIs',
+      iconName: 'Compass',
+      category: 'Places and POIs',
+      progress: (discoveredPOIs || []).length,
+      levels: BADGE_LEVELS
+    })
+
+    sampleDesignations.forEach(designation => {
+      const placesWithDesignation = (discoveredPlaces || [])
+        .map(id => getPlaceById(id))
+        .filter(place => place?.designations?.includes(designation.id))
+
+      allBadges.push({
+        id: `designation_${designation.id}`,
+        name: designation.name,
+        description: `Discover ${designation.name} locations`,
+        iconName: 'MapPin',
+        category: 'Places and POIs',
+        progress: placesWithDesignation.length,
+        levels: BADGE_LEVELS
+      })
+    })
+
+    sampleTaxonomies.forEach(taxonomy => {
+      const poisWithTaxonomy = (discoveredPOIs || [])
+        .map(id => getPOIById(id))
+        .filter(poi => poi?.taxonomies?.includes(taxonomy.id))
+
+      allBadges.push({
+        id: `taxonomy_${taxonomy.id}`,
+        name: taxonomy.name,
+        description: `Discover ${taxonomy.name} features`,
+        iconName: 'Star',
+        category: 'Places and POIs',
+        progress: poisWithTaxonomy.length,
+        levels: BADGE_LEVELS
+      })
+    })
+
+    return allBadges
+  }, [userRatings, hasReadLeaveNoTrace, discoveredPlaces, discoveredPOIs])
+
+  const getBadgeCurrentLevel = (badge: BadgeData) => {
+    for (let i = badge.levels.length - 1; i >= 0; i--) {
+      if (badge.progress >= badge.levels[i].requirement) {
+        return badge.levels[i]
+      }
+    }
+    return null
+  }
+
+  const earnedBadgesCount = badges.filter(b => getBadgeCurrentLevel(b) !== null).length
+  const totalPoints = accomplishments.length * 10 + earnedBadgesCount * 50
 
   return (
     <div className="p-2">
@@ -160,7 +244,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
                   <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-lg font-bold text-accent">{earnedBadgesCount}</p>
                   <p className="text-xs text-muted-foreground">Badges</p>
                 </div>
                 <div className="flex-1">
@@ -171,7 +255,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
             </CardContent>
           </Card>
 
-          {/* Progress Overview */}
+          {/* Badge Progress */}
           <Card>
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
@@ -179,76 +263,39 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
                 Badge Progress
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="text-sm text-muted-foreground">
-                {earnedBadges.length} of {badges.length} badges earned
-              </div>
+            <CardContent className="space-y-4">
+              {['Application Mastery', 'Places and POIs'].map(category => {
+                const categoryBadges = badges.filter(b => b.category === category)
+                return (
+                  <div key={category}>
+                    <h4 className="text-sm font-semibold mb-2">{category}</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {categoryBadges.map(badge => {
+                        const currentLevel = getBadgeCurrentLevel(badge)
+                        const Icon = PhosphorIcons[badge.iconName] as React.ComponentType<{ size?: number; weight?: string; className?: string }>
+                        const isEarned = currentLevel !== null
+
+                        return (
+                          <button
+                            key={badge.id}
+                            onClick={() => setSelectedBadge(badge)}
+                            className="relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
+                            style={{
+                              borderColor: currentLevel?.color || '#E5E7EB',
+                              backgroundColor: isEarned ? `${currentLevel.color}15` : '#F9FAFB',
+                              opacity: isEarned ? 1 : 0.5
+                            }}
+                          >
+                            {Icon && <Icon size={24} weight="duotone" className={isEarned ? 'text-foreground' : 'text-muted-foreground'} />}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
             </CardContent>
           </Card>
-
-          {/* Badges Grid */}
-          <div className="space-y-3">
-            {badges.map((badge) => (
-              <Card key={badge.id} className={`${
-                badge.earned ? 'bg-accent/5 border-accent/20' : ''
-              }`}>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    {/* Badge Icon */}
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl ${
-                      badge.earned 
-                        ? 'bg-accent text-accent-foreground' 
-                        : 'bg-muted text-muted-foreground'
-                    }`}>
-                      {badge.icon}
-                    </div>
-
-                    {/* Badge Info */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-semibold text-sm">{badge.name}</h4>
-                        {badge.earned && (
-                          <Badge variant="secondary" className="text-xs">
-                            Earned
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        {badge.description}
-                      </p>
-                      
-                      {!badge.earned && (
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-muted rounded-full h-2">
-                            <div 
-                              className="bg-accent h-2 rounded-full transition-all"
-                              style={{ width: `${(badge.progress / badge.target) * 100}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-muted-foreground">
-                            {badge.progress}/{badge.target}
-                          </span>
-                        </div>
-                      )}
-
-                      {badge.earned && badge.earnedDate && (
-                        <p className="text-xs text-accent">
-                          Earned {new Date(badge.earnedDate).toLocaleDateString()}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Share Button */}
-                    {badge.earned && (
-                      <Button variant="ghost" size="icon">
-                        <Share size={16} />
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </TabsContent>
 
         <TabsContent value="timeline" className="space-y-2">
@@ -272,7 +319,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
                   <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-accent">{earnedBadges.length}</p>
+                  <p className="text-lg font-bold text-accent">{earnedBadgesCount}</p>
                   <p className="text-xs text-muted-foreground">Badges</p>
                 </div>
                 <div className="flex-1">
@@ -502,6 +549,12 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
           </Card>
         </TabsContent>
       </Tabs>
+
+      <BadgeDetailModal
+        isOpen={selectedBadge !== null}
+        onClose={() => setSelectedBadge(null)}
+        badge={selectedBadge}
+      />
     </div>
   )
 }
