@@ -4,6 +4,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { 
   Trophy, 
   Camera, 
@@ -276,18 +281,24 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
                         const isEarned = currentLevel !== null
 
                         return (
-                          <button
-                            key={badge.id}
-                            onClick={() => setSelectedBadge(badge)}
-                            className="relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
-                            style={{
-                              borderColor: currentLevel?.color || '#E5E7EB',
-                              backgroundColor: isEarned ? `${currentLevel.color}15` : '#F9FAFB',
-                              opacity: isEarned ? 1 : 0.5
-                            }}
-                          >
-                            {Icon && <Icon size={24} weight="duotone" className={isEarned ? 'text-foreground' : 'text-muted-foreground'} />}
-                          </button>
+                          <Tooltip key={badge.id}>
+                            <TooltipTrigger asChild>
+                              <button
+                                onClick={() => setSelectedBadge(badge)}
+                                className="relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
+                                style={{
+                                  borderColor: currentLevel?.color || '#E5E7EB',
+                                  backgroundColor: isEarned ? `${currentLevel.color}15` : '#F9FAFB',
+                                  opacity: isEarned ? 1 : 0.5
+                                }}
+                              >
+                                {Icon && <Icon size={24} weight="duotone" className={isEarned ? 'text-foreground' : 'text-muted-foreground'} />}
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>{badge.name}</p>
+                            </TooltipContent>
+                          </Tooltip>
                         )
                       })}
                     </div>
