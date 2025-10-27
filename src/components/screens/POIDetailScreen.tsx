@@ -76,16 +76,23 @@ export default function POIDetailScreen({ poi, onBack, onNavigate, onPlaceSelect
     if (onNavigate) onNavigate()
   }
 
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: poi.name,
-        text: poi.description,
-        url: window.location.href
-      })
-    } else {
-      // Fallback for browsers without Web Share API
-      navigator.clipboard.writeText(window.location.href)
+  const [shareCount, setShareCount] = useKV<number>('shareCount', 0)
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: poi.name,
+          text: poi.description,
+          url: window.location.href
+        })
+        setShareCount((current) => (current || 0) + 1)
+      } else {
+        await navigator.clipboard.writeText(window.location.href)
+        setShareCount((current) => (current || 0) + 1)
+      }
+    } catch (error) {
+      console.error('Error sharing:', error)
     }
   }
 

@@ -80,6 +80,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const [favoritePOIs] = useKV<string[]>('favoritePOIs', [])
   const [userRatings] = useKV<any[]>('userRatings', [])
   const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
+  const [shareCount] = useKV<number>('shareCount', 0)
 
   const [previousBadgeLevels, setPreviousBadgeLevels] = useKV<Record<string, number>>('previousBadgeLevels', {})
   const [shownCelebrations, setShownCelebrations] = useKV<Record<string, number>>('shownCelebrations', {})
@@ -159,6 +160,16 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
     })
 
     allBadges.push({
+      id: 'sharing_is_caring',
+      name: 'Sharing is Caring',
+      description: 'Share places or POIs with others',
+      iconName: 'Share',
+      category: 'Application Mastery',
+      progress: shareCount || 0,
+      levels: BADGE_LEVELS
+    })
+
+    allBadges.push({
       id: 'observer',
       name: 'Observer',
       description: 'Discover places',
@@ -211,7 +222,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
     })
 
     return allBadges
-  }, [userRatings, hasReadLeaveNoTrace, discoveredPlaces, discoveredPOIs])
+  }, [userRatings, hasReadLeaveNoTrace, shareCount, discoveredPlaces, discoveredPOIs])
 
   const getBadgeCurrentLevel = (badge: BadgeData) => {
     for (let i = badge.levels.length - 1; i >= 0; i--) {
