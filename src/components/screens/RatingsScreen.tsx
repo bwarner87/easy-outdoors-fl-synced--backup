@@ -37,6 +37,14 @@ export default function RatingsScreen({ entityId, entityType, entityName, curren
     setUserRating(rating)
   }
 
+  const [userRatings, setUserRatings] = useKV<Array<{
+    entityId: string
+    entityType: 'place' | 'poi'
+    rating: number
+    comment: string
+    date: string
+  }>>('userRatings', [])
+
   const handleSubmit = async () => {
     if (userRating === 0) {
       toast.error('Please select a rating')
@@ -67,6 +75,27 @@ export default function RatingsScreen({ entityId, entityType, entityName, curren
         return updated
       }
       return [newRating, ...currentRatings]
+    })
+
+    setUserRatings((currentUserRatings = []) => {
+      const existingIndex = currentUserRatings.findIndex(
+        r => r.entityId === entityId && r.entityType === entityType
+      )
+      
+      const ratingEntry = {
+        entityId,
+        entityType,
+        rating: userRating,
+        comment: comment.trim(),
+        date: new Date().toISOString()
+      }
+
+      if (existingIndex >= 0) {
+        const updated = [...currentUserRatings]
+        updated[existingIndex] = ratingEntry
+        return updated
+      }
+      return [...currentUserRatings, ratingEntry]
     })
 
     toast.success('Rating submitted successfully!')
