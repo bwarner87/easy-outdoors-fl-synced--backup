@@ -27,12 +27,10 @@ interface BadgeDetailModalProps {
 }
 
 const BADGE_LEVELS: BadgeLevel[] = [
-  { level: 1, name: 'Quartz', color: '#E7E5E4', requirement: 1 },
-  { level: 2, name: 'Topaz', color: '#F4B860', requirement: 2 },
-  { level: 3, name: 'Sapphire', color: '#1F4E79', requirement: 3 },
-  { level: 4, name: 'Ruby', color: '#B22234', requirement: 4 },
-  { level: 5, name: 'Emerald', color: '#007A3D', requirement: 5 },
-  { level: 6, name: 'Diamond', color: '#F8F9FA', requirement: 6 }
+  { level: 1, name: 'Topaz', color: '#F4B860', requirement: 1 },
+  { level: 2, name: 'Sapphire', color: '#1F4E79', requirement: 5 },
+  { level: 3, name: 'Ruby', color: '#B22234', requirement: 10 },
+  { level: 4, name: 'Emerald', color: '#007A3D', requirement: 15 }
 ]
 
 export default function BadgeDetailModal({ isOpen, onClose, badge }: BadgeDetailModalProps) {
@@ -84,7 +82,7 @@ export default function BadgeDetailModal({ isOpen, onClose, badge }: BadgeDetail
                 className="text-xs font-semibold"
                 style={{ 
                   backgroundColor: currentLevel.color,
-                  color: currentLevel.level === 6 ? '#000000' : '#FFFFFF'
+                  color: '#FFFFFF'
                 }}
               >
                 {currentLevel.name} Level

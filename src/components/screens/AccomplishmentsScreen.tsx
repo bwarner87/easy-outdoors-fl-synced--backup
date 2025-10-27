@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -27,6 +27,7 @@ import {
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, sampleDesignations, sampleTaxonomies, type Place, type POI } from '@/lib/data'
 import BadgeDetailModal from '@/components/BadgeDetailModal'
+import BadgeCelebration from '@/components/BadgeCelebration'
 import * as PhosphorIcons from '@phosphor-icons/react'
 
 interface Accomplishment {
@@ -79,6 +80,14 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const [favoritePOIs] = useKV<string[]>('favoritePOIs', [])
   const [userRatings] = useKV<any[]>('userRatings', [])
   const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
+
+  const [previousBadgeLevels, setPreviousBadgeLevels] = useKV<Record<string, number>>('previousBadgeLevels', {})
+  const [celebrationBadge, setCelebrationBadge] = useState<{
+    name: string
+    icon: keyof typeof PhosphorIcons
+    level: BadgeLevel
+    progress: number
+  } | null>(null)
 
   const favoritePlacesObjects = (favoritePlaces || []).map(id => getPlaceById(id)).filter(Boolean) as Place[]
   const favoritePOIsObjects = (favoritePOIs || []).map(id => getPOIById(id)).filter(Boolean) as POI[]
@@ -211,6 +220,29 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
     }
     return null
   }
+
+  useEffect(() => {
+    badges.forEach(badge => {
+      const currentLevel = getBadgeCurrentLevel(badge)
+      if (currentLevel) {
+        const previousLevel = previousBadgeLevels[badge.id] || 0
+        
+        if (currentLevel.level > previousLevel) {
+          setCelebrationBadge({
+            name: badge.name,
+            icon: badge.iconName,
+            level: currentLevel,
+            progress: badge.progress
+          })
+          
+          setPreviousBadgeLevels((prev) => ({
+            ...prev,
+            [badge.id]: currentLevel.level
+          }))
+        }
+      }
+    })
+  }, [badges, previousBadgeLevels, setPreviousBadgeLevels])
 
   const earnedBadgesCount = badges.filter(b => getBadgeCurrentLevel(b) !== null).length
   const totalPoints = accomplishments.length * 10 + earnedBadgesCount * 50
@@ -563,6 +595,15 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
         isOpen={selectedBadge !== null}
         onClose={() => setSelectedBadge(null)}
         badge={selectedBadge}
+      />
+
+      <BadgeCelebration
+        isOpen={celebrationBadge !== null}
+        onClose={() => setCelebrationBadge(null)}
+        badgeName={celebrationBadge?.name || ''}
+        badgeIcon={celebrationBadge?.icon || 'Star'}
+        level={celebrationBadge?.level || BADGE_LEVELS[0]}
+        progress={celebrationBadge?.progress || 0}
       />
     </div>
   )
