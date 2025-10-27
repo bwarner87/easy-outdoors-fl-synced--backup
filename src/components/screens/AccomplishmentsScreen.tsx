@@ -82,6 +82,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
 
   const [previousBadgeLevels, setPreviousBadgeLevels] = useKV<Record<string, number>>('previousBadgeLevels', {})
+  const [shownCelebrations, setShownCelebrations] = useKV<Record<string, number>>('shownCelebrations', {})
   const [celebrationBadge, setCelebrationBadge] = useState<{
     name: string
     icon: keyof typeof PhosphorIcons
@@ -226,8 +227,9 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
       const currentLevel = getBadgeCurrentLevel(badge)
       if (currentLevel) {
         const previousLevel = previousBadgeLevels[badge.id] || 0
+        const shownLevel = shownCelebrations[badge.id] || 0
         
-        if (currentLevel.level > previousLevel) {
+        if (currentLevel.level > previousLevel && currentLevel.level > shownLevel) {
           setCelebrationBadge({
             name: badge.name,
             icon: badge.iconName,
@@ -239,10 +241,15 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
             ...prev,
             [badge.id]: currentLevel.level
           }))
+          
+          setShownCelebrations((prev) => ({
+            ...prev,
+            [badge.id]: currentLevel.level
+          }))
         }
       }
     })
-  }, [badges, previousBadgeLevels, setPreviousBadgeLevels])
+  }, [badges, previousBadgeLevels, shownCelebrations, setPreviousBadgeLevels, setShownCelebrations])
 
   const earnedBadgesCount = badges.filter(b => getBadgeCurrentLevel(b) !== null).length
   const totalPoints = accomplishments.length * 10 + earnedBadgesCount * 50
