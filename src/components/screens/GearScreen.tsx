@@ -21,8 +21,11 @@ import {
   X,
   ShoppingBag,
   PencilSimple,
-  Printer
+  Printer,
+  Share
 } from '@phosphor-icons/react'
+import { toast } from 'sonner'
+import { useBadgeTracking } from '@/hooks/useBadgeTracking'
 
 interface MasterGearItem {
   id: string
@@ -92,6 +95,9 @@ export default function GearScreen() {
   ])
   const [packLists, setPackLists] = useKV<PackList[]>('packLists', [])
   const [gearCategories, setGearCategories] = useKV<string[]>('gearCategories', [...GEAR_CATEGORIES])
+  const [shareCount, setShareCount] = useKV<number>('shareCount', 0)
+  const [showBadgeCelebration, setShowBadgeCelebration] = useKV<boolean>('showShareBadgeCelebration', false)
+  const { checkBadgeProgress } = useBadgeTracking()
 
   // Add navigation handler
   const handleNavigateToPackLists = () => {
@@ -418,6 +424,137 @@ export default function GearScreen() {
     }
   }
 
+  const sharePackList = async (list: PackList) => {
+    const items = masterGearItems.filter(item => item.packLists[list.id])
+    const packed = items.filter(item => item.packLists[list.id]?.packed).length
+    const total = items.length
+    const percentage = total > 0 ? Math.round((packed / total) * 100) : 0
+
+    const categorizedItems = gearCategories
+      .map(category => {
+        const categoryItems = items.filter(item => item.category === category)
+        return { category, items: categoryItems }
+      })
+      .filter(cat => cat.items.length > 0)
+
+    let shareText = `${list.name}\n`
+    shareText += `Activity: ${list.activity.charAt(0).toUpperCase() + list.activity.slice(1)}\n`
+    shareText += `Progress: ${packed}/${total} items packed (${percentage}%)\n\n`
+
+    categorizedItems.forEach(({ category, items: catItems }) => {
+      shareText += `${category.toUpperCase()} (${catItems.length}):\n`
+      catItems.forEach(item => {
+        const isPacked = item.packLists[list.id]?.packed
+        shareText += `${isPacked ? '✓' : '☐'} ${item.name}\n`
+        if (item.notes) {
+          shareText += `  Note: ${item.notes}\n`
+        }
+      })
+      shareText += '\n'
+    })
+
+    shareText += `Created with Easy Outdoors FL`
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: list.name,
+          text: shareText
+        })
+        
+        setShareCount((prev = 0) => {
+          const newCount = prev + 1
+          const newBadgeLevel = checkBadgeProgress('sharing-is-caring', newCount)
+          if (newBadgeLevel) {
+            setShowBadgeCelebration(true)
+            const event = new CustomEvent('badge-earned', { 
+              detail: { 
+                badgeId: 'sharing-is-caring',
+                badgeName: 'Sharing is Caring',
+                level: newBadgeLevel 
+              } 
+            })
+            document.dispatchEvent(event)
+          }
+          return newCount
+        })
+        
+        toast.success('Pack list shared successfully!')
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') {
+          console.error('Share failed:', error)
+          fallbackShare(shareText, list.name)
+        }
+      }
+    } else {
+      fallbackShare(shareText, list.name)
+    }
+  }
+
+  const fallbackShare = (text: string, listName: string) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => {
+          setShareCount((prev = 0) => {
+            const newCount = prev + 1
+            const newBadgeLevel = checkBadgeProgress('sharing-is-caring', newCount)
+            if (newBadgeLevel) {
+              setShowBadgeCelebration(true)
+              const event = new CustomEvent('badge-earned', { 
+                detail: { 
+                  badgeId: 'sharing-is-caring',
+                  badgeName: 'Sharing is Caring',
+                  level: newBadgeLevel 
+                } 
+              })
+              document.dispatchEvent(event)
+            }
+            return newCount
+          })
+          
+          toast.success('Pack list copied to clipboard!')
+        })
+        .catch(() => {
+          toast.error('Unable to copy pack list')
+        })
+    } else {
+      const textArea = document.createElement('textarea')
+      textArea.value = text
+      textArea.style.position = 'fixed'
+      textArea.style.left = '-999999px'
+      textArea.style.top = '-999999px'
+      document.body.appendChild(textArea)
+      textArea.focus()
+      textArea.select()
+      try {
+        document.execCommand('copy')
+        textArea.remove()
+        
+        setShareCount((prev = 0) => {
+          const newCount = prev + 1
+          const newBadgeLevel = checkBadgeProgress('sharing-is-caring', newCount)
+          if (newBadgeLevel) {
+            setShowBadgeCelebration(true)
+            const event = new CustomEvent('badge-earned', { 
+              detail: { 
+                badgeId: 'sharing-is-caring',
+                badgeName: 'Sharing is Caring',
+                level: newBadgeLevel 
+              } 
+            })
+            document.dispatchEvent(event)
+          }
+          return newCount
+        })
+        
+        toast.success('Pack list copied to clipboard!')
+      } catch {
+        textArea.remove()
+        toast.error('Unable to copy pack list')
+      }
+    }
+  }
+
   const confirmDeletePackList = (listId: string) => {
     deletePackList(listId)
   }
@@ -574,6 +711,15 @@ export default function GearScreen() {
             </p>
           </div>
           <div className="flex gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => sharePackList(selectedPackList)}
+              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              title="Share pack list"
+            >
+              <Share size={16} />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -946,6 +1092,20 @@ export default function GearScreen() {
                       <Progress value={percentage} className="h-1" />
                     </div>
                     <div className="flex gap-1">
+                      {!list.isTemplate && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            sharePackList(list)
+                          }}
+                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                          title="Share pack list"
+                        >
+                          <Share size={14} />
+                        </Button>
+                      )}
                       {!list.isTemplate && (
                         <Button
                           variant="ghost"
