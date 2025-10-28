@@ -45,6 +45,7 @@ export interface FilterOptions {
     freeEntry: boolean
     familyFriendly: boolean
     favorites: boolean
+    undiscovered: boolean
     discovered: boolean
     saved: boolean
     savedAndDiscovered: boolean
@@ -63,6 +64,7 @@ const defaultFilters: FilterOptions = {
     freeEntry: false,
     familyFriendly: false,
     favorites: false,
+    undiscovered: false,
     discovered: false,
     saved: false,
     savedAndDiscovered: false
@@ -520,6 +522,24 @@ export default function FiltersScreen({
                     id="favorites"
                     checked={filters.other.favorites}
                     onCheckedChange={() => handleOtherToggle('favorites')}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Flag 
+                      size={18} 
+                      weight={filters.other.undiscovered ? "fill" : "regular"}
+                      className={filters.other.undiscovered ? "text-gray-500" : "text-muted-foreground"} 
+                    />
+                    <Label htmlFor="undiscovered" className="text-sm font-normal">
+                      Undiscovered
+                    </Label>
+                  </div>
+                  <Switch
+                    id="undiscovered"
+                    checked={filters.other.undiscovered}
+                    onCheckedChange={() => handleOtherToggle('undiscovered')}
                   />
                 </div>
 

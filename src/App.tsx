@@ -114,6 +114,7 @@ export default function App() {
       freeEntry: false,
       familyFriendly: false,
       favorites: false,
+      undiscovered: false,
       discovered: false,
       saved: false,
       savedAndDiscovered: false
@@ -835,6 +836,7 @@ export default function App() {
               freeEntry: false,
               familyFriendly: false,
               favorites: false,
+              undiscovered: false,
               discovered: false,
               saved: false,
               savedAndDiscovered: false

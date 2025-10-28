@@ -848,6 +848,15 @@ export function applyFiltersToPlaces(places: Place[], filters: any, favoritePlac
       return false
     }
 
+    // Undiscovered filter - show places that are NOT discovered AND NOT (saved AND discovered)
+    if (filters.other?.undiscovered) {
+      const isDiscovered = discoveredPlaces.includes(place.id)
+      const isBothSavedAndDiscovered = savedPlaces.includes(place.id) && discoveredPlaces.includes(place.id)
+      if (isDiscovered || isBothSavedAndDiscovered) {
+        return false
+      }
+    }
+
     // Discovered filter - show places that are discovered (including saved + discovered)
     if (filters.other?.discovered && !discoveredPlaces.includes(place.id)) {
       return false
@@ -942,6 +951,15 @@ export function applyFiltersToPOIs(pois: POI[], filters: any, favoritePOIs: stri
       return false
     }
 
+    // Undiscovered filter - show POIs that are NOT discovered AND NOT (saved AND discovered)
+    if (filters.other?.undiscovered) {
+      const isDiscovered = discoveredPOIs.includes(poi.id)
+      const isBothSavedAndDiscovered = savedPOIs.includes(poi.id) && discoveredPOIs.includes(poi.id)
+      if (isDiscovered || isBothSavedAndDiscovered) {
+        return false
+      }
+    }
+
     // Discovered filter - show POIs that are discovered (including saved + discovered)
     if (filters.other?.discovered && !discoveredPOIs.includes(poi.id)) {
       return false
@@ -989,13 +1007,22 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
     const matchesTaxonomy = poi.taxonomies.some(taxonomy => taxonomyIds.includes(taxonomy))
     if (!matchesTaxonomy) return false
     
-    // Apply POI-specific filters (rating, favorites, discovered, saved)
+    // Apply POI-specific filters (rating, favorites, undiscovered, discovered, saved)
     if (filters.rating !== null && filters.rating !== undefined && poi.rating && poi.rating < filters.rating) {
       return false
     }
     
     if (filters.other?.favorites && !favoritePOIs.includes(poi.id)) {
       return false
+    }
+    
+    // Undiscovered filter - show POIs that are NOT discovered AND NOT (saved AND discovered)
+    if (filters.other?.undiscovered) {
+      const isDiscovered = discoveredPOIs.includes(poi.id)
+      const isBothSavedAndDiscovered = savedPOIs.includes(poi.id) && discoveredPOIs.includes(poi.id)
+      if (isDiscovered || isBothSavedAndDiscovered) {
+        return false
+      }
     }
     
     // Discovered filter - show POIs that are discovered (including saved + discovered)
@@ -1066,6 +1093,7 @@ export function applyFiltersToSearchResults(
       filters.other.petFriendly ||
       filters.other.freeEntry ||
       filters.other.familyFriendly ||
+      filters.other.undiscovered ||
       filters.other.discovered ||
       filters.other.saved
     ))
