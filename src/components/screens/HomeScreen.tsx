@@ -127,13 +127,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     return pois.length
   }
 
-  const countTaxonomiesInPlace = (place: Place): number => {
-    const pois = getPOIsForPlace(place.id)
-    const uniqueTaxonomies = new Set()
-    pois.forEach(poi => {
-      poi.taxonomies.forEach(taxonomy => uniqueTaxonomies.add(taxonomy))
-    })
-    return uniqueTaxonomies.size
+  const countDesignationsInPlace = (place: Place): number => {
+    return (place.designations || []).length
   }
 
   const getPlaceDesignations = (place: Place): string[] => {
@@ -143,7 +138,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   // Custom PlaceCard component for new design
   const PlaceCard = ({ place }: { place: Place }) => {
     const poiCount = countPOIsInPlace(place)
-    const taxonomyCount = countTaxonomiesInPlace(place)
+    const designationCount = countDesignationsInPlace(place)
     const activityCount = place.activities.length
     const placeDesignations = getPlaceDesignations(place)
 
@@ -231,7 +226,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
                        <TooltipTrigger asChild>
                          <div className="flex items-center gap-1 cursor-help">
                            <Park size={14} />
-                           <span>{taxonomyCount}</span>
+                           <span>{designationCount}</span>
                          </div>
                        </TooltipTrigger>
                        <TooltipContent>
