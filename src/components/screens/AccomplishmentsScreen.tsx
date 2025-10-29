@@ -265,6 +265,10 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
   const earnedBadgesCount = badges.filter(b => getBadgeCurrentLevel(b) !== null).length
   const totalPoints = accomplishments.length * 10 + earnedBadgesCount * 50
 
+  const favoritesCount = favoritePlacesObjects.length + favoritePOIsObjects.length
+  const savedCount = savedPlacesObjects.length + savedPOIsObjects.length
+  const discoveredCount = discoveredPlacesObjects.length + discoveredPOIsObjects.length
+
   return (
     <div className="p-2">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -285,24 +289,20 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
             <CardContent className="pt-0">
               <div className="flex justify-between text-center gap-2">
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-red-500">{(favoritePlaces || []).length + (favoritePOIs || []).length}</p>
+                  <p className="text-lg font-bold text-red-500">{favoritesCount}</p>
                   <p className="text-xs text-muted-foreground">Favorites</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-[#0D3F5F]">{(savedPlaces || []).length + (savedPOIs || []).length}</p>
+                  <p className="text-lg font-bold text-[#0D3F5F]">{savedCount}</p>
                   <p className="text-xs text-muted-foreground">Saved</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-[#036939]">{(discoveredPlaces || []).length + (discoveredPOIs || []).length}</p>
+                  <p className="text-lg font-bold text-[#036939]">{discoveredCount}</p>
                   <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
                 <div className="flex-1">
                   <p className="text-lg font-bold text-accent">{earnedBadgesCount}</p>
                   <p className="text-xs text-muted-foreground">Badges</p>
-                </div>
-                <div className="flex-1">
-                  <p className="text-lg font-bold text-secondary">{totalPoints}</p>
-                  <p className="text-xs text-muted-foreground">Points</p>
                 </div>
               </div>
             </CardContent>
@@ -366,24 +366,20 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
             <CardContent className="pt-0">
               <div className="flex justify-between text-center gap-2">
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-red-500">{(favoritePlaces || []).length + (favoritePOIs || []).length}</p>
+                  <p className="text-lg font-bold text-red-500">{favoritesCount}</p>
                   <p className="text-xs text-muted-foreground">Favorites</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-[#0D3F5F]">{(savedPlaces || []).length + (savedPOIs || []).length}</p>
+                  <p className="text-lg font-bold text-[#0D3F5F]">{savedCount}</p>
                   <p className="text-xs text-muted-foreground">Saved</p>
                 </div>
                 <div className="flex-1">
-                  <p className="text-lg font-bold text-[#036939]">{(discoveredPlaces || []).length + (discoveredPOIs || []).length}</p>
+                  <p className="text-lg font-bold text-[#036939]">{discoveredCount}</p>
                   <p className="text-xs text-muted-foreground">Discovered</p>
                 </div>
                 <div className="flex-1">
                   <p className="text-lg font-bold text-accent">{earnedBadgesCount}</p>
                   <p className="text-xs text-muted-foreground">Badges</p>
-                </div>
-                <div className="flex-1">
-                  <p className="text-lg font-bold text-secondary">{totalPoints}</p>
-                  <p className="text-xs text-muted-foreground">Points</p>
                 </div>
               </div>
             </CardContent>
