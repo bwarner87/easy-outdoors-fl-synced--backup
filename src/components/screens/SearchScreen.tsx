@@ -277,8 +277,10 @@ export default function SearchScreen({
         freeEntry: false,
         familyFriendly: false,
         favorites: false,
+        undiscovered: false,
         discovered: false,
-        saved: false
+        saved: false,
+        savedAndDiscovered: false
       }
     })
     
