@@ -22,9 +22,9 @@ export interface POI {
   lat: number
   lon: number
   image?: string
-  rating?: number // Made optional to allow no ratings
-  taxonomies: string[] // Taxonomy IDs
-  placeId?: string // Optional - POI can exist without being in a place
+  rating?: number
+  taxonomies: string[]
+  placeId: string
   isFavorite?: boolean
   calculatedDistance?: number
 }
@@ -589,16 +589,15 @@ export const samplePOIs: POI[] = [
     placeId: '9'
   },
   
-  // Standalone POIs (not in any place)
   {
     id: 'poi-13',
     name: 'Abandoned Quarry Overlook',
     description: 'Former limestone quarry now filled with water, offering unique photography opportunities.',
     lat: 29.6000,
     lon: -82.4000,
-    rating: 1.8, // Lower rating - somewhat controversial location
+    rating: 1.8,
     taxonomies: ['overlook'],
-    // No placeId - standalone POI
+    placeId: '9'
   },
   {
     id: 'poi-14',
@@ -606,9 +605,8 @@ export const samplePOIs: POI[] = [
     description: 'Recently discovered cave entrance with limited access, not yet fully explored.',
     lat: 29.4500,
     lon: -82.6000,
-    // rating: undefined, // No rating yet - too new/undeveloped
     taxonomies: ['cave'],
-    // No placeId - standalone POI
+    placeId: '3'
   },
   {
     id: 'poi-15',
@@ -646,9 +644,8 @@ export const samplePOIs: POI[] = [
     description: 'Small intermittent waterfall, rarely visible except during heavy rains.',
     lat: 29.3500,
     lon: -82.2500,
-    // rating: undefined, // No rating yet - too seasonal to evaluate
     taxonomies: ['waterfall'],
-    // No placeId - standalone POI
+    placeId: '8'
   }
 ]
 
@@ -766,9 +763,8 @@ export function getAllPOIs(): POI[] {
 }
 
 export function getNearbyPOIs(): POI[] {
-  // For demo purposes, return POIs that aren't in places or are in nearby places
   return samplePOIs.filter(poi => 
-    !poi.placeId || samplePlaces.some(place => 
+    samplePlaces.some(place => 
       place.id === poi.placeId && place.distance && place.distance <= 30
     )
   )
@@ -1047,7 +1043,7 @@ export function getPlacesWithMatchingPOIs(taxonomyIds: string[], filters: any, f
   })
   
   // Get unique place IDs from matching POIs
-  const placeIds = [...new Set(matchingPOIs.map(poi => poi.placeId).filter(Boolean))]
+  const placeIds = [...new Set(matchingPOIs.map(poi => poi.placeId))]
   
   // If no matching POIs have place IDs, return empty array
   if (placeIds.length === 0) return []
@@ -1102,10 +1098,7 @@ export function applyFiltersToSearchResults(
   // If place-specific filters are applied, only include POIs from places that meet those criteria
   if (hasPlaceSpecificFilters) {
     filteredPOIs = filteredPOIs.filter(poi => {
-      // If POI has no placeId, keep it (standalone POIs)
-      if (!poi.placeId) return true
-      
-      // Otherwise, only keep POIs from places that passed the place filters
+      // All POIs must have a placeId - only keep POIs from places that passed the place filters
       return validPlaceIds.includes(poi.placeId)
     })
   }
