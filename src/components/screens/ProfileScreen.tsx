@@ -18,9 +18,11 @@ import {
   PencilSimple,
   Eye,
   EyeSlash,
-  SignOut
+  SignOut,
+  Article
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
+import LeaveNoTraceModal from '@/components/LeaveNoTraceModal'
 
 interface ProfileScreenProps {
   onPlaceSelect?: (place: Place) => void
@@ -41,6 +43,8 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
 
   const [userPassword, setUserPassword] = useKV('userPassword', '')
   const [showPassword, setShowPassword] = useState(false)
+  const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
+  const [showLeaveNoTraceModal, setShowLeaveNoTraceModal] = useState(false)
 
   const [safetyContact, setSafetyContact] = useKV('safetyContact', {
     name: '',
@@ -116,7 +120,27 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
 
         <TabsContent value="profile" className="space-y-2">
           {/* Profile Header */}
-          <Card>
+          <Card className="relative">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute top-2 right-2 h-8 w-8 p-0"
+              onClick={() => setShowLeaveNoTraceModal(true)}
+            >
+              <div 
+                className="w-full h-full rounded-full flex items-center justify-center border-2"
+                style={{ 
+                  borderColor: hasReadLeaveNoTrace ? '#F4B860' : '#E7E5E4',
+                  backgroundColor: hasReadLeaveNoTrace ? '#F4B86015' : '#F3F4F6'
+                }}
+              >
+                <Article 
+                  size={16} 
+                  weight="duotone" 
+                  className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
+                />
+              </div>
+            </Button>
             <CardContent className="p-4 text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <User size={28} className="text-primary" />
@@ -619,6 +643,12 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
           </Card>
         </TabsContent>
       </Tabs>
+      
+      {/* Leave No Trace Modal */}
+      <LeaveNoTraceModal 
+        isOpen={showLeaveNoTraceModal}
+        onClose={() => setShowLeaveNoTraceModal(false)}
+      />
     </div>
   )
 }
