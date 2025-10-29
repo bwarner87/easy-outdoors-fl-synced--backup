@@ -1080,6 +1080,8 @@ export function applyFiltersToSearchResults(
   let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs, discoveredPOIs, savedPOIs)
   
   // Check if any place-specific filters are applied
+  // Note: favorites, saved, discovered, undiscovered, and savedAndDiscovered are NOT place-specific
+  // They should be applied independently to places and POIs
   const hasPlaceSpecificFilters = (
     (filters.activities && filters.activities.length > 0) ||
     (filters.amenities && filters.amenities.length > 0) ||
@@ -1088,10 +1090,7 @@ export function applyFiltersToSearchResults(
     (filters.other && (
       filters.other.petFriendly ||
       filters.other.freeEntry ||
-      filters.other.familyFriendly ||
-      filters.other.undiscovered ||
-      filters.other.discovered ||
-      filters.other.saved
+      filters.other.familyFriendly
     ))
   )
   
