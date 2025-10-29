@@ -30,13 +30,13 @@ export default function LeaveNoTraceModal({ isOpen, onClose }: LeaveNoTraceModal
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md max-h-[85vh] flex flex-col">
-        <DialogHeader>
+      <DialogContent className="max-w-md h-[85vh] flex flex-col gap-0">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle>Leave No Trace</DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="flex-1 pr-4">
-          <div className="space-y-4 text-sm">
+        <ScrollArea className="flex-1 -mx-6 px-6 my-4">
+          <div className="space-y-4 text-sm pr-4">
             <p className="text-muted-foreground">
               The Leave No Trace Seven Principles are a framework for outdoor ethics promoted by the Leave No Trace Center for Outdoor Ethics to help visitors enjoy outdoor spaces responsibly and minimize their impact on the environment.
             </p>
@@ -98,7 +98,7 @@ export default function LeaveNoTraceModal({ isOpen, onClose }: LeaveNoTraceModal
           </div>
         </ScrollArea>
 
-        <DialogFooter className="flex-col gap-3 sm:flex-col">
+        <DialogFooter className="flex-shrink-0 flex-col gap-3 sm:flex-col pt-4">
           <div className="flex items-center space-x-2">
             <Checkbox 
               id="attest" 
