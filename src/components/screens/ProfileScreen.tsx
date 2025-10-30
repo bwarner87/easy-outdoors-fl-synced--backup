@@ -134,7 +134,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
                 }}
               >
                 <Article 
-                  size={24} 
+                  size={24}
                   weight="duotone" 
                   className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
                 />
