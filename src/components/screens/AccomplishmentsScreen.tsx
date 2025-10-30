@@ -156,7 +156,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
       iconName: 'Article',
       category: 'Application Mastery',
       progress: hasReadLeaveNoTrace ? 1 : 0,
-      levels: [{ level: 1, name: 'Topaz', color: '#F4B860', requirement: 1 }]
+      levels: [{ level: 4, name: 'Emerald', color: '#007A3D', requirement: 1 }]
     })
 
     allBadges.push({
