@@ -125,29 +125,29 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
         <TabsContent value="profile" className="space-y-2">
           {/* Profile Header */}
           <Card className="relative">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  onClick={() => onNavigateToLeaveNoTrace?.()}
-                  className="absolute top-2 right-2 relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
-                  style={{
-                    borderColor: hasReadLeaveNoTrace ? '#007A3D' : '#E7E5E4',
-                    backgroundColor: hasReadLeaveNoTrace ? '#007A3D15' : '#F9FAFB',
-                    opacity: hasReadLeaveNoTrace ? 1 : 0.5
-                  }}
-                >
-                  <Article 
-                    size={24}
-                    weight="duotone" 
-                    className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
-                  />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Steward</p>
-              </TooltipContent>
-            </Tooltip>
             <CardContent className="p-4 text-center">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => onNavigateToLeaveNoTrace?.()}
+                    className="absolute top-4 right-4 flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
+                    style={{
+                      borderColor: hasReadLeaveNoTrace ? '#007A3D' : '#E7E5E4',
+                      backgroundColor: hasReadLeaveNoTrace ? '#007A3D15' : '#F9FAFB',
+                      opacity: hasReadLeaveNoTrace ? 1 : 0.5
+                    }}
+                  >
+                    <Article 
+                      size={24}
+                      weight="duotone" 
+                      className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
+                    />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Steward</p>
+                </TooltipContent>
+              </Tooltip>
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <User size={28} className="text-primary" />
               </div>
