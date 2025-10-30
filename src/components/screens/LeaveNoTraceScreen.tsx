@@ -16,6 +16,12 @@ export default function LeaveNoTraceScreen({ onBack }: LeaveNoTraceScreenProps) 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (hasReadLeaveNoTrace) {
+      setAttestChecked(true)
+    }
+  }, [hasReadLeaveNoTrace])
+
+  useEffect(() => {
     const scrollElement = scrollContainerRef.current
     
     if (!scrollElement) return
@@ -140,36 +146,58 @@ export default function LeaveNoTraceScreen({ onBack }: LeaveNoTraceScreenProps) 
         </div>
       </div>
 
-      <div className="flex-shrink-0 bg-background border-t border-border p-4 shadow-lg">
-        <div className="max-w-2xl mx-auto space-y-3">
-          <div className="flex items-start space-x-2">
-            <Checkbox 
-              id="attest" 
-              checked={attestChecked}
-              onCheckedChange={(checked) => setAttestChecked(checked === true)}
-              className="mt-0.5"
-            />
-            <Label 
-              htmlFor="attest" 
-              className="text-sm font-normal cursor-pointer leading-tight"
-            >
-              Attest to the Leave No Trace principles
-            </Label>
-          </div>
-          <div className="flex gap-2 w-full">
-            <Button variant="outline" onClick={handleClose} className="flex-1">
-              Close
-            </Button>
-            <Button 
-              onClick={handleAttest} 
-              disabled={!attestChecked}
-              className="flex-1"
-            >
-              Attest
-            </Button>
+      {!hasReadLeaveNoTrace && (
+        <div className="flex-shrink-0 bg-background border-t border-border p-4 shadow-lg">
+          <div className="max-w-2xl mx-auto space-y-3">
+            <div className="flex items-start space-x-2">
+              <Checkbox 
+                id="attest" 
+                checked={attestChecked}
+                onCheckedChange={(checked) => setAttestChecked(checked === true)}
+                className="mt-0.5"
+              />
+              <Label 
+                htmlFor="attest" 
+                className="text-sm font-normal cursor-pointer leading-tight"
+              >
+                Attest to the Leave No Trace principles
+              </Label>
+            </div>
+            <div className="flex gap-2 w-full">
+              <Button variant="outline" onClick={handleClose} className="flex-1">
+                Close
+              </Button>
+              <Button 
+                onClick={handleAttest} 
+                disabled={!attestChecked}
+                className="flex-1"
+              >
+                Attest
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
+      {hasReadLeaveNoTrace && (
+        <div className="flex-shrink-0 bg-background border-t border-border p-4 shadow-lg">
+          <div className="max-w-2xl mx-auto">
+            <div className="flex items-start space-x-2">
+              <Checkbox 
+                id="attest-readonly" 
+                checked={true}
+                disabled
+                className="mt-0.5"
+              />
+              <Label 
+                htmlFor="attest-readonly" 
+                className="text-sm font-normal leading-tight"
+              >
+                Attest to the Leave No Trace principles
+              </Label>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
