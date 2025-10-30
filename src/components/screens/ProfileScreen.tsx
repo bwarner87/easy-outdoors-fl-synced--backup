@@ -123,18 +123,18 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
             <Button
               variant="ghost"
               size="sm"
-              className="absolute top-2 right-2 h-8 w-8 p-0"
+              className="absolute top-2 right-2 h-14 w-14 p-0"
               onClick={() => onNavigateToLeaveNoTrace?.()}
             >
               <div 
-                className="w-full h-full rounded-full flex items-center justify-center border-2"
+                className="w-full h-full rounded-full flex items-center justify-center border-4"
                 style={{ 
                   borderColor: hasReadLeaveNoTrace ? '#F4B860' : '#E7E5E4',
                   backgroundColor: hasReadLeaveNoTrace ? '#F4B86015' : '#F3F4F6'
                 }}
               >
                 <Article 
-                  size={16} 
+                  size={24} 
                   weight="duotone" 
                   className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
                 />
