@@ -9,6 +9,11 @@ import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { 
   User, 
   Settings, 
@@ -120,26 +125,28 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
         <TabsContent value="profile" className="space-y-2">
           {/* Profile Header */}
           <Card className="relative">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute top-2 right-2 h-14 w-14 p-0"
-              onClick={() => onNavigateToLeaveNoTrace?.()}
-            >
-              <div 
-                className="w-full h-full rounded-full flex items-center justify-center border-4"
-                style={{ 
-                  borderColor: hasReadLeaveNoTrace ? '#F4B860' : '#E7E5E4',
-                  backgroundColor: hasReadLeaveNoTrace ? '#F4B86015' : '#F3F4F6'
-                }}
-              >
-                <Article 
-                  size={24}
-                  weight="duotone" 
-                  className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
-                />
-              </div>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => onNavigateToLeaveNoTrace?.()}
+                  className="absolute top-2 right-2 relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
+                  style={{
+                    borderColor: hasReadLeaveNoTrace ? '#007A3D' : '#E7E5E4',
+                    backgroundColor: hasReadLeaveNoTrace ? '#007A3D15' : '#F9FAFB',
+                    opacity: hasReadLeaveNoTrace ? 1 : 0.5
+                  }}
+                >
+                  <Article 
+                    size={24}
+                    weight="duotone" 
+                    className={hasReadLeaveNoTrace ? 'text-foreground' : 'text-muted-foreground'}
+                  />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Steward</p>
+              </TooltipContent>
+            </Tooltip>
             <CardContent className="p-4 text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <User size={28} className="text-primary" />
