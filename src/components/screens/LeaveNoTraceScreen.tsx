@@ -49,21 +49,25 @@ export default function LeaveNoTraceScreen({ onBack }: LeaveNoTraceScreenProps) 
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <div className="flex-shrink-0 bg-primary text-primary-foreground p-3 shadow-md">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleClose}
-            className="text-primary-foreground hover:bg-primary/80 h-8 w-8 p-0"
-          >
-            <ArrowLeft size={18} weight="bold" />
-          </Button>
-          <h2 className="text-lg font-bold">Leave No Trace</h2>
+      <div className="flex-shrink-0 p-2">
+        <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-3">
+          <div className="flex items-start gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleClose}
+              className="h-8 w-8 mt-1"
+            >
+              <ArrowLeft size={18} />
+            </Button>
+            <div className="flex-1 min-w-0">
+              <h1 className="font-bold text-base line-clamp-2 leading-tight">Leave No Trace</h1>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="h-1.5 bg-muted flex-shrink-0">
+      <div className="h-1.5 bg-muted flex-shrink-0 mx-2">
         <div 
           className="h-full bg-primary transition-all duration-300 ease-out"
           style={{ width: `${scrollProgress}%` }}
@@ -72,7 +76,7 @@ export default function LeaveNoTraceScreen({ onBack }: LeaveNoTraceScreenProps) 
 
       <div 
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto px-4 py-4"
+        className="flex-1 overflow-y-auto px-2 py-3"
       >
         <div className="space-y-4 text-sm max-w-2xl mx-auto pb-32">
           <p className="text-muted-foreground">
