@@ -152,7 +152,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
     allBadges.push({
       id: 'steward',
       name: 'Steward',
-      description: 'Read the Leave No Trace statement',
+      description: 'Attest to the Leave No Trace Statement',
       iconName: 'Article',
       category: 'Application Mastery',
       progress: hasReadLeaveNoTrace ? 1 : 0,
