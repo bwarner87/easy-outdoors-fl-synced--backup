@@ -22,15 +22,15 @@ import {
   Article
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, type Place, type POI } from '@/lib/data'
-import LeaveNoTraceModal from '@/components/LeaveNoTraceModal'
 
 interface ProfileScreenProps {
   onPlaceSelect?: (place: Place) => void
   onPOISelect?: (poi: POI) => void
   onSignOut?: () => void
+  onNavigateToLeaveNoTrace?: () => void
 }
 
-export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }: ProfileScreenProps) {
+export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, onNavigateToLeaveNoTrace }: ProfileScreenProps) {
   const [user, setUser] = useKV('currentUser', {
     name: 'Nature Explorer',
     firstName: '',
@@ -44,7 +44,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
   const [userPassword, setUserPassword] = useKV('userPassword', '')
   const [showPassword, setShowPassword] = useState(false)
   const [hasReadLeaveNoTrace] = useKV<boolean>('hasReadLeaveNoTrace', false)
-  const [showLeaveNoTraceModal, setShowLeaveNoTraceModal] = useState(false)
 
   const [safetyContact, setSafetyContact] = useKV('safetyContact', {
     name: '',
@@ -125,7 +124,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
               variant="ghost"
               size="sm"
               className="absolute top-2 right-2 h-8 w-8 p-0"
-              onClick={() => setShowLeaveNoTraceModal(true)}
+              onClick={() => onNavigateToLeaveNoTrace?.()}
             >
               <div 
                 className="w-full h-full rounded-full flex items-center justify-center border-2"
@@ -643,12 +642,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut }:
           </Card>
         </TabsContent>
       </Tabs>
-      
-      {/* Leave No Trace Modal */}
-      <LeaveNoTraceModal 
-        isOpen={showLeaveNoTraceModal}
-        onClose={() => setShowLeaveNoTraceModal(false)}
-      />
     </div>
   )
 }

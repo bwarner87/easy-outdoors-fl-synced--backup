@@ -28,6 +28,7 @@ import LandingScreen from '@/components/screens/LandingScreen'
 import LoginScreen from '@/components/screens/LoginScreen'
 import SignupScreen from '@/components/screens/SignupScreen'
 import ForgotPasswordScreen from '@/components/screens/ForgotPasswordScreen'
+import LeaveNoTraceScreen from '@/components/screens/LeaveNoTraceScreen'
 
 import PlaceDetailScreen from '@/components/screens/PlaceDetailScreen'
 import POIDetailScreen from '@/components/screens/POIDetailScreen'
@@ -866,6 +867,18 @@ export default function App() {
           onPlaceSelect={handlePlaceSelect}
           onPOISelect={handlePOISelect}
           onSignOut={handleSignOut}
+          onNavigateToLeaveNoTrace={() => {
+            setPreviousScreen('profile')
+            setCurrentScreen('leave-no-trace')
+          }}
+        />
+      case 'leave-no-trace':
+        return <LeaveNoTraceScreen 
+          onBack={() => {
+            const targetScreen = previousScreen || 'profile'
+            setCurrentScreen(targetScreen)
+            setPreviousScreen(null)
+          }}
         />
       case 'kv-analytics':
         return <KVAnalyticsScreen onBack={() => setCurrentScreen('profile')} />
@@ -983,23 +996,25 @@ export default function App() {
   return (
     <TooltipProvider>
       <div className="h-screen bg-background flex flex-col overflow-hidden" data-app-navigation>
-      {/* Header */}
-      <header className="bg-primary text-primary-foreground p-1.5 shadow-lg flex-shrink-0 z-40">
-        <div className="flex items-center justify-between max-w-md mx-auto">
-          <div className="flex items-center gap-2">
-            <Compass size={18} weight="bold" />
-            <h1 className="text-base font-bold">Easy Outdoors FL</h1>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentScreen('profile')}
-            className="text-primary-foreground hover:bg-primary/80 h-7 w-7 p-0"
+      {/* Header - Hide on leave-no-trace screen */}
+      {currentScreen !== 'leave-no-trace' && (
+        <header className="bg-primary text-primary-foreground p-1.5 shadow-lg flex-shrink-0 z-40">
+          <div className="flex items-center justify-between max-w-md mx-auto">
+            <div className="flex items-center gap-2">
+              <Compass size={18} weight="bold" />
+              <h1 className="text-base font-bold">Easy Outdoors FL</h1>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCurrentScreen('profile')}
+              className="text-primary-foreground hover:bg-primary/80 h-7 w-7 p-0"
           >
             <User size={14} />
           </Button>
         </div>
       </header>
+      )}
 
       {/* Main Content */}
       <main className={`flex-1 w-full max-w-md mx-auto ${currentScreen === 'search' ? 'overflow-hidden' : 'overflow-y-auto'} relative`}>
@@ -1036,8 +1051,8 @@ export default function App() {
         </div>
       </main>
 
-      {/* Bottom Navigation - Hide on filters screen, KV analytics, and ratings */}
-      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && currentScreen !== 'ratings' && (
+      {/* Bottom Navigation - Hide on filters screen, KV analytics, ratings, and leave-no-trace */}
+      {currentScreen !== 'filters' && currentScreen !== 'kv-analytics' && currentScreen !== 'ratings' && currentScreen !== 'leave-no-trace' && (
         <div className="flex-shrink-0">
           <Navigation currentScreen={currentScreen ?? 'home'} setCurrentScreen={handleNavigation} onNavigate={() => {}} />
         </div>
