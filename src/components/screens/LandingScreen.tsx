@@ -43,6 +43,27 @@ export default function LandingScreen({ onLogin, onSignup }: LandingScreenProps)
             >
               Sign Up
             </Button>
+            <p className="text-white/80 text-xs text-center pt-2 drop-shadow">
+              By creating an account or continuing to use Easy Outdoors FL, you agree to our{' '}
+              <a 
+                href="https://easyoutdoorsfl.com/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="underline hover:text-white transition-colors"
+              >
+                Terms of Service
+              </a>
+              {' '}and{' '}
+              <a 
+                href="https://easyoutdoorsfl.com/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="underline hover:text-white transition-colors"
+              >
+                Privacy Policy
+              </a>
+              .
+            </p>
           </div>
         </div>
       </div>
