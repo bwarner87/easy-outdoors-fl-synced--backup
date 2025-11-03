@@ -110,6 +110,13 @@ export default function App() {
     poiTypes: [],
     rating: null,
     accessibility: [],
+    travel: {
+      enabled: false,
+      distanceMode: 'distance',
+      distance: 25,
+      driveTimeHours: 0,
+      driveTimeMinutes: 30
+    },
     other: {
       petFriendly: false,
       freeEntry: false,

@@ -268,11 +268,22 @@ export default function SearchMapView({
     poiTypes: [],
     rating: null,
     accessibility: [],
+    travel: {
+      enabled: false,
+      distanceMode: 'distance',
+      distance: 25,
+      driveTimeHours: 0,
+      driveTimeMinutes: 30
+    },
     other: {
       petFriendly: false,
       freeEntry: false,
       familyFriendly: false,
-      favorites: false
+      favorites: false,
+      undiscovered: false,
+      discovered: false,
+      saved: false,
+      savedAndDiscovered: false
     }
   })
   
@@ -295,7 +306,8 @@ export default function SearchMapView({
     favoritesState.discoveredPlaces,
     favoritesState.discoveredPOIs,
     favoritesState.savedPlaces,
-    favoritesState.savedPOIs
+    favoritesState.savedPOIs,
+    userLocation
   )
   
   // Get filtered results for display
@@ -450,11 +462,22 @@ export default function SearchMapView({
         poiTypes: [],
         rating: null,
         accessibility: [],
+        travel: {
+          enabled: false,
+          distanceMode: 'distance',
+          distance: 25,
+          driveTimeHours: 0,
+          driveTimeMinutes: 30
+        },
         other: {
           petFriendly: false,
           freeEntry: false,
           familyFriendly: false,
-          favorites: false
+          favorites: false,
+          undiscovered: false,
+          discovered: false,
+          saved: false,
+          savedAndDiscovered: false
         }
       })
     }

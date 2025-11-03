@@ -1068,16 +1068,56 @@ export function applyFiltersToSearchResults(
   discoveredPlaces: string[] = [],
   discoveredPOIs: string[] = [],
   savedPlaces: string[] = [],
-  savedPOIs: string[] = []
+  savedPOIs: string[] = [],
+  userLocation?: { latitude: number, longitude: number } | null
 ): { places: Place[], pois: POI[] } {
   // Apply basic filters to places first
   let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces, discoveredPlaces, savedPlaces)
+  
+  // Apply travel distance filter if enabled and location is available
+  if (filters.travel?.enabled && userLocation) {
+    if (filters.travel.distanceMode === 'distance') {
+      // Filter by max distance in miles
+      const maxDistance = filters.travel.distance || 25
+      filteredPlaces = filteredPlaces.filter(place => {
+        if (!place.calculatedDistance) return false
+        return place.calculatedDistance <= maxDistance
+      })
+    } else if (filters.travel.distanceMode === 'time') {
+      // Convert drive time to approximate distance
+      // Rough estimate: average driving speed in Florida ~50 mph
+      const totalMinutes = (filters.travel.driveTimeHours || 0) * 60 + (filters.travel.driveTimeMinutes || 0)
+      const maxDistance = (totalMinutes / 60) * 50 // Convert to miles
+      filteredPlaces = filteredPlaces.filter(place => {
+        if (!place.calculatedDistance) return false
+        return place.calculatedDistance <= maxDistance
+      })
+    }
+  }
   
   // Get the IDs of places that passed the place-specific filters
   const validPlaceIds = filteredPlaces.map(place => place.id)
   
   // Apply basic filters to POIs
   let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs, discoveredPOIs, savedPOIs)
+  
+  // Apply travel distance filter to POIs if enabled and location is available
+  if (filters.travel?.enabled && userLocation) {
+    if (filters.travel.distanceMode === 'distance') {
+      const maxDistance = filters.travel.distance || 25
+      filteredPOIs = filteredPOIs.filter(poi => {
+        if (!poi.calculatedDistance) return false
+        return poi.calculatedDistance <= maxDistance
+      })
+    } else if (filters.travel.distanceMode === 'time') {
+      const totalMinutes = (filters.travel.driveTimeHours || 0) * 60 + (filters.travel.driveTimeMinutes || 0)
+      const maxDistance = (totalMinutes / 60) * 50
+      filteredPOIs = filteredPOIs.filter(poi => {
+        if (!poi.calculatedDistance) return false
+        return poi.calculatedDistance <= maxDistance
+      })
+    }
+  }
   
   // Check if any place-specific filters are applied
   // Note: favorites, saved, discovered, undiscovered, and savedAndDiscovered are NOT place-specific

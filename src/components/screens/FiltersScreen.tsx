@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
+import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 import { 
   ArrowLeft,
   MapPin,
@@ -40,6 +42,13 @@ export interface FilterOptions {
   poiTypes: string[]
   rating: number | null // Minimum rating filter (0-5 stars, supports decimals like 4.8)
   accessibility: string[]
+  travel: {
+    enabled: boolean
+    distanceMode: 'distance' | 'time'
+    distance: number
+    driveTimeHours: number
+    driveTimeMinutes: number
+  }
   other: {
     petFriendly: boolean
     freeEntry: boolean
@@ -59,6 +68,13 @@ const defaultFilters: FilterOptions = {
   poiTypes: [],
   rating: null,
   accessibility: [],
+  travel: {
+    enabled: false,
+    distanceMode: 'distance',
+    distance: 25,
+    driveTimeHours: 0,
+    driveTimeMinutes: 30
+  },
   other: {
     petFriendly: false,
     freeEntry: false,
@@ -78,9 +94,29 @@ export default function FiltersScreen({
   targetSection 
 }: FiltersScreenProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters)
+  const [preferences] = useKV('userPreferences', {
+    travelEnabled: false,
+    distanceMode: 'distance' as 'distance' | 'time',
+    distance: 25,
+    driveTimeHours: 0,
+    driveTimeMinutes: 30
+  })
   
   const poiTypesRef = useRef<HTMLDivElement>(null)
   const designationsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setFilters(prev => ({
+      ...prev,
+      travel: {
+        enabled: preferences.travelEnabled,
+        distanceMode: preferences.distanceMode,
+        distance: preferences.distance,
+        driveTimeHours: preferences.driveTimeHours,
+        driveTimeMinutes: preferences.driveTimeMinutes
+      }
+    }))
+  }, [preferences])
 
   useEffect(() => {
     if (targetSection) {
@@ -209,6 +245,16 @@ export default function FiltersScreen({
     }))
   }
 
+  const handleTravelToggle = (key: keyof FilterOptions['travel'], value: any) => {
+    setFilters(prev => ({
+      ...prev,
+      travel: {
+        ...prev.travel,
+        [key]: value
+      }
+    }))
+  }
+
   const handleClearAll = () => {
     setFilters(defaultFilters)
   }
@@ -225,6 +271,7 @@ export default function FiltersScreen({
            filters.poiTypes.length > 0 ||
            filters.rating !== null ||
            filters.accessibility.length > 0 ||
+           filters.travel.enabled ||
            Object.values(filters.other).some(value => value)
   }
 
@@ -246,6 +293,93 @@ export default function FiltersScreen({
       {/* Content */}
       <div className="flex-1 overflow-auto">
         <div className="p-4 space-y-6">
+          {/* Travel Distance/Time Filter */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Car size={18} />
+                Travel
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex items-center justify-between mb-3">
+                <Label htmlFor="travelEnabled" className="text-sm">Enable Travel Filter</Label>
+                <Switch
+                  id="travelEnabled"
+                  checked={filters.travel.enabled}
+                  onCheckedChange={(checked) => handleTravelToggle('enabled', checked)}
+                />
+              </div>
+
+              <div className={`space-y-3 ${!filters.travel.enabled ? 'opacity-40 pointer-events-none' : ''}`}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Label 
+                      className={filters.travel.distanceMode === 'distance' ? 'font-semibold text-sm' : 'text-muted-foreground text-sm'}
+                    >
+                      Max Distance
+                    </Label>
+                    <Switch
+                      checked={filters.travel.distanceMode === 'time'}
+                      onCheckedChange={(checked) => handleTravelToggle('distanceMode', checked ? 'time' : 'distance')}
+                      disabled={!filters.travel.enabled}
+                    />
+                    <Label 
+                      className={filters.travel.distanceMode === 'time' ? 'font-semibold text-sm' : 'text-muted-foreground text-sm'}
+                    >
+                      Max Drive Time
+                    </Label>
+                  </div>
+                </div>
+
+                {filters.travel.distanceMode === 'distance' ? (
+                  <div>
+                    <Label htmlFor="distance" className="text-xs text-muted-foreground">Distance in miles</Label>
+                    <Input
+                      id="distance"
+                      type="number"
+                      min="1"
+                      max="500"
+                      value={filters.travel.distance}
+                      onChange={(e) => handleTravelToggle('distance', parseInt(e.target.value) || 1)}
+                      className="mt-1"
+                      disabled={!filters.travel.enabled}
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
+                      <Input
+                        id="driveTimeHours"
+                        type="number"
+                        min="0"
+                        max="12"
+                        value={filters.travel.driveTimeHours}
+                        onChange={(e) => handleTravelToggle('driveTimeHours', parseInt(e.target.value) || 0)}
+                        className="mt-1"
+                        disabled={!filters.travel.enabled}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="driveTimeMinutes" className="text-xs text-muted-foreground">Minutes</Label>
+                      <Input
+                        id="driveTimeMinutes"
+                        type="number"
+                        min="0"
+                        max="59"
+                        value={filters.travel.driveTimeMinutes}
+                        onChange={(e) => handleTravelToggle('driveTimeMinutes', parseInt(e.target.value) || 0)}
+                        className="mt-1"
+                        disabled={!filters.travel.enabled}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Activities */}
           <Card>
             <CardHeader className="pb-3">
@@ -622,6 +756,7 @@ export default function FiltersScreen({
               <Badge variant="secondary" className="ml-2 bg-primary-foreground text-primary">
                 {filters.activities.length + filters.amenities.length + filters.designations.length + 
                  filters.poiTypes.length + (filters.rating ? 1 : 0) + filters.accessibility.length + 
+                 (filters.travel.enabled ? 1 : 0) +
                  Object.values(filters.other).filter(value => value).length}
               </Badge>
             )}

@@ -253,7 +253,8 @@ export default function SearchScreen({
     favoritesState.discoveredPlaces,
     favoritesState.discoveredPOIs,
     favoritesState.savedPlaces,
-    favoritesState.savedPOIs
+    favoritesState.savedPOIs,
+    userLocation
   )
   
   const filteredTotalResults = filteredResults.places.length + filteredResults.pois.length
@@ -272,6 +273,13 @@ export default function SearchScreen({
       poiTypes: [],
       rating: null,
       accessibility: [],
+      travel: {
+        enabled: false,
+        distanceMode: 'distance',
+        distance: 25,
+        driveTimeHours: 0,
+        driveTimeMinutes: 30
+      },
       other: {
         petFriendly: false,
         freeEntry: false,
@@ -398,6 +406,14 @@ export default function SearchScreen({
                 {access.replace('-', ' ')}
               </Badge>
             ))}
+            {searchFilters.travel?.enabled && (
+              <Badge variant="secondary" className="text-xs">
+                {searchFilters.travel.distanceMode === 'distance' 
+                  ? `Within ${searchFilters.travel.distance}mi`
+                  : `Within ${searchFilters.travel.driveTimeHours}h ${searchFilters.travel.driveTimeMinutes}m`
+                }
+              </Badge>
+            )}
             {searchFilters.other.petFriendly && (
               <Badge variant="secondary" className="text-xs">Pet Friendly</Badge>
             )}
@@ -409,6 +425,18 @@ export default function SearchScreen({
             )}
             {searchFilters.other.favorites && (
               <Badge variant="secondary" className="text-xs">Favorites</Badge>
+            )}
+            {searchFilters.other.undiscovered && (
+              <Badge variant="secondary" className="text-xs">Undiscovered</Badge>
+            )}
+            {searchFilters.other.discovered && (
+              <Badge variant="secondary" className="text-xs">Discovered</Badge>
+            )}
+            {searchFilters.other.saved && (
+              <Badge variant="secondary" className="text-xs">Saved</Badge>
+            )}
+            {searchFilters.other.savedAndDiscovered && (
+              <Badge variant="secondary" className="text-xs">Saved & Discovered</Badge>
             )}
           </div>
         )}

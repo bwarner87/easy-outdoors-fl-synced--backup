@@ -63,6 +63,9 @@ export function countActiveFilters(filters: FilterOptions): number {
   // Count rating filter
   if (filters.rating !== null) count++
   
+  // Count travel filter
+  if (filters.travel?.enabled) count++
+  
   // Count boolean filters
   if (filters.other.petFriendly) count++
   if (filters.other.freeEntry) count++
