@@ -58,6 +58,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
 
   const [preferences, setPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography', 'birding'],
+    travelEnabled: false,
     distanceMode: 'distance' as 'distance' | 'time',
     distance: 25,
     driveTimeHours: 0,
@@ -405,69 +406,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Label 
-                      className={preferences.distanceMode === 'distance' ? 'font-semibold' : 'text-muted-foreground'}
-                    >
-                      Max Distance
-                    </Label>
-                    <Switch
-                      checked={preferences.distanceMode === 'time'}
-                      onCheckedChange={(checked) => updatePreference('distanceMode', checked ? 'time' : 'distance')}
-                    />
-                    <Label 
-                      className={preferences.distanceMode === 'time' ? 'font-semibold' : 'text-muted-foreground'}
-                    >
-                      Max Drive Time
-                    </Label>
-                  </div>
-                </div>
-
-                {preferences.distanceMode === 'distance' ? (
-                  <div>
-                    <Label htmlFor="distance" className="text-xs text-muted-foreground">Distance in miles</Label>
-                    <Input
-                      id="distance"
-                      type="number"
-                      min="1"
-                      max="500"
-                      value={preferences.distance}
-                      onChange={(e) => updatePreference('distance', parseInt(e.target.value) || 1)}
-                      className="mt-1"
-                    />
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
-                      <Input
-                        id="driveTimeHours"
-                        type="number"
-                        min="0"
-                        max="12"
-                        value={preferences.driveTimeHours}
-                        onChange={(e) => updatePreference('driveTimeHours', parseInt(e.target.value) || 0)}
-                        className="mt-1"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="driveTimeMinutes" className="text-xs text-muted-foreground">Minutes</Label>
-                      <Input
-                        id="driveTimeMinutes"
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={preferences.driveTimeMinutes}
-                        onChange={(e) => updatePreference('driveTimeMinutes', parseInt(e.target.value) || 0)}
-                        className="mt-1"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               <div className="flex items-center justify-between">
                 <Label htmlFor="accessibility">Accessibility Needs</Label>
                 <Switch
@@ -497,6 +435,84 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
                     value={preferences.kids}
                     onChange={(e) => updatePreference('kids', parseInt(e.target.value))}
                   />
+                </div>
+              </div>
+
+              <div className="border-t pt-3 mt-3">
+                <div className="flex items-center justify-between mb-3">
+                  <Label htmlFor="travelEnabled">Travel</Label>
+                  <Switch
+                    id="travelEnabled"
+                    checked={preferences.travelEnabled}
+                    onCheckedChange={(checked) => updatePreference('travelEnabled', checked)}
+                  />
+                </div>
+
+                <div className={`space-y-3 ${!preferences.travelEnabled ? 'opacity-40 pointer-events-none' : ''}`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Label 
+                        className={preferences.distanceMode === 'distance' ? 'font-semibold' : 'text-muted-foreground'}
+                      >
+                        Max Distance
+                      </Label>
+                      <Switch
+                        checked={preferences.distanceMode === 'time'}
+                        onCheckedChange={(checked) => updatePreference('distanceMode', checked ? 'time' : 'distance')}
+                        disabled={!preferences.travelEnabled}
+                      />
+                      <Label 
+                        className={preferences.distanceMode === 'time' ? 'font-semibold' : 'text-muted-foreground'}
+                      >
+                        Max Drive Time
+                      </Label>
+                    </div>
+                  </div>
+
+                  {preferences.distanceMode === 'distance' ? (
+                    <div>
+                      <Label htmlFor="distance" className="text-xs text-muted-foreground">Distance in miles</Label>
+                      <Input
+                        id="distance"
+                        type="number"
+                        min="1"
+                        max="500"
+                        value={preferences.distance}
+                        onChange={(e) => updatePreference('distance', parseInt(e.target.value) || 1)}
+                        className="mt-1"
+                        disabled={!preferences.travelEnabled}
+                      />
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
+                        <Input
+                          id="driveTimeHours"
+                          type="number"
+                          min="0"
+                          max="12"
+                          value={preferences.driveTimeHours}
+                          onChange={(e) => updatePreference('driveTimeHours', parseInt(e.target.value) || 0)}
+                          className="mt-1"
+                          disabled={!preferences.travelEnabled}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="driveTimeMinutes" className="text-xs text-muted-foreground">Minutes</Label>
+                        <Input
+                          id="driveTimeMinutes"
+                          type="number"
+                          min="0"
+                          max="59"
+                          value={preferences.driveTimeMinutes}
+                          onChange={(e) => updatePreference('driveTimeMinutes', parseInt(e.target.value) || 0)}
+                          className="mt-1"
+                          disabled={!preferences.travelEnabled}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </CardContent>
