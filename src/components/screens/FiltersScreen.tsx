@@ -93,7 +93,18 @@ export default function FiltersScreen({
   currentFilters = defaultFilters,
   targetSection 
 }: FiltersScreenProps) {
-  const [filters, setFilters] = useState<FilterOptions>(currentFilters)
+  const [filters, setFilters] = useState<FilterOptions>(() => ({
+    ...defaultFilters,
+    ...currentFilters,
+    travel: {
+      ...defaultFilters.travel,
+      ...(currentFilters?.travel || {})
+    },
+    other: {
+      ...defaultFilters.other,
+      ...(currentFilters?.other || {})
+    }
+  }))
   
   const poiTypesRef = useRef<HTMLDivElement>(null)
   const designationsRef = useRef<HTMLDivElement>(null)
@@ -236,7 +247,15 @@ export default function FiltersScreen({
   }
 
   const handleClearAll = () => {
-    setFilters(defaultFilters)
+    setFilters({
+      ...defaultFilters,
+      travel: {
+        ...defaultFilters.travel,
+        distance: filters.travel.distance,
+        driveTimeHours: filters.travel.driveTimeHours,
+        driveTimeMinutes: filters.travel.driveTimeMinutes
+      }
+    })
   }
 
   const handleApply = () => {
