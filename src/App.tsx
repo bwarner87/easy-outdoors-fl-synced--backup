@@ -103,7 +103,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useKV('searchQuery', '')
   const [searchViewMode, setSearchViewMode] = useKV<'map' | 'list'>('searchViewMode', 'list')
   const [contentType, setContentType] = useKV<'pois' | 'places' | 'both'>('contentType', 'both')
-  const [searchFilters, setSearchFilters] = useKV<FilterOptions>('searchFilters', {
+  
+  const defaultSearchFilters: FilterOptions = {
     activities: [],
     amenities: [],
     designations: [],
@@ -127,7 +128,30 @@ export default function App() {
       saved: false,
       savedAndDiscovered: false
     }
-  })
+  }
+  
+  const [rawSearchFilters, setRawSearchFilters] = useKV<FilterOptions>('searchFilters', defaultSearchFilters)
+  
+  const searchFilters = useMemo(() => ({
+    ...defaultSearchFilters,
+    ...rawSearchFilters,
+    travel: {
+      ...defaultSearchFilters.travel,
+      ...(rawSearchFilters?.travel || {})
+    },
+    other: {
+      ...defaultSearchFilters.other,
+      ...(rawSearchFilters?.other || {})
+    }
+  }), [rawSearchFilters])
+  
+  const setSearchFilters = useCallback((filters: FilterOptions | ((current: FilterOptions) => FilterOptions)) => {
+    if (typeof filters === 'function') {
+      setRawSearchFilters((current) => filters(current || defaultSearchFilters))
+    } else {
+      setRawSearchFilters(filters)
+    }
+  }, [setRawSearchFilters])
   
   // User's manually selected location (from location search)
   const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)
