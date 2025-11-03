@@ -132,12 +132,25 @@ export default function App() {
   
   const [rawSearchFilters, setRawSearchFilters] = useKV<FilterOptions>('searchFilters', defaultSearchFilters)
   
+  useEffect(() => {
+    if (rawSearchFilters?.travel?.enabled === true) {
+      setRawSearchFilters((current) => ({
+        ...current,
+        travel: {
+          ...(current?.travel || defaultSearchFilters.travel),
+          enabled: false
+        }
+      }))
+    }
+  }, [])
+  
   const searchFilters = useMemo(() => ({
     ...defaultSearchFilters,
     ...rawSearchFilters,
     travel: {
       ...defaultSearchFilters.travel,
-      ...(rawSearchFilters?.travel || {})
+      ...(rawSearchFilters?.travel || {}),
+      enabled: false
     },
     other: {
       ...defaultSearchFilters.other,
