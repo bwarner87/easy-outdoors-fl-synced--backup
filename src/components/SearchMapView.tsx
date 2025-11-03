@@ -455,7 +455,7 @@ export default function SearchMapView({
   // Clear all filters
   const clearAllFilters = () => {
     if (setSearchFilters) {
-      setSearchFilters({
+      setSearchFilters((current) => ({
         activities: [],
         amenities: [],
         designations: [],
@@ -464,10 +464,10 @@ export default function SearchMapView({
         accessibility: [],
         travel: {
           enabled: false,
-          distanceMode: 'distance',
-          distance: 25,
-          driveTimeHours: 0,
-          driveTimeMinutes: 30
+          distanceMode: current?.travel?.distanceMode || 'distance',
+          distance: current?.travel?.distance || 25,
+          driveTimeHours: current?.travel?.driveTimeHours || 0,
+          driveTimeMinutes: current?.travel?.driveTimeMinutes || 30
         },
         other: {
           petFriendly: false,
@@ -479,7 +479,7 @@ export default function SearchMapView({
           saved: false,
           savedAndDiscovered: false
         }
-      })
+      }))
     }
     
     // Clear taxonomy and designation filters from app level

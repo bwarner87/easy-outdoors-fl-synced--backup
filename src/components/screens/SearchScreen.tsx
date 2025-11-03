@@ -265,8 +265,8 @@ export default function SearchScreen({
 
   // Clear all filters
   const clearAllFilters = () => {
-    // Clear regular search filters
-    setSearchFilters({
+    // Clear regular search filters while preserving travel values
+    setSearchFilters((current) => ({
       activities: [],
       amenities: [],
       designations: [],
@@ -275,10 +275,10 @@ export default function SearchScreen({
       accessibility: [],
       travel: {
         enabled: false,
-        distanceMode: 'distance',
-        distance: 25,
-        driveTimeHours: 0,
-        driveTimeMinutes: 30
+        distanceMode: current.travel?.distanceMode || 'distance',
+        distance: current.travel?.distance || 25,
+        driveTimeHours: current.travel?.driveTimeHours || 0,
+        driveTimeMinutes: current.travel?.driveTimeMinutes || 30
       },
       other: {
         petFriendly: false,
@@ -290,7 +290,7 @@ export default function SearchScreen({
         saved: false,
         savedAndDiscovered: false
       }
-    })
+    }))
     
     // Clear taxonomy and designation filters from app level
     onClearTaxonomyFilter()
