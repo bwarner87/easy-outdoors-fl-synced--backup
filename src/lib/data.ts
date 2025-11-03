@@ -651,10 +651,25 @@ export const samplePOIs: POI[] = [
 
 export function getRecommendations(preferences: any): Place[] {
   return samplePlaces
-    .filter(place => 
-      place.activities.some(activity => preferences.activities.includes(activity)) &&
-      (!place.distance || place.distance <= preferences.distance)
-    )
+    .filter(place => {
+      const hasMatchingActivity = place.activities.some(activity => preferences.activities.includes(activity))
+      
+      if (!hasMatchingActivity) return false
+      
+      if (!place.distance) return true
+      
+      if (preferences.travelEnabled) {
+        if (preferences.distanceMode === 'distance') {
+          return place.distance <= (preferences.distance || 25)
+        } else if (preferences.distanceMode === 'time') {
+          const totalMinutes = (preferences.driveTimeHours || 0) * 60 + (preferences.driveTimeMinutes || 0)
+          const maxDistance = (totalMinutes / 60) * 50
+          return place.distance <= maxDistance
+        }
+      }
+      
+      return place.distance <= (preferences.distance || 25)
+    })
     .map(place => ({
       ...place,
       reason: generateReasonText(place, preferences),

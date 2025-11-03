@@ -73,7 +73,14 @@ interface HomeScreenProps {
 export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, onNavigateToProfile, favoritesState }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
-    distance: 25
+    travelEnabled: false,
+    distanceMode: 'distance' as 'distance' | 'time',
+    distance: 25,
+    driveTimeHours: 0,
+    driveTimeMinutes: 30,
+    accessibility: false,
+    pets: 1,
+    kids: 0
   })
   const [recommendations, setRecommendations] = useState([])
   const [nearbyPlaces, setNearbyPlaces] = useState([])

@@ -94,29 +94,9 @@ export default function FiltersScreen({
   targetSection 
 }: FiltersScreenProps) {
   const [filters, setFilters] = useState<FilterOptions>(currentFilters)
-  const [preferences] = useKV('userPreferences', {
-    travelEnabled: false,
-    distanceMode: 'distance' as 'distance' | 'time',
-    distance: 25,
-    driveTimeHours: 0,
-    driveTimeMinutes: 30
-  })
   
   const poiTypesRef = useRef<HTMLDivElement>(null)
   const designationsRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    setFilters(prev => ({
-      ...prev,
-      travel: {
-        enabled: preferences.travelEnabled,
-        distanceMode: preferences.distanceMode,
-        distance: preferences.distance,
-        driveTimeHours: preferences.driveTimeHours,
-        driveTimeMinutes: preferences.driveTimeMinutes
-      }
-    }))
-  }, [preferences])
 
   useEffect(() => {
     if (targetSection) {
