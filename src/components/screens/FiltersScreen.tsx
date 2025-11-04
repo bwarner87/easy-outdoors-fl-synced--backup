@@ -8,6 +8,13 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { 
   ArrowLeft,
   MapPin,
   Clock,
@@ -40,14 +47,13 @@ export interface FilterOptions {
   amenities: string[]
   designations: string[]
   poiTypes: string[]
-  rating: number | null // Minimum rating filter (0-5 stars, supports decimals like 4.8)
+  rating: number | null
   accessibility: string[]
   travel: {
     enabled: boolean
     distanceMode: 'distance' | 'time'
     distance: number
     driveTimeHours: number
-    driveTimeMinutes: number
   }
   other: {
     petFriendly: boolean
@@ -72,8 +78,7 @@ const defaultFilters: FilterOptions = {
     enabled: false,
     distanceMode: 'distance',
     distance: 25,
-    driveTimeHours: 0,
-    driveTimeMinutes: 30
+    driveTimeHours: 0.5
   },
   other: {
     petFriendly: false,
@@ -252,8 +257,7 @@ export default function FiltersScreen({
       travel: {
         ...defaultFilters.travel,
         distance: filters.travel.distance,
-        driveTimeHours: filters.travel.driveTimeHours,
-        driveTimeMinutes: filters.travel.driveTimeMinutes
+        driveTimeHours: filters.travel.driveTimeHours
       }
     })
   }
@@ -346,33 +350,24 @@ export default function FiltersScreen({
                     />
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
-                      <Input
-                        id="driveTimeHours"
-                        type="number"
-                        min="0"
-                        max="12"
-                        value={filters.travel.driveTimeHours}
-                        onChange={(e) => handleTravelToggle('driveTimeHours', parseInt(e.target.value) || 0)}
-                        className="mt-1"
-                        disabled={!filters.travel.enabled}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="driveTimeMinutes" className="text-xs text-muted-foreground">Minutes</Label>
-                      <Input
-                        id="driveTimeMinutes"
-                        type="number"
-                        min="0"
-                        max="59"
-                        value={filters.travel.driveTimeMinutes}
-                        onChange={(e) => handleTravelToggle('driveTimeMinutes', parseInt(e.target.value) || 0)}
-                        className="mt-1"
-                        disabled={!filters.travel.enabled}
-                      />
-                    </div>
+                  <div>
+                    <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
+                    <Select
+                      value={filters.travel.driveTimeHours.toString()}
+                      onValueChange={(value) => handleTravelToggle('driveTimeHours', parseFloat(value))}
+                      disabled={!filters.travel.enabled}
+                    >
+                      <SelectTrigger className="mt-1 w-full">
+                        <SelectValue placeholder="Select hours" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19, 19.5, 20, 20.5, 21, 21.5, 22, 22.5, 23, 23.5, 24].map((hours) => (
+                          <SelectItem key={hours} value={hours.toString()}>
+                            {hours} {hours === 1 ? 'hour' : 'hours'}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 )}
               </div>

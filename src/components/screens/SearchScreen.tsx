@@ -335,8 +335,7 @@ export default function SearchScreen({
         enabled: false,
         distanceMode: current.travel?.distanceMode || 'distance',
         distance: current.travel?.distance || 25,
-        driveTimeHours: current.travel?.driveTimeHours || 0,
-        driveTimeMinutes: current.travel?.driveTimeMinutes || 30
+        driveTimeHours: current.travel?.driveTimeHours || 0.5
       },
       other: {
         petFriendly: false,
@@ -468,7 +467,7 @@ export default function SearchScreen({
               <Badge variant="secondary" className="text-xs">
                 {searchFilters.travel.distanceMode === 'distance' 
                   ? `Within ${searchFilters.travel.distance}mi`
-                  : `Within ${searchFilters.travel.driveTimeHours}h ${searchFilters.travel.driveTimeMinutes}m`
+                  : `Within ${searchFilters.travel.driveTimeHours}h`
                 }
               </Badge>
             )}

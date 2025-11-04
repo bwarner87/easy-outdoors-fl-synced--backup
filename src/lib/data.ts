@@ -1100,8 +1100,8 @@ export function applyFiltersToSearchResults(
       } else {
         // Convert drive time to approximate distance
         // Rough estimate: average driving speed in Florida ~50 mph
-        const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
-        maxDistance = (totalMinutes / 60) * 50 // Convert to miles
+        const totalHours = filters.travel?.driveTimeHours || 0.5
+        maxDistance = totalHours * 50
       }
     } else {
       // Travel filter is NOT active - apply default 100 mile radius
@@ -1131,8 +1131,8 @@ export function applyFiltersToSearchResults(
         maxDistance = filters.travel?.distance || 25
       } else {
         // Convert drive time to approximate distance
-        const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
-        maxDistance = (totalMinutes / 60) * 50
+        const totalHours = filters.travel?.driveTimeHours || 0.5
+        maxDistance = totalHours * 50
       }
     } else {
       // Travel filter is NOT active - apply default 100 mile radius

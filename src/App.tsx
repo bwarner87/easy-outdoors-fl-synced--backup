@@ -115,8 +115,7 @@ export default function App() {
       enabled: false,
       distanceMode: 'distance',
       distance: 25,
-      driveTimeHours: 0,
-      driveTimeMinutes: 30
+      driveTimeHours: 0.5
     },
     other: {
       petFriendly: false,

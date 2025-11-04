@@ -272,8 +272,7 @@ export default function SearchMapView({
       enabled: false,
       distanceMode: 'distance',
       distance: 25,
-      driveTimeHours: 0,
-      driveTimeMinutes: 30
+      driveTimeHours: 0.5
     },
     other: {
       petFriendly: false,
@@ -498,8 +497,7 @@ export default function SearchMapView({
           enabled: false,
           distanceMode: current?.travel?.distanceMode || 'distance',
           distance: current?.travel?.distance || 25,
-          driveTimeHours: current?.travel?.driveTimeHours || 0,
-          driveTimeMinutes: current?.travel?.driveTimeMinutes || 30
+          driveTimeHours: current?.travel?.driveTimeHours || 0.5
         },
         other: {
           petFriendly: false,
