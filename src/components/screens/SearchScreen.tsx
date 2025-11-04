@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -17,7 +17,7 @@ import LocationRow from '@/components/LocationRow'
 import ContentTypeToggle from '@/components/ContentTypeToggle'
 import LocationPermissionPrompt from '@/components/LocationPermissionPrompt'
 import { searchAll, getPOIsByTaxonomy, getTaxonomyById, getPlacesByDesignation, getDesignationById, applyFiltersToSearchResults, searchLocations, type Place, type POI, type Taxonomy, type Designation, type Location } from '@/lib/data'
-import { countActiveFilters, hasActiveFilters, getLocationName } from '@/lib/utils'
+import { countActiveFilters, hasActiveFilters, getLocationName, calculateDistance } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 
 interface FavoritesState {
@@ -228,16 +228,74 @@ export default function SearchScreen({
 
   const totalResults = searchResults.places.length + searchResults.pois.length
   
+  // Calculate distances for all places and POIs if we have a location
+  const resultsWithDistances = useMemo(() => {
+    if (!userLocation) {
+      return searchResults
+    }
+    
+    const placesWithDistances = searchResults.places.map(place => ({
+      ...place,
+      calculatedDistance: calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        place.lat,
+        place.lon
+      )
+    }))
+    
+    const poisWithDistances = searchResults.pois.map(poi => ({
+      ...poi,
+      calculatedDistance: calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        poi.lat,
+        poi.lon
+      )
+    }))
+    
+    return {
+      places: placesWithDistances,
+      pois: poisWithDistances
+    }
+  }, [searchResults, userLocation])
+  
   // Apply filters to search results
   const unfilteredResults = {
-    places: contentType === 'pois' ? [] : searchResults.places,
-    pois: contentType === 'places' ? [] : searchResults.pois
+    places: contentType === 'pois' ? [] : resultsWithDistances.places,
+    pois: contentType === 'places' ? [] : resultsWithDistances.pois
   }
   
   // If we have active filters but no search results, use all data to filter from
-  const baseResults = (searchResults.places.length === 0 && searchResults.pois.length === 0 && hasActiveFilters(searchFilters)) 
-    ? searchAll('') // Get all data when applying filters without search
-    : searchResults
+  const baseResults = (resultsWithDistances.places.length === 0 && resultsWithDistances.pois.length === 0 && hasActiveFilters(searchFilters)) 
+    ? (() => {
+        const allData = searchAll('') // Get all data when applying filters without search
+        if (!userLocation) {
+          return allData
+        }
+        // Calculate distances for all data
+        return {
+          places: allData.places.map(place => ({
+            ...place,
+            calculatedDistance: calculateDistance(
+              userLocation.latitude,
+              userLocation.longitude,
+              place.lat,
+              place.lon
+            )
+          })),
+          pois: allData.pois.map(poi => ({
+            ...poi,
+            calculatedDistance: calculateDistance(
+              userLocation.latitude,
+              userLocation.longitude,
+              poi.lat,
+              poi.lon
+            )
+          }))
+        }
+      })()
+    : resultsWithDistances
   
   const baseFilteredResults = {
     places: contentType === 'pois' ? [] : baseResults.places,

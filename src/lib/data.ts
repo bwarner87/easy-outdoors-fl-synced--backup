@@ -1089,25 +1089,30 @@ export function applyFiltersToSearchResults(
   // Apply basic filters to places first
   let filteredPlaces = applyFiltersToPlaces(results.places, filters, favoritePlaces, discoveredPlaces, savedPlaces)
   
-  // Apply travel distance filter if enabled and location is available
-  if (filters.travel?.enabled && userLocation) {
-    if (filters.travel?.distanceMode === 'distance') {
-      // Filter by max distance in miles
-      const maxDistance = filters.travel?.distance || 25
-      filteredPlaces = filteredPlaces.filter(place => {
-        if (!place.calculatedDistance) return false
-        return place.calculatedDistance <= maxDistance
-      })
-    } else if (filters.travel?.distanceMode === 'time') {
-      // Convert drive time to approximate distance
-      // Rough estimate: average driving speed in Florida ~50 mph
-      const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
-      const maxDistance = (totalMinutes / 60) * 50 // Convert to miles
-      filteredPlaces = filteredPlaces.filter(place => {
-        if (!place.calculatedDistance) return false
-        return place.calculatedDistance <= maxDistance
-      })
+  // Apply distance filtering based on travel filter state and location availability
+  if (userLocation) {
+    let maxDistance: number
+    
+    if (filters.travel?.enabled) {
+      // Travel filter is active - use user's specified values
+      if (filters.travel?.distanceMode === 'distance') {
+        maxDistance = filters.travel?.distance || 25
+      } else {
+        // Convert drive time to approximate distance
+        // Rough estimate: average driving speed in Florida ~50 mph
+        const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
+        maxDistance = (totalMinutes / 60) * 50 // Convert to miles
+      }
+    } else {
+      // Travel filter is NOT active - apply default 100 mile radius
+      maxDistance = 100
     }
+    
+    // Filter places by distance
+    filteredPlaces = filteredPlaces.filter(place => {
+      if (!place.calculatedDistance) return false
+      return place.calculatedDistance <= maxDistance
+    })
   }
   
   // Get the IDs of places that passed the place-specific filters
@@ -1116,22 +1121,29 @@ export function applyFiltersToSearchResults(
   // Apply basic filters to POIs
   let filteredPOIs = applyFiltersToPOIs(results.pois, filters, favoritePOIs, discoveredPOIs, savedPOIs)
   
-  // Apply travel distance filter to POIs if enabled and location is available
-  if (filters.travel?.enabled && userLocation) {
-    if (filters.travel?.distanceMode === 'distance') {
-      const maxDistance = filters.travel?.distance || 25
-      filteredPOIs = filteredPOIs.filter(poi => {
-        if (!poi.calculatedDistance) return false
-        return poi.calculatedDistance <= maxDistance
-      })
-    } else if (filters.travel?.distanceMode === 'time') {
-      const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
-      const maxDistance = (totalMinutes / 60) * 50
-      filteredPOIs = filteredPOIs.filter(poi => {
-        if (!poi.calculatedDistance) return false
-        return poi.calculatedDistance <= maxDistance
-      })
+  // Apply distance filtering to POIs based on travel filter state and location availability
+  if (userLocation) {
+    let maxDistance: number
+    
+    if (filters.travel?.enabled) {
+      // Travel filter is active - use user's specified values
+      if (filters.travel?.distanceMode === 'distance') {
+        maxDistance = filters.travel?.distance || 25
+      } else {
+        // Convert drive time to approximate distance
+        const totalMinutes = (filters.travel?.driveTimeHours || 0) * 60 + (filters.travel?.driveTimeMinutes || 0)
+        maxDistance = (totalMinutes / 60) * 50
+      }
+    } else {
+      // Travel filter is NOT active - apply default 100 mile radius
+      maxDistance = 100
     }
+    
+    // Filter POIs by distance
+    filteredPOIs = filteredPOIs.filter(poi => {
+      if (!poi.calculatedDistance) return false
+      return poi.calculatedDistance <= maxDistance
+    })
   }
   
   // Check if any place-specific filters are applied

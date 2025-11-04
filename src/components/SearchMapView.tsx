@@ -27,7 +27,7 @@ import {
   Eye
 } from '@phosphor-icons/react'
 import { samplePlaces, samplePOIs, getTaxonomyById, getDesignationNames, applyFiltersToSearchResults, type Place, type POI } from '@/lib/data'
-import { countActiveFilters, hasActiveFilters } from '@/lib/utils'
+import { countActiveFilters, hasActiveFilters, calculateDistance } from '@/lib/utils'
 import { type FilterOptions } from '@/components/screens/FiltersScreen'
 import cardImagePlaceholder from '@/assets/images/card_image_placeholder.jpg'
 
@@ -298,8 +298,40 @@ export default function SearchMapView({
     pois: contentType === 'places' ? [] : baseResults.pois
   }
   
+  // Calculate distances for all places and POIs before filtering
+  const resultsWithDistances = useMemo(() => {
+    if (!userLocation) {
+      return baseFilteredResults
+    }
+    
+    const placesWithDistances = baseFilteredResults.places.map(place => ({
+      ...place,
+      calculatedDistance: calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        place.lat,
+        place.lon
+      )
+    }))
+    
+    const poisWithDistances = baseFilteredResults.pois.map(poi => ({
+      ...poi,
+      calculatedDistance: calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        poi.lat,
+        poi.lon
+      )
+    }))
+    
+    return {
+      places: placesWithDistances,
+      pois: poisWithDistances
+    }
+  }, [baseFilteredResults, userLocation])
+  
   const filteredData = applyFiltersToSearchResults(
-    baseFilteredResults, 
+    resultsWithDistances, 
     searchFilters || {}, 
     favoritesState.favoritePlaces, 
     favoritesState.favoritePOIs,
