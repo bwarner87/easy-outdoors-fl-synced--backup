@@ -61,8 +61,7 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
     travelEnabled: false,
     distanceMode: 'distance' as 'distance' | 'time',
     distance: 25,
-    driveTimeHours: 0,
-    driveTimeMinutes: 30,
+    driveTime: 0.5,
     accessibility: false,
     pets: 1,
     kids: 0
@@ -484,33 +483,27 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
                       />
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <Label htmlFor="driveTimeHours" className="text-xs text-muted-foreground">Hours</Label>
-                        <Input
-                          id="driveTimeHours"
-                          type="number"
-                          min="0"
-                          max="12"
-                          value={preferences.driveTimeHours}
-                          onChange={(e) => updatePreference('driveTimeHours', parseInt(e.target.value) || 0)}
-                          className="mt-1"
-                          disabled={!preferences.travelEnabled}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="driveTimeMinutes" className="text-xs text-muted-foreground">Minutes</Label>
-                        <Input
-                          id="driveTimeMinutes"
-                          type="number"
-                          min="0"
-                          max="59"
-                          value={preferences.driveTimeMinutes}
-                          onChange={(e) => updatePreference('driveTimeMinutes', parseInt(e.target.value) || 0)}
-                          className="mt-1"
-                          disabled={!preferences.travelEnabled}
-                        />
-                      </div>
+                    <div>
+                      <Label htmlFor="driveTime" className="text-xs text-muted-foreground">Hours</Label>
+                      <Select 
+                        value={String(preferences.driveTime || 0.5)} 
+                        onValueChange={(value) => updatePreference('driveTime', parseFloat(value))}
+                        disabled={!preferences.travelEnabled}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue placeholder="Select drive time" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 48 }, (_, i) => {
+                            const value = (i + 1) * 0.5
+                            return (
+                              <SelectItem key={value} value={String(value)}>
+                                {value} {value === 1 ? 'hour' : 'hours'}
+                              </SelectItem>
+                            )
+                          })}
+                        </SelectContent>
+                      </Select>
                     </div>
                   )}
                 </div>

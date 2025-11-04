@@ -662,8 +662,8 @@ export function getRecommendations(preferences: any): Place[] {
         if (preferences.distanceMode === 'distance') {
           return place.distance <= (preferences.distance || 25)
         } else if (preferences.distanceMode === 'time') {
-          const totalMinutes = (preferences.driveTimeHours || 0) * 60 + (preferences.driveTimeMinutes || 0)
-          const maxDistance = (totalMinutes / 60) * 50
+          const driveTimeHours = preferences.driveTime || 0.5
+          const maxDistance = driveTimeHours * 50
           return place.distance <= maxDistance
         }
       }
@@ -676,7 +676,7 @@ export function getRecommendations(preferences: any): Place[] {
       calculatedDistance: place.distance,
       pois: getPOIsForPlace(place.id)
     }))
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0)) // Handle undefined ratings
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
 }
 
 export function getNearbyPlaces(): Place[] {

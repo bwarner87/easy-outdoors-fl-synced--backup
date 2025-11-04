@@ -76,8 +76,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     travelEnabled: false,
     distanceMode: 'distance' as 'distance' | 'time',
     distance: 25,
-    driveTimeHours: 0,
-    driveTimeMinutes: 30,
+    driveTime: 0.5,
     accessibility: false,
     pets: 1,
     kids: 0
