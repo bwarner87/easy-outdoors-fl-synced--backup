@@ -503,7 +503,14 @@ export default function SearchScreen({
       <div className="px-3 py-2 bg-muted/50 border-b border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center min-w-0 flex-1">
-            <span className="text-sm text-muted-foreground">Selected Location:</span>
+            <span className="text-sm text-muted-foreground">
+              {searchFilters.travel?.enabled 
+                ? (searchFilters.travel.distanceMode === 'distance'
+                    ? `Within ${searchFilters.travel.distance} miles of:`
+                    : `Within ${searchFilters.travel.driveTimeHours} hrs of:`)
+                : 'Within 100 miles of:'
+              }
+            </span>
             <span className="text-sm text-muted-foreground ml-1 truncate">
               {selectedUserLocation 
                 ? `${selectedUserLocation.name}, ${selectedUserLocation.state}` 
