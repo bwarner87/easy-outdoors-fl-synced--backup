@@ -150,7 +150,7 @@ export default function App() {
     } else {
       setRawSearchFilters(filters)
     }
-  }, [setRawSearchFilters])
+  }, [])
   
   // User's manually selected location (from location search)
   const [selectedUserLocation, setSelectedUserLocation] = useKV<Location | null>('selectedUserLocation', null)

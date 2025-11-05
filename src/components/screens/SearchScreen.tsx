@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -113,6 +113,7 @@ export default function SearchScreen({
   const [activeDesignation, setActiveDesignation] = useState<Designation | null>(null)
   const [showLocationPrompt, setShowLocationPrompt] = useState(false)
   const [locationResults, setLocationResults] = useState<Location[]>([])
+  const hasLoadedLocationResults = useRef(false)
   
   // Search locations when query changes
   useEffect(() => {
@@ -176,7 +177,7 @@ export default function SearchScreen({
       console.log('Search results:', results)
       setSearchResults(results)
     }
-  }, [searchQuery, taxonomyFilter, designationFilter, setSearchResults])
+  }, [searchQuery, taxonomyFilter, designationFilter])
 
   // Show all results when a location is available (either selected or current) but no other search criteria
   useEffect(() => {
@@ -189,7 +190,8 @@ export default function SearchScreen({
         !designationFilter &&
         !hasActiveFilters(searchFilters) &&
         searchResults.places.length === 0 && 
-        searchResults.pois.length === 0) {
+        searchResults.pois.length === 0 &&
+        !hasLoadedLocationResults.current) {
       const locationName = selectedUserLocation 
         ? selectedUserLocation.name 
         : (userLocation && hasLocation) 
@@ -198,8 +200,14 @@ export default function SearchScreen({
       console.log('Loading all results for location:', locationName)
       const results = searchAll('')
       setSearchResults(results)
+      hasLoadedLocationResults.current = true
     }
-  }, [selectedUserLocation, userLocation, hasLocation, hasExplicitlyClearedLocation, searchQuery, taxonomyFilter, designationFilter, searchFilters, searchResults, setSearchResults])
+    
+    // Reset the flag when location is cleared or changed
+    if (!hasLocationAvailable || searchQuery.trim() || taxonomyFilter || designationFilter || hasActiveFilters(searchFilters)) {
+      hasLoadedLocationResults.current = false
+    }
+  }, [selectedUserLocation, userLocation, hasLocation, hasExplicitlyClearedLocation, searchQuery, taxonomyFilter, designationFilter, searchFilters])
 
   // Check for stale taxonomy/designation states and clear them if they don't match the filters
   useEffect(() => {
