@@ -336,7 +336,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
                                 className="relative flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center border-4 transition-all hover:scale-110 cursor-pointer"
                                 style={{
                                   borderColor: currentLevel?.color || '#E5E7EB',
-                                  backgroundColor: isEarned ? `${currentLevel.color}15` : '#F9FAFB',
+                                  backgroundColor: isEarned && currentLevel ? `${currentLevel.color}15` : '#F9FAFB',
                                   opacity: isEarned ? 1 : 0.5
                                 }}
                               >
