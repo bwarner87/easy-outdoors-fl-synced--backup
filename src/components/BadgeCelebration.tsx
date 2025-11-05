@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import * as PhosphorIcons from '@phosphor-icons/react'
 import { Confetti, Sparkle, Star } from '@phosphor-icons/react'

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
 import { Map, Marker, NavigationControl, type ViewState } from 'react-map-gl/maplibre'
 import { MapPin, NavigationArrow } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'

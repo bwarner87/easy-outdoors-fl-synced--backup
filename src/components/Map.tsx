@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Map, Marker, Popup, NavigationControl, type MapRef } from 'react-map-gl/maplibre'
 
 interface MapProps {

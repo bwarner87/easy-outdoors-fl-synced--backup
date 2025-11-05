@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -1050,35 +1050,37 @@ export default function App() {
       <main className={`flex-1 w-full max-w-md mx-auto ${currentScreen === 'search' ? 'overflow-hidden' : 'overflow-y-auto'} relative`}>
         {renderScreen()}
         
-        {/* Always-mounted SearchMapView - positioned absolutely to overlay content when visible */}
-        <div className={`absolute inset-0 z-20 ${currentScreen === 'search' && searchViewMode === 'map' ? 'block' : 'hidden'}`}>
-          <SearchMapView
-            searchResults={searchResults ?? { places: [], pois: [] }}
-            searchQuery={searchQuery ?? ''}
-            onPlaceSelect={handlePlaceSelect}
-            onPOISelect={handlePOISelect}
-            userLocation={userLocation}
-            deviceLocation={deviceLocation}
-            selectedUserLocation={selectedUserLocation}
-            locationLoading={locationLoading}
-            locationError={locationError}
-            hasLocation={hasLocation}
-            onCenterOnLocation={handleMapCenterOnLocation}
-            onBackToList={() => setSearchViewMode('list')}
-            onShowFilters={() => {
-              setPreviousScreen('search') // Track that we came from search
-              setCurrentScreen('filters')
-            }}
-            searchFilters={searchFilters}
-            setSearchFilters={setSearchFilters}
-            contentType={contentType}
-            setContentType={setContentType}
-            onClearTaxonomyFilter={() => setSelectedTaxonomy(null)}
-            onClearDesignationFilter={() => setSelectedDesignation(null)}
-            visible={currentScreen === 'search' && searchViewMode === 'map'}
-            favoritesState={favoritesState}
-          />
-        </div>
+        {/* Conditionally render SearchMapView only when needed */}
+        {currentScreen === 'search' && searchViewMode === 'map' && (
+          <div className="absolute inset-0 z-20">
+            <SearchMapView
+              searchResults={searchResults ?? { places: [], pois: [] }}
+              searchQuery={searchQuery ?? ''}
+              onPlaceSelect={handlePlaceSelect}
+              onPOISelect={handlePOISelect}
+              userLocation={userLocation}
+              deviceLocation={deviceLocation}
+              selectedUserLocation={selectedUserLocation}
+              locationLoading={locationLoading}
+              locationError={locationError}
+              hasLocation={hasLocation}
+              onCenterOnLocation={handleMapCenterOnLocation}
+              onBackToList={() => setSearchViewMode('list')}
+              onShowFilters={() => {
+                setPreviousScreen('search')
+                setCurrentScreen('filters')
+              }}
+              searchFilters={searchFilters}
+              setSearchFilters={setSearchFilters}
+              contentType={contentType}
+              setContentType={setContentType}
+              onClearTaxonomyFilter={() => setSelectedTaxonomy(null)}
+              onClearDesignationFilter={() => setSelectedDesignation(null)}
+              visible={true}
+              favoritesState={favoritesState}
+            />
+          </div>
+        )}
       </main>
 
       {/* Bottom Navigation - Hide on filters screen, KV analytics, ratings, and leave-no-trace */}
