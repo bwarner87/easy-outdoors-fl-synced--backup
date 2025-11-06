@@ -11,9 +11,7 @@ const projectRoot = process.env.PROJECT_ROOT || import.meta.dirname
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    react({
-      jsxImportSource: 'react'
-    }),
+    react(),
     tailwindcss(),
     // DO NOT REMOVE
     createIconImportProxy() as PluginOption,
@@ -21,22 +19,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': resolve(projectRoot, 'src'),
-      'react': resolve(projectRoot, 'node_modules/react'),
-      'react-dom': resolve(projectRoot, 'node_modules/react-dom')
-    },
-    dedupe: ['react', 'react-dom']
-  },
-  optimizeDeps: {
-    include: ['react', 'react-dom', 'react-map-gl', 'maplibre-gl'],
-    esbuildOptions: {
-      jsx: 'automatic'
+      '@': resolve(projectRoot, 'src')
     }
   },
-  build: {
-    commonjsOptions: {
-      include: [/node_modules/],
-      transformMixedEsModules: true
-    }
-  }
 });

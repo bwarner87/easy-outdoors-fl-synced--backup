@@ -48,6 +48,12 @@ export default function App() {
   const [authScreen, setAuthScreen] = useState<'landing' | 'login' | 'signup' | 'forgot-password'>('landing')
   const [showSignOutDialog, setShowSignOutDialog] = useState(false)
   const [currentScreen, setCurrentScreen] = useKV('currentScreen', 'home')
+  const [appReady, setAppReady] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAppReady(true), 100)
+    return () => clearTimeout(timer)
+  }, [])
   const [previousScreen, setPreviousScreen] = useKV<string | null>('previousScreen', null)
   const [selectedPlace, setSelectedPlace] = useKV<Place | null>('selectedPlace', null)
   const [selectedPOI, setSelectedPOI] = useKV<POI | null>('selectedPOI', null)
@@ -749,6 +755,17 @@ export default function App() {
     const targetScreen = previousScreen || 'home'
     setCurrentScreen(targetScreen)
     setPreviousScreen(null)
+  }
+
+  if (!appReady) {
+    return (
+      <div className="h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground text-sm">Loading...</p>
+        </div>
+      </div>
+    )
   }
 
   if (!isAuthenticated) {
