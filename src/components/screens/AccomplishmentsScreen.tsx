@@ -23,7 +23,8 @@ import {
   StarHalf,
   Article,
   Binoculars,
-  Compass
+  Compass,
+  Park
 } from '@phosphor-icons/react'
 import { getDesignationNames, getPlaceById, getPOIById, getTaxonomyById, sampleDesignations, sampleTaxonomies, type Place, type POI } from '@/lib/data'
 import BadgeDetailModal from '@/components/BadgeDetailModal'
@@ -198,7 +199,7 @@ export default function AccomplishmentsScreen({ onPlaceSelect, onPOISelect }: Ac
         id: `designation_${designation.id}`,
         name: designation.name,
         description: `Discover ${designation.name} locations`,
-        iconName: 'MapPin',
+        iconName: designation.id === 'state_park' ? 'Park' : 'MapPin',
         category: 'Places and POIs',
         progress: placesWithDesignation.length,
         levels: BADGE_LEVELS
