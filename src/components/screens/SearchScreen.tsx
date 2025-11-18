@@ -430,73 +430,7 @@ export default function SearchScreen({
           />
         </div>
 
-        {/* Active Filters Indicator */}
-        {filtersActive && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {searchFilters.activities.map(activity => (
-              <Badge key={activity} variant="secondary" className="text-xs capitalize">
-                {activity}
-              </Badge>
-            ))}
-            {searchFilters.amenities.map(amenity => (
-              <Badge key={amenity} variant="secondary" className="text-xs">
-                {amenity.replace('-', ' ')}
-              </Badge>
-            ))}
-            {searchFilters.designations.map(designation => (
-              <Badge key={designation} variant="secondary" className="text-xs">
-                {designation.replace('_', ' ')}
-              </Badge>
-            ))}
-            {searchFilters.poiTypes.map(poiType => (
-              <Badge key={poiType} variant="secondary" className="text-xs">
-                {poiType.replace('_', ' ')}
-              </Badge>
-            ))}
-            {searchFilters.rating && (
-              <Badge variant="secondary" className="text-xs">
-                {searchFilters.rating}+ stars
-              </Badge>
-            )}
-            {searchFilters.accessibility.map(access => (
-              <Badge key={access} variant="secondary" className="text-xs">
-                {access.replace('-', ' ')}
-              </Badge>
-            ))}
-            {searchFilters.travel?.enabled && (
-              <Badge variant="secondary" className="text-xs">
-                {searchFilters.travel.distanceMode === 'distance' 
-                  ? `Within ${searchFilters.travel.distance}mi`
-                  : `Within ${searchFilters.travel.driveTimeHours}h`
-                }
-              </Badge>
-            )}
-            {searchFilters.other.petFriendly && (
-              <Badge variant="secondary" className="text-xs">Pet Friendly</Badge>
-            )}
-            {searchFilters.other.freeEntry && (
-              <Badge variant="secondary" className="text-xs">Free Entry</Badge>
-            )}
-            {searchFilters.other.familyFriendly && (
-              <Badge variant="secondary" className="text-xs">Family Friendly</Badge>
-            )}
-            {searchFilters.other.favorites && (
-              <Badge variant="secondary" className="text-xs">Favorites</Badge>
-            )}
-            {searchFilters.other.undiscovered && (
-              <Badge variant="secondary" className="text-xs">Undiscovered</Badge>
-            )}
-            {searchFilters.other.discovered && (
-              <Badge variant="secondary" className="text-xs">Discovered</Badge>
-            )}
-            {searchFilters.other.saved && (
-              <Badge variant="secondary" className="text-xs">Saved</Badge>
-            )}
-            {searchFilters.other.savedAndDiscovered && (
-              <Badge variant="secondary" className="text-xs">Saved & Discovered</Badge>
-            )}
-          </div>
-        )}
+
       </div>
 
       {/* User Location Display - always show location section to allow clearing */}
