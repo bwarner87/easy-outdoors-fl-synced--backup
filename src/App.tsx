@@ -1037,7 +1037,10 @@ export default function App() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setCurrentScreen('profile')}
+              onClick={() => {
+                setProfileActiveTab('profile')
+                setCurrentScreen('profile')
+              }}
               className="text-primary-foreground hover:bg-primary/80 h-7 w-7 p-0"
           >
             <User size={14} />
