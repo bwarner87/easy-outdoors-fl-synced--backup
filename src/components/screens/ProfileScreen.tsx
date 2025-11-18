@@ -90,17 +90,6 @@ export default function ProfileScreen({ onPlaceSelect, onPOISelect, onSignOut, o
   const [activeTab, setActiveTab] = useKV('profileActiveTab', 'profile')
   const [isEditing, setIsEditing] = useState(false)
 
-  useEffect(() => {
-    if (activeTab === 'settings') {
-      setTimeout(() => {
-        const outdoorPrefsElement = document.getElementById('outdoor-preferences-section')
-        if (outdoorPrefsElement) {
-          outdoorPrefsElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      }, 100)
-    }
-  }, [activeTab])
-
   const updatePreference = (key: string, value: any) => {
     setPreferences(prev => ({ ...prev, [key]: value }))
   }
