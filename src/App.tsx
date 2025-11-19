@@ -384,8 +384,8 @@ export default function App() {
   }, [isAuthenticated, shouldShowPrompt, hasSeenWelcomePrompt, hasLocation, permissionState, userLocation, setHasSeenWelcomePrompt])
 
   // Track if user has already been shown the location confirmation to avoid repeating it
-  // Only track this in session storage, not persistent storage - we only want to show it once per permission grant
-  const [hasSeenLocationConfirmation, setHasSeenLocationConfirmation] = useState(false)
+  // Use persistent storage to track if user has EVER granted location permission
+  const [hasEverGrantedLocation, setHasEverGrantedLocation] = useKV('hasEverGrantedLocation', false)
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
   const [isInitialLoad, setIsInitialLoad] = useState(true)
 
@@ -409,16 +409,16 @@ export default function App() {
     // 1. This is NOT the initial app load (avoid showing on startup)
     // 2. Permission state changes from non-granted to granted
     // 3. User has location data
-    // 4. User hasn't seen confirmation in this session
+    // 4. User has NEVER been shown this confirmation before (persistent)
     // 5. This is a real permission change, not initialization
     if (!isInitialLoad &&
         permissionState === 'granted' && 
         previousPermissionState !== null && // Ensure this isn't the first state update
         previousPermissionState !== 'granted' &&
         hasLocation &&
-        !hasSeenLocationConfirmation) {
+        !hasEverGrantedLocation) {
       setShowLocationConfirmation(true)
-      setHasSeenLocationConfirmation(true) // Mark as seen to prevent future showings in this session
+      setHasEverGrantedLocation(true) // Mark as seen permanently to prevent future showings
       // Auto-close after 3 seconds
       const timer = setTimeout(() => {
         setShowLocationConfirmation(false)
@@ -430,7 +430,7 @@ export default function App() {
     if (previousPermissionState !== null || permissionState !== 'prompt') {
       setPreviousPermissionState(permissionState)
     }
-  }, [isInitialLoad, permissionState, previousPermissionState, hasLocation, hasSeenLocationConfirmation])
+  }, [isInitialLoad, permissionState, previousPermissionState, hasLocation, hasEverGrantedLocation, setHasEverGrantedLocation])
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
