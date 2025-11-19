@@ -279,7 +279,7 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     <div className="space-y-4">
       {/* Welcome Banner with Search */}
       <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-none">
-        <CardContent className="p-3.6">
+        <CardContent className="px-4 py-3.6">
           <div className="flex items-center justify-between mb-3.6">
             <div>
               <h2 className="text-lg font-bold">Let's Get Outdoors, {userName || 'Explorer'}!</h2>
