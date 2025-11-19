@@ -832,6 +832,7 @@ export default function App() {
             setCurrentScreen('profile')
           }}
           favoritesState={favoritesState}
+          userName={user?.name}
         />
       case 'search':
         return <SearchScreen 
@@ -967,6 +968,7 @@ export default function App() {
             setCurrentScreen('profile')
           }}
           favoritesState={favoritesState}
+          userName={user?.name}
         />
       case 'poi-detail':
         return selectedPOI ? (
@@ -999,6 +1001,7 @@ export default function App() {
             setCurrentScreen('profile')
           }}
           favoritesState={favoritesState}
+          userName={user?.name}
         />
       default:
         return <HomeScreen 
@@ -1021,6 +1024,7 @@ export default function App() {
             setCurrentScreen('profile')
           }}
           favoritesState={favoritesState}
+          userName={user?.name}
         />
     }
   }

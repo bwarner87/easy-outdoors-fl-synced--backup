@@ -68,9 +68,10 @@ interface HomeScreenProps {
   onNavigateToFilters?: (section: string) => void
   onNavigateToProfile?: (tab: string) => void
   favoritesState: FavoritesState
+  userName?: string
 }
 
-export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, onNavigateToProfile, favoritesState }: HomeScreenProps) {
+export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignationSelect, onNavigateToSearch, onNavigateToMapWithPlace, onSurpriseMe, onNavigateToFilters, onNavigateToProfile, favoritesState, userName }: HomeScreenProps) {
   const [userPreferences] = useKV('userPreferences', {
     activities: ['hiking', 'photography'],
     travelEnabled: false,
@@ -278,11 +279,10 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
     <div className="space-y-4">
       {/* Welcome Banner with Search */}
       <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-none">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-4">
+        <CardContent className="p-3.6">
+          <div className="flex items-center justify-between mb-3.6">
             <div>
-              <h2 className="text-lg font-bold mb-1">Good morning, Explorer!</h2>
-              <p className="text-sm text-primary-foreground/80">Perfect weather for outdoor adventures</p>
+              <h2 className="text-lg font-bold">Let's Get Outdoors, {userName || 'Explorer'}!</h2>
             </div>
             <div className="text-right">
               <div className="flex items-center gap-1 mb-1">
