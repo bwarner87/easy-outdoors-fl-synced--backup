@@ -367,14 +367,14 @@ export default function App() {
     
     // Only show welcome prompt if:
     // 1. We should show prompt (from geolocation hook)
-    // 2. User hasn't seen welcome prompt before
+    // 2. User hasn't seen welcome prompt before (KV must have loaded and be explicitly false)
     // 3. We don't have location data
     // 4. Permission state is 'prompt' (not granted/denied from previous session)
     // 5. We don't have a valid cached location from previous session
     const hasValidCachedData = userLocation !== null
     
     if (shouldShowPrompt && 
-        !hasSeenWelcomePrompt && 
+        hasSeenWelcomePrompt === false && // Explicitly check false to ensure KV has loaded
         !hasLocation && 
         permissionState === 'prompt' &&
         !hasValidCachedData) {
@@ -387,7 +387,7 @@ export default function App() {
   // Use persistent storage to track if user has EVER granted location permission
   const [hasEverGrantedLocation, setHasEverGrantedLocation] = useKV('hasEverGrantedLocation', false)
   const [previousPermissionState, setPreviousPermissionState] = useState<string | null>(null)
-  const [isInitialLoad, setIsInitialLoad] = useState(true)
+  const [hasInitialized, setHasInitialized] = useState(false)
 
   // Map directions functionality
   const {
@@ -398,25 +398,27 @@ export default function App() {
     handleCloseMapAppSelection
   } = useMapDirections(selectedUserLocation)
   
-  // Mark initial load as complete after first render
+  // Mark when we've initialized and captured the initial permission state
   useEffect(() => {
-    const timer = setTimeout(() => setIsInitialLoad(false), 100)
-    return () => clearTimeout(timer)
-  }, [])
+    if (!hasInitialized && permissionState !== null) {
+      setPreviousPermissionState(permissionState)
+      setHasInitialized(true)
+    }
+  }, [hasInitialized, permissionState])
   
   useEffect(() => {
     // Only show confirmation if:
-    // 1. This is NOT the initial app load (avoid showing on startup)
+    // 1. We have fully initialized (captured initial permission state)
     // 2. Permission state changes from non-granted to granted
     // 3. User has location data
-    // 4. User has NEVER been shown this confirmation before (persistent)
-    // 5. This is a real permission change, not initialization
-    if (!isInitialLoad &&
+    // 4. User has NEVER been shown this confirmation before (persistent KV has loaded and is false)
+    // 5. This is a real permission change, not just initialization
+    if (hasInitialized &&
         permissionState === 'granted' && 
-        previousPermissionState !== null && // Ensure this isn't the first state update
+        previousPermissionState !== null &&
         previousPermissionState !== 'granted' &&
         hasLocation &&
-        !hasEverGrantedLocation) {
+        hasEverGrantedLocation === false) { // Explicitly check false to ensure KV has loaded
       setShowLocationConfirmation(true)
       setHasEverGrantedLocation(true) // Mark as seen permanently to prevent future showings
       // Auto-close after 3 seconds
@@ -426,11 +428,11 @@ export default function App() {
       return () => clearTimeout(timer)
     }
     
-    // Always track previous permission state, but only after the first update
-    if (previousPermissionState !== null || permissionState !== 'prompt') {
+    // Track permission state changes after initialization
+    if (hasInitialized && permissionState !== previousPermissionState) {
       setPreviousPermissionState(permissionState)
     }
-  }, [isInitialLoad, permissionState, previousPermissionState, hasLocation, hasEverGrantedLocation, setHasEverGrantedLocation])
+  }, [hasInitialized, permissionState, previousPermissionState, hasLocation, hasEverGrantedLocation, setHasEverGrantedLocation])
 
   const handleLocationSelect = (location: Location) => {
     setSelectedUserLocation(location)
