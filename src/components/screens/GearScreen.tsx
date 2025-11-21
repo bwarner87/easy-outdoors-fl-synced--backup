@@ -1318,7 +1318,7 @@ export default function GearScreen() {
                     {/* Category Items */}
                     {categoryItems.map((item, index) => {
                       return (
-                        <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
+                        <div key={item.id} className={`pl-8 pr-4 py-4 hover:bg-muted/30 transition-colors ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
                           <div className="flex items-start gap-3">
                             {/* Content - 2 lines */}
                             <div className="flex-1 min-w-0 space-y-1">
