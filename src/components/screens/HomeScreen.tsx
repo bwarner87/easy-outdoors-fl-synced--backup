@@ -8,7 +8,6 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { 
   MapPin, 
   MapPinLine,
-  Sun, 
   Star, 
   NavigationArrow,
   Sparkle,
@@ -86,11 +85,6 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
   const [nearbyPlaces, setNearbyPlaces] = useState([])
   const [taxonomies, setTaxonomies] = useState([])
   const [designations, setDesignations] = useState([])
-  const [weather] = useKV('currentWeather', {
-    temp: 78,
-    condition: 'Sunny',
-    location: 'Gainesville, FL'
-  })
 
   // Create drag-to-scroll instances for each horizontal list
   const forYouDragProps = useDragToScroll()
@@ -280,17 +274,8 @@ export default function HomeScreen({ onPlaceSelect, onTaxonomySelect, onDesignat
       {/* Welcome Banner with Search */}
       <Card className="bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-none">
         <CardContent className="px-4 py-3.6">
-          <div className="flex items-center justify-between mb-3.6">
-            <div>
-              <h2 className="text-lg font-bold">Let's Get Outdoors, {userName || 'Explorer'}!</h2>
-            </div>
-            <div className="text-right">
-              <div className="flex items-center gap-1 mb-1">
-                <Sun size={18} />
-                <span className="font-semibold">{weather.temp}°F</span>
-              </div>
-              <p className="text-xs text-primary-foreground/80">{weather.condition}</p>
-            </div>
+          <div className="mb-3.6">
+            <h2 className="text-lg font-bold">Let's Get Outdoors, {userName || 'Explorer'}!</h2>
           </div>
           
           {/* Search Bar */}
