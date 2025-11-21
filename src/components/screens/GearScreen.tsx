@@ -1320,11 +1320,6 @@ export default function GearScreen() {
                       return (
                         <div key={item.id} className={`p-4 hover:bg-muted/30 transition-colors ${index < categoryItems.length - 1 ? "border-b border-border" : ""}`}>
                           <div className="flex items-start gap-3">
-                            {/* Icon */}
-                            <div className="flex-shrink-0 mt-0.5">
-                              <Package size={20} className="text-primary" />
-                            </div>
-
                             {/* Content - 2 lines */}
                             <div className="flex-1 min-w-0 space-y-1">
                               {/* First line: Item name and delete icon */}
